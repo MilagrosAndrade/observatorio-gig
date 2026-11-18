@@ -6,3 +6,4 @@ E1_Revision,2026-11-10,10:00,12:00,15,105,"Validacion de esquema Pandera, diccio
 E1_Documentacion,2026-11-10,14:00,15:30,0,90,"Elaboracion de relatoria E1 y documentacion de arquitectura" 
 E1_Diseno,2026-11-11,15:30,17:30,15,105,"Elaboracion de matriz de requerimientos verificables SRS e investigacion de normas" 
 E1_Revision,2026-11-12,10:30,12:15,0,105,"Evaluacion comparativa de errores MAE/RMSE/MAPE y redaccion de informe de auditoria de seguridad" 
+E1_Pruebas,2026-11-18,11:00,12:00,0,60,"Diseno e implementacion de 5 pruebas de integracion offline con pytest" 

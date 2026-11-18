@@ -4,3 +4,4 @@ ID,Fecha,FaseInyeccion,FaseRemocion,TipoDefecto,TiempoReparacion,Descripcion
 3,2026-11-10,E1_Codigo,E1_Pruebas,Interfaz,15,"UserWarning al redondear columnas DateTime en agregacion de Capa Oro, solucionado seleccionando solo columnas numericas" 
 4,2026-11-12,E1_Codigo,E1_Pruebas,Datos,15,"pd.to_datetime con format='mixed' confundia dia y mes en fechas mexicanas; corregido con funcion parse_fecha_robusta" 
 5,2026-11-12,E1_Codigo,E1_Pruebas,Interfaz,10,"statsmodels 0.15 requeria explicitamente initialization_method='estimated' en SimpleExpSmoothing y Holt-Winters" 
+6,2026-11-18,E1_Auditoria,E1_Pruebas,Entorno,10,"Falta de archivo requirements.txt formal para replicabilidad en CI; agregado y anclado a versiones estables" 

@@ -5,3 +5,4 @@ E1_Codigo,2026-11-09,16:30,18:30,15,105,"Implementacion de pipeline de limpieza,
 E1_Pruebas,2026-11-10,14:00,16:00,0,120,"Pruebas de ejecucion de puerta de calidad con Pandera y verificacion de cuarentena" 
 E1_Codigo,2026-11-11,16:00,18:00,10,110,"Desarrollo de suite de pruebas unitarias pytest y plan SQA bajo IEEE 730" 
 E1_Codigo,2026-11-12,10:00,12:00,0,120,"Implementacion de modelos de pronostico (Holt-Winters, ARIMA) y diagnostico de residuos" 
+E1_Calidad,2026-11-18,11:00,12:00,0,60,"Atencion a observaciones criticas de auditoria: creacion de requirements.txt y actualizacion de .gitignore" 
