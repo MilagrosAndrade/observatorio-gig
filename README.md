@@ -68,7 +68,7 @@ observatorio-gig/
 ```bash
 git clone https://github.com/23460503-sudo/observatorio-gig.git
 cd observatorio-gig
-pip install pandas pandera pyarrow fastparquet requests pytest scipy statsmodels
+pip install -r requirements.txt
 ```
 
 ### 2. Ejecutar el Pipeline de Ingeniería de Datos (Bronce -> Plata -> Oro)
