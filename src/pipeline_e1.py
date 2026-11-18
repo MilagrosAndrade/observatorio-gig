@@ -159,12 +159,12 @@ def integrar_fuentes(df_gig: pd.DataFrame, df_clima: pd.DataFrame) -> pd.DataFra
 # ==============================================================================
 # 4. PUERTA DE CALIDAD Y CUARENTENA
 # ==============================================================================
-def evaluar_puerta_calidad(df: pd.DataFrame):
+def evaluar_puerta_calidad(df: pd.DataFrame, ruta_cuarentena="data/cuarentena"):
     """
     Evalua cada fila contra las reglas de calidad y negocio.
     Segrega los registros invalidos hacia cuarentena con motivo documentado.
     """
-    os.makedirs("data/cuarentena", exist_ok=True)
+    os.makedirs(ruta_cuarentena, exist_ok=True)
     
     conformes_idx = []
     rechazados = []
@@ -217,8 +217,8 @@ def evaluar_puerta_calidad(df: pd.DataFrame):
     
     # Guardar cuarentena
     if not df_cuarentena.empty:
-        df_cuarentena.to_parquet("data/cuarentena/rechazos_calidad.parquet", index=False)
-        df_cuarentena.to_csv("data/cuarentena/rechazos_calidad.csv", index=False, encoding="utf-8")
+        df_cuarentena.to_parquet(os.path.join(ruta_cuarentena, "rechazos_calidad.parquet"), index=False)
+        df_cuarentena.to_csv(os.path.join(ruta_cuarentena, "rechazos_calidad.csv"), index=False, encoding="utf-8")
         
     print(f"[PUERTA DE CALIDAD] Evaluados: {len(df)} | Conformes: {len(df_conformes)} | Cuarentena: {len(df_cuarentena)}")
     return df_conformes, df_cuarentena
