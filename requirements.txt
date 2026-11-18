@@ -1,0 +1,25 @@
+# ==============================================================================
+# DEPENDENCIAS DEL PROYECTO INTEGRADOR: TRUSTED DATA LAB
+# Observatorio de Rentabilidad para Repartidores y Conductores (Gig Economy)
+# ==============================================================================
+
+# Núcleo de Ingeniería y Manipulación de Datos (Ingeniería de Datos - Mtro. Román)
+pandas>=2.2.0
+pandera[pandas]>=0.20.0
+pyarrow>=15.0.0
+fastparquet>=2024.2.0
+
+# Computación Científica y Modelado de Series de Tiempo (Análisis Estadístico - Mtro. Joel)
+numpy>=1.26.0,<3.0.0
+scipy>=1.13.0
+statsmodels>=0.14.0
+
+# Framework de Pruebas Automatizadas y Calidad SQA (Calidad en SI - Mtra. Isis)
+pytest>=8.0.0
+
+# Extracción y Comunicación de APIs
+requests>=2.31.0
+
+# Visualización de Datos y Diagnóstico
+matplotlib>=3.8.0
+seaborn>=0.13.0
