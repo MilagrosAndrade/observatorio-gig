@@ -9,6 +9,12 @@ pandera[pandas]>=0.20.0
 pyarrow>=15.0.0
 fastparquet>=2024.2.0
 
+# Fuente Especializada Geoespacial y Cartografía (E2)
+geopandas>=1.0.0
+shapely>=2.0.0
+folium>=0.16.0
+branca>=0.7.0
+
 # Computación Científica y Modelado de Series de Tiempo (Análisis Estadístico - Mtro. Joel)
 numpy>=1.26.0,<3.0.0
 scipy>=1.13.0
