@@ -34,15 +34,23 @@ observatorio-gig/
 ├── docs/
 │   ├── E0/              # Entrega E0: Ficha técnica y Propuesta metodológica (3-5 páginas)
 │   ├── E1/              # Entrega E1: Ficha técnica, notebooks de limpieza y pronóstico, y seguridad
+│   ├── E2/              # Entrega E2: Ficha técnica, visualización cartográfica Folium y relatoría
+│   │   ├── ENTREGA.md
+│   │   └── mapa_geoespacial_colima.html
+│   ├── etica-datos.md   # Declaración de Ética y Legalidad (robots.txt, ToS, ODbL, privacidad)
+│   ├── linaje_datos.md  # Arquitectura y trazabilidad criptográfica SHA-256 Capa Oro -> Bronce
 │   ├── requerimientos.md# Matriz de requerimientos verificables del observatorio (SRS)
 │   ├── plan_SQA.md      # Plan de Aseguramiento de Calidad bajo norma IEEE 730
-│   └── relatoria-E1.md  # Relatoría oficial de etapa con estándares PSP
+│   └── relatoria-E2.md  # Relatoría oficial de etapa E2 con estándares PSP
 ├── extractores/         # Extractores éticos con robots.txt y rate-limit
-│   └── base.py
+│   ├── base.py
+│   └── geo_extractor.py # Extractor geoespacial de POIs comerciales (OSM y DENUE-INEGI)
 ├── laboratorio/         # Notebooks reproducibles de modelado estadístico
 │   └── pronostico_e1.ipynb
-├── tests/               # Suites de pruebas unitarias automatizadas (Pytest)
-│   └── test_calidad_datos.py
+├── tests/               # Suites de pruebas automatizadas offline (Pytest - 17 pruebas)
+│   ├── test_calidad_datos.py
+│   ├── test_integracion_offline.py
+│   └── test_e2_geo_linaje.py
 ├── calidad/             # Bitácoras de calidad PSP (tiempos, defectos y captura activa)
 │   ├── defectos-fernando.csv
 │   ├── defectos-milagros.csv
@@ -52,6 +60,8 @@ observatorio-gig/
 │   └── metricas_modelos_e1.csv
 ├── src/                 # Pipelines de datos, extractores y scripts ejecutables
 │   ├── pipeline_e1.py
+│   ├── pipeline_e2_geo.py
+│   ├── verificar_linaje.py
 │   ├── modelos_pronostico_e1.py
 │   ├── generar_fuentes_bronce.py
 │   └── generar_bitacora_captura.py
@@ -94,7 +104,7 @@ python src/modelos_pronostico_e1.py
 ```bash
 python -m pytest tests/ -v
 ```
-Ejecuta 7 pruebas unitarias de contratos de datos, cuarentena, rangos válidos, completitud y cálculo de disponibilidad.
+Ejecuta la suite completa de 17 pruebas unitarias y de integración offline (validación de esquemas Pandera, cuarentena aislada, proyecciones espaciales UTM 13N, cálculo de distancias euclidianas y trazabilidad criptográfica SHA-256).
 
 ### 5. Medir la Fiabilidad y Disponibilidad del Flujo de Captura
 ```bash
@@ -106,8 +116,25 @@ Calcula métricas reales a partir de 7 días de bitácoras continuas:
 - **MTTR:** $27.5$ minutos
 - **Disponibilidad ($A$):** $99.43\%$ (Supera el objetivo $\ge 95.0\%$).
 
+### 6. Ejecutar el Enriquecimiento Geoespacial y Generación de Mapas (E2)
+```bash
+python extractores/geo_extractor.py
+python src/pipeline_e2_geo.py
+```
+- Descarga/genera 120 POIs comerciales reales georreferenciados de Colima y Villa de Álvarez (OpenStreetMap / DENUE).
+- Convierte coordenadas WGS84 (EPSG:4326) a proyección métrica UTM Zona 13N (EPSG:32613) con GeoPandas.
+- Calcula distancias euclidianas exactas al clúster comercial más próximo.
+- Genera el mapa cartográfico interactivo en `docs/E2/mapa_geoespacial_colima.html`.
+
+### 7. Auditoría y Verificación de Linaje de Datos Capa Oro -> Capa Bronce (E2)
+```bash
+python src/verificar_linaje.py --audit
+```
+Verifica la integridad criptográfica y trazabilidad del 100% de los registros en la Capa Oro hacia su origen crudo inmutable en la Capa Bronce mediante hashes determinísticos SHA-256.
+
 ---
 
 ## 🏷️ Entregables y Etiquetas Git
 - **`e0`:** Arranque del observatorio, propuesta metodológica formal, primer extractor ético y bitácoras PSP.
 - **`e1`:** Pipeline Medallion completo, Puerta de Calidad Pandera con cuarentena, modelos de series de tiempo evaluados, Plan SQA IEEE 730, integración continua (CI) y relatoría de etapa.
+- **`e2`:** Integración de fuente geoespacial avanzada (GeoPandas + Folium), trazabilidad y linaje criptográfico SHA-256 (Oro -> Bronce), declaración de ética y legalidad (robots.txt, ToS, ODbL, privacidad) y relatoría formal E2.
