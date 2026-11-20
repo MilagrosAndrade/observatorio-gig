@@ -6,3 +6,7 @@ E1_Pruebas,2026-11-10,14:00,16:00,0,120,"Pruebas de ejecucion de puerta de calid
 E1_Codigo,2026-11-11,16:00,18:00,10,110,"Desarrollo de suite de pruebas unitarias pytest y plan SQA bajo IEEE 730" 
 E1_Codigo,2026-11-12,10:00,12:00,0,120,"Implementacion de modelos de pronostico (Holt-Winters, ARIMA) y diagnostico de residuos" 
 E1_Calidad,2026-11-18,11:00,12:00,0,60,"Atencion a observaciones criticas de auditoria: creacion de requirements.txt y actualizacion de .gitignore" 
+E2_Diseno,2026-11-19,14:00,15:30,0,90,"Diseno de esquema espacial, integracion de POIs de OpenStreetMap/DENUE y definicion de CRS UTM 13N"
+E2_Codigo,2026-11-19,15:30,17:30,15,105,"Desarrollo del pipeline E2 con GeoPandas, union espacial y enriquecimiento de Capas Plata y Oro"
+E2_Codigo,2026-11-20,09:30,11:00,10,80,"Implementacion de generador de mapa interactivo con Folium y script de auditoria de linaje criptografico"
+E2_Pruebas,2026-11-20,11:00,12:00,0,60,"Construccion y ejecucion de suite de pruebas pytest para integridad de linaje y proyecciones espaciales" 

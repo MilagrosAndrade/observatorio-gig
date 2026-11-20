@@ -5,3 +5,5 @@ ID,Fecha,FaseInyeccion,FaseRemocion,TipoDefecto,TiempoReparacion,Descripcion
 4,2026-11-12,E1_Codigo,E1_Pruebas,Datos,15,"pd.to_datetime con format='mixed' confundia dia y mes en fechas mexicanas; corregido con funcion parse_fecha_robusta" 
 5,2026-11-12,E1_Codigo,E1_Pruebas,Interfaz,10,"statsmodels 0.15 requeria explicitamente initialization_method='estimated' en SimpleExpSmoothing y Holt-Winters" 
 6,2026-11-18,E1_Auditoria,E1_Pruebas,Entorno,10,"Falta de archivo requirements.txt formal para replicabilidad en CI; agregado y anclado a versiones estables" 
+7,2026-11-19,E2_Codigo,E2_Pruebas,Interfaz,15,"Calculo de distancia euclidiana espacial sobre EPSG:4326 arrojaba grados en vez de kilometros; corregido reproyectando a UTM Zona 13N (EPSG:32613)"
+8,2026-11-20,E2_Pruebas,E2_Pruebas,Datos,10,"Aislamiento de directorio de cuarentena durante ejecucion de pruebas de linaje para evitar sobreescritura de datos historicos" 
