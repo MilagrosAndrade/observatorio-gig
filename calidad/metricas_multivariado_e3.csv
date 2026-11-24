@@ -1,0 +1,6 @@
+tecnica,estadistico,valor,p_valor,interpretacion
+Henze-Zirkler Multivariado,HZ,4.2074,0.0000e+00,Desviación de normalidad multivariada (picos de tarifa y temperatura horaria); justifica uso de Traza de Pillai
+PCA (Componente 1 + 2),Varianza Explicada Acumulada,67.63,N/A,PC1 (44.1%): Intensidad Operativa y Recorrido; PC2 (23.5%): Ambiente Térmico y Espera
+PCA (Componentes 1 a 3),Varianza Explicada Acumulada,84.32,N/A,PC3 (16.7%): Presión de Tarifa Dinámica (16.7%)
+MANOVA (4 Turnos Horarios),Wilks' Lambda,0.3518,5.4183e-74,"Diferencia multivariada altamente significativa entre turnos operativos (Madrugada, Mañana, Tarde, Noche)"
+MANOVA (4 Turnos Horarios),Pillai's Trace,0.7219,7.6615e-57,Traza de Pillai confirma robustez del efecto multivariado ante no normalidad

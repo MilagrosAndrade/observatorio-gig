@@ -1,0 +1,5 @@
+etapa,sesiones,tiempo_neto_min,horas_netas,interrupciones_min,defectos_inyectados,tiempo_reparacion_min,defectos_por_hora,pct_tiempo_en_retrabajo
+E0,3,170,2.83,10,2,25,0.71,14.71
+E1,12,1150,19.17,65,9,145,0.47,12.61
+E2,7,640,10.67,35,4,50,0.38,7.81
+E3,8,865,14.42,50,4,50,0.28,5.78

@@ -1,0 +1,3 @@
+escenario,registros_entrada,pois,tiempo_antes_s,tiempo_despues_s,mejora_tiempo_pct,speedup_x,ram_oro_antes_kb,ram_oro_despues_kb,ahorro_ram_pct,heap_pico_antes_mb,heap_pico_despues_mb,disco_parquet_antes_kb,disco_parquet_despues_kb,nulos_oro_antes,nulos_oro_despues
+"Productivo Real (N=450, M=120 POIs)",450,120,1.5324,0.619,59.61,2.48,276.32,144.0,47.89,2.32,1.61,109.2,72.4,19,0
+"Estrés 50x (N=22,500, M=1,200 POIs)",22500,1200,59.0257,11.1679,81.08,5.29,13830.98,7220.79,47.79,50.44,21.4,1784.23,884.36,950,0

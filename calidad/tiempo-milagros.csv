@@ -10,3 +10,7 @@ E1_Pruebas,2026-11-18,11:00,12:00,0,60,"Diseno e implementacion de 5 pruebas de 
 E2_Diseno,2026-11-19,14:00,16:00,10,110,"Analisis de terminos de servicio (ToS), directivas robots.txt y licencias de datos (ODbL, CC-BY) para declaracion etica"
 E2_Documentacion,2026-11-20,09:00,11:00,0,120,"Redaccion de declaracion de etica y legalidad (docs/etica-datos.md) y arquitectura de linaje (docs/linaje_datos.md)"
 E2_Revision,2026-11-20,11:00,12:15,0,75,"Elaboracion de ficha tecnica E2 (docs/E2/ENTREGA.md), relatoria formal E2 y verificacion de cumplimiento de rubrica" 
+E3_Diseno,2026-11-23,10:00,11:45,10,95,"Definicion de matriz multivariada (6 variables), estructura de Datasheet for Datasets y licencia CC BY-SA 4.0 / ODbL" 
+E3_Codigo,2026-11-23,12:00,14:00,0,120,"Implementacion de analisis multivariado E3 (Henze-Zirkler, Mahalanobis, PCA, MANOVA) y graficas" 
+E3_Documentacion,2026-11-24,09:30,12:00,15,135,"Redaccion de docs/E3/datasheet.md, auditoria PSP/Sello TDL y ficha de entrega docs/E3/ENTREGA.md" 
+E3_Revision,2026-11-24,12:15,14:00,0,105,"Elaboracion de docs/relatoria-E3.md, revision de listas de comprobacion SQA y validacion final de repositorio" 

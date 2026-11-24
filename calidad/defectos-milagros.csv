@@ -6,3 +6,5 @@ ID,Fecha,FaseInyeccion,FaseRemocion,TipoDefecto,TiempoReparacion,Descripcion
 5,2026-11-18,E1_Auditoria,E1_Pruebas,Verificacion,20,"Falta de pruebas de integracion offline sin dependencia de red; implementada suite test_integracion_offline.py con mocks y fixtures" 
 6,2026-11-19,E2_Diseno,E2_Revision,Datos,15,"Discrepancia en normalizacion de nombres de zonas urbanas (acentos y mayusculas) al realizar union espacial con POIs; resuelto con strip y unidecode"
 7,2026-11-20,E2_Documentacion,E2_Revision,Documentacion,10,"Ajuste de enlaces de lineas en declaracion de etica y legalidad segun terminos de servicio de OpenStreetMap y Open-Meteo" 
+8,2026-11-23,E3_Diseno,E3_Revision,Datos,10,"Columnas crudas distancia_raw y ganancia_raw filtraban 19 celdas nulas a Capa Oro; corregido podando columnas crudas en Oro logrando 100.0% completitud" 
+9,2026-11-24,E3_Pruebas,E3_Revision,Verificacion,15,"Desviacion en normalidad multivariada Henze-Zirkler por colas pesadas en tarifa dinamica pico; mitigado reportando Traza de Pillai robusta junto a Lambda de Wilks en MANOVA" 

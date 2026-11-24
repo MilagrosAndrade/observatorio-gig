@@ -10,3 +10,7 @@ E2_Diseno,2026-11-19,14:00,15:30,0,90,"Diseno de esquema espacial, integracion d
 E2_Codigo,2026-11-19,15:30,17:30,15,105,"Desarrollo del pipeline E2 con GeoPandas, union espacial y enriquecimiento de Capas Plata y Oro"
 E2_Codigo,2026-11-20,09:30,11:00,10,80,"Implementacion de generador de mapa interactivo con Folium y script de auditoria de linaje criptografico"
 E2_Pruebas,2026-11-20,11:00,12:00,0,60,"Construccion y ejecucion de suite de pruebas pytest para integridad de linaje y proyecciones espaciales" 
+E3_Diseno,2026-11-23,09:30,11:00,0,90,"Perfilado de cuellos de botella en pipeline E1/E2 y diseno de flujo single-pass con cKDTree" 
+E3_Codigo,2026-11-23,11:15,13:30,15,120,"Implementacion de src/pipeline_e3_optimizado.py con vectorizacion NumPy, ZSTD y downcasting de tipos" 
+E3_Pruebas,2026-11-23,15:30,17:30,10,110,"Desarrollo y ejecucion de src/benchmark_e3.py en escala real y estres 50x + suite pytest E3" 
+E3_Codigo,2026-11-24,10:00,11:30,0,90,"Construccion de empaquetador abierto src/publicar_dataset_e3.py y verificacion SHA256SUMS" 

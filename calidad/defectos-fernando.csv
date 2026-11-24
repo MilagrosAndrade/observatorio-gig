@@ -7,3 +7,5 @@ ID,Fecha,FaseInyeccion,FaseRemocion,TipoDefecto,TiempoReparacion,Descripcion
 6,2026-11-18,E1_Auditoria,E1_Pruebas,Entorno,10,"Falta de archivo requirements.txt formal para replicabilidad en CI; agregado y anclado a versiones estables" 
 7,2026-11-19,E2_Codigo,E2_Pruebas,Interfaz,15,"Calculo de distancia euclidiana espacial sobre EPSG:4326 arrojaba grados en vez de kilometros; corregido reproyectando a UTM Zona 13N (EPSG:32613)"
 8,2026-11-20,E2_Pruebas,E2_Pruebas,Datos,10,"Aislamiento de directorio de cuarentena durante ejecucion de pruebas de linaje para evitar sobreescritura de datos historicos" 
+9,2026-11-23,E3_Codigo,E3_Pruebas,Interfaz,15,"Downcasting directo de ganancia_neta a float32 modificaba representacion decimal al calcular SHA-256 rompiendo verificar_linaje.py; resuelto preservando float64 en ganancia_neta" 
+10,2026-11-23,E3_Codigo,E3_Pruebas,Datos,10,"Coordenadas latitud con valor NaN en lote de prueba evadian desigualdad Python (< 19.10) detonando SchemaError; corregido con mascaras vectorizadas NaN-safe" 

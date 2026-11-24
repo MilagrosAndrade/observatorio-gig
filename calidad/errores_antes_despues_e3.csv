@@ -1,0 +1,7 @@
+clase_error,errores_antes_e1_e2,errores_despues_e3,reduccion_pct,detalle
+Coordenadas NaN (Crash SchemaError Pandera),3,0,100.0,Baseline colapsa pipeline completo con SchemaError; E3 segrega 3/3 a cuarentena.
+Temperatura NaN (Fallo de evaluación lógica),2,0,100.0,E3 evalúa explícitamente .isna() evitando fallos no controlados en Pandera.
+Fuga de ganancia_neta <= 0 a Capa Plata,3,0,100.0,Baseline deja pasar viajes con pérdida neta; E3 los retiene en cuarentena.
+Duplicados de id_registro en Capa Plata/Oro,4,0,100.0,E3 valida unicidad estricta de llave primaria antes de consolidar Plata.
+Multiplicación cartesiana por clima duplicado,10,0,100.0,Baseline duplica filas en el merge; E3 deduplica timestamps climáticos al ingestar.
+Celdas nulas residuales en Capa Oro (*_raw),19,0,100.0,Poda de columnas *_raw eleva completitud de Capa Oro al 100.00%.
