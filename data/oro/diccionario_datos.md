@@ -1,65 +1,73 @@
-# Diccionario de Datos - Capa Oro
+# Diccionario de Datos — Capa Oro y Dataset Publicado (v3.0)
 ## Observatorio de Rentabilidad para Repartidores (Gig Economy Colima)
 
-Este diccionario describe cada campo, tipo de dato, origen, unidad de medida y propósito analítico del dataset de la Capa Oro (`gig_observatorio_oro.parquet` y `gig_observatorio_serie_oro.parquet`).
+Este diccionario documenta los **42 campos curados** del dataset transaccional (`data/oro/gig_observatorio_oro.parquet` y `data/publicado/gig_economy_colima_curado_v3.parquet`) y los **12 campos** de la serie horaria agregada (`gig_observatorio_serie_oro.parquet`).  
+En la **Entrega E3**, se podaron las 4 columnas crudas intermedias (`distancia_raw`, `duracion_min_raw`, `ganancia_raw`, `fecha_hora_captura`) eliminando el 100% de celdas nulas residuales y reduciendo el peso en RAM en **47.89%** mediante downcasting controlado.
 
 ---
 
-### 1. Dataset Transaccional Enriquecido (`gig_observatorio_oro.parquet`)
+### 1. Dataset Transaccional Curado (`gig_economy_colima_curado_v3.parquet` — 390 filas $\times$ 42 columnas)
 
-| Nombre de Campo | Tipo | Origen | Descripción | Rango / Valores Permitidos | Regla de Negocio / Calidad |
+| Nombre de Campo | Tipo E3 Optimizado | Origen | Descripción | Rango / Dominio Válido | Regla de Calidad / Optimización |
 |---|---|---|---|---|---|
-| `id_registro` | String | Bronce (Gig) | Identificador único del viaje / entrega | Formato `REG-GIG-XXXX` | Único, no nulo |
-| `fecha_hora` | DateTime | Bronce (Normalizado) | Fecha y hora exacta del registro | Timestamp local (America/Mexico_City) | No nulo, secuencial |
-| `fecha_hora_hora` | DateTime | Bronce (Truncado) | Fecha y hora truncada a nivel hora para integración con clima | Timestamp `YYYY-MM-DD HH:00:00` | Llave foránea de unión con clima |
-| `plataforma` | String (Categórico) | Bronce (Entity Resolution) | Plataforma de entrega o movilidad | `'Uber'`, `'DiDi'`, `'Mercado Libre Extra'` | Validado contra catálogo cerrado en Pandera |
-| `zona` | String (Categórico) | Bronce | Zona geográfica del viaje | 5 zonas metropolitanas autorizadas | Pertenece a Colima o Villa de Álvarez |
-| `municipio` | String (Categórico) | Bronce | Municipio correspondiente | `'Colima'`, `'Villa de Alvarez'` | Homologado en jerarquía conceptual |
-| `estado` | String | Transformación Oro | Entidad federativa | `'Colima'` | Valor constante |
-| `region_geografica` | String | Transformación Oro | Jerarquía compuesta para agregación | `"[municipio] - [zona]"` | Jerarquía conceptual de negocio |
-| `latitud` | Float | Bronce | Latitud geográfica WGS84 | $[19.10, 19.40]$ | Validado por Pandera |
-| `longitud` | Float | Bronce | Longitud geográfica WGS84 | $[-103.85, -103.60]$ | Validado por Pandera |
-| `distancia_km` | Float | Plata (Imputado MCAR) | Distancia recorrida en kilómetros | $> 0.0$ km | Imputación por mediana por zona si faltaba por pérdida GPS |
-| `distancia_km_minmax` | Float | Transformación Oro | Distancia escalada Min-Max | $[0.0, 1.0]$ | Normalización para dashboards |
-| `duracion_min` | Float | Bronce / Plata | Tiempo de recorrido en minutos | $> 0.0$ min | Validado por Pandera |
-| `duracion_min_minmax` | Float | Transformación Oro | Duración escalada Min-Max | $[0.0, 1.0]$ | Normalización analítica |
-| `tarifa_dinamica` | Float | Bronce | Multiplicador de tarifa por demanda | $[1.00, 5.00]$ | Validado por Pandera contra anomalías |
-| `tarifa_dinamica_zscore`| Float | Transformación Oro | Tarifa dinámica estandarizada | $\mu=0, \sigma=1$ | Para series de tiempo y modelos multivariados |
-| `categoria_tarifa` | Categórico | Transformación Oro | Discretización por tramos de demanda | `'Base (1.0x)'`, `'Moderada (1.1x-1.4x)'`, `'Alta (1.5x-2.0x)'`, `'Dinamica Extrema (>2.0x)'` | Discretización por rangos de negocio |
-| `turno_horario` | Categórico | Transformación Oro | Turno del día según franja horaria | `'Madrugada'`, `'Mañana'`, `'Tarde'`, `'Noche'` | Jerarquía conceptual temporal |
-| `ganancia_bruta` | Float | Plata (Tratado MNAR) | Ganancia bruta antes de costos (MXN) | $> 0.0$ MXN | String crudo parseado y limpiado |
-| `gasto_gasolina_estimado`| Float | Plata | Costo estimado de combustible (MXN) | $\ge 0.0$ MXN | Estimado a razón de \$2.85 MXN/km |
-| `ganancia_neta` | Float | Plata | Ganancia final en el bolsillo (MXN) | $> 0.0$ MXN | $\text{ganancia\_bruta} - \text{gasto\_gasolina}$ |
-| `ganancia_neta_zscore` | Float | Transformación Oro | Ganancia neta estandarizada | $\mu=0, \sigma=1$ | Variable objetivo centrada |
-| `tiempo_espera_min` | Float | Plata (Imputado MAR) | Minutos de espera en asignación de pedido | $\ge 0.0$ min | Imputado condicionalmente a franja horaria |
-| `tiempo_espera_min_minmax`| Float | Transformación Oro | Tiempo de espera escalado Min-Max | $[0.0, 1.0]$ | Métrica normalizada |
-| `pedidos_entregados` | Entero | Bronce | Número de pedidos / paradas completadas | $[1, 10]$ | Conteo discreto |
-| `temperatura_c` | Float | Bronce (Open-Meteo) | Temperatura ambiente horaria en °C | $[10.0, 48.0]^\circ\text{C}$ | Fuente externa integrada |
-| `temperatura_c_zscore` | Float | Transformación Oro | Temperatura estandarizada | $\mu=0, \sigma=1$ | Preparación analítica |
-| `lluvia_mm` | Float | Bronce (Open-Meteo) | Precipitación pluvial en milímetros | $\ge 0.0$ mm | Covariable meteorológica |
-| `codigo_clima` | Entero | Bronce (Open-Meteo) | Código meteorológico estándar WMO | Códigos oficiales WMO | Categoría de tiempo presente |
-| `z_score_robusto` | Float | Plata | Puntaje Z robusto (MAD) de ganancia | Decimal | $Z_{rob} = \frac{x - \text{mediana}}{1.4826 \times MAD}$ |
-| `es_atipico_iqr` | Booleano | Plata | Flag por método Rango Intercuartílico | True / False | $Q_1 - 1.5 IQR$ o $Q_3 + 1.5 IQR$ |
-| `es_atipico_robusto` | Booleano | Plata | Flag por método Z-Score Robusto | True / False | $|Z_{rob}| > 3.0$ |
-| `flag_atipico_negocio` | Entero | Plata | Marca atípico real de alta rentabilidad | $0$ o $1$ | Atípico legítimo (no borrado, señalado) |
+| `id_registro` | `str` | Bronce (Gig) | Identificador único del viaje / entrega | Formato `REG-GIG-XXXX` | Llave primaria única (duplicados a cuarentena) |
+| `plataforma` | `category` | Plata (Entity Res.) | Plataforma operativa homologada | `Uber`, `DiDi`, `Mercado Libre Extra` | Catálogo cerrado validado por Pandera |
+| `zona` | `category` | Bronce | Subzona metropolitana del viaje | 5 subzonas de Colima y Villa de Álvarez | Codificación categórica para ahorro de RAM |
+| `latitud` | `float32` | Bronce | Latitud geográfica WGS84 | $[19.10, 19.40]$ | Chequeo NaN-safe; fuera de área va a cuarentena |
+| `longitud` | `float32` | Bronce | Longitud geográfica WGS84 | $[-103.85, -103.60]$ | Chequeo NaN-safe; fuera de área va a cuarentena |
+| `municipio` | `category` | Bronce | Municipio metropolitano | `Colima`, `Villa de Alvarez` | Nivel intermedio de jerarquía geográfica |
+| `tarifa_dinamica` | `float32` | Bronce | Multiplicador dinámico por demanda | $[1.00, 5.00]$ | Fuera de rango se enruta a cuarentena |
+| `gasto_gasolina_estimado` | `float32` | Plata | Costo estimado de combustible (\$2.85/km) | $\ge 0.0$ MXN | Base para calcular rentabilidad real neta |
+| `tiempo_espera_min` | `float32` | Plata (MAR) | Minutos de espera en recolección | $\ge 0.0$ min | Imputado por mediana horaria (MAR) |
+| `pedidos_entregados` | `int8` | Bronce | Cantidad de entregas en el servicio | $[1, 10]$ | Downcasting entero de 8 bits |
+| `fecha_hora` | `datetime64[ns]` | Plata | Marca temporal exacta del viaje | Cronológico local | Parseo vectorizado ISO / DMY |
+| `fecha_hora_hora` | `datetime64[ns]` | Plata | Marca temporal truncada a la hora | `YYYY-MM-DD HH:00:00` | Llave de unión deduplicada con clima |
+| `ganancia_bruta` | `float32` | Plata (MNAR) | Ingreso bruto antes de gasolina (MXN) | $> \text{gasto\_gasolina}$ | Estimada por modelo tarifario si faltaba (MNAR) |
+| `distancia_km` | `float32` | Plata (MCAR) | Distancia recorrida en kilómetros | $> 0.0$ km | Imputación MCAR por mediana de zona |
+| `duracion_min` | `float32` | Bronce | Duración total del viaje en minutos | $> 0.0$ min | Rechazo si $\le 0$ |
+| `temperatura_c` | `float32` | Bronce (Open-Meteo) | Temperatura ambiente horaria (°C) | $[10.0, 48.0]\,^\circ\text{C}$ | Respaldo climatológico ante micro-lotes |
+| `lluvia_mm` | `float32` | Bronce (Open-Meteo) | Precipitación pluvial horaria (mm) | $\ge 0.0$ mm | Factor disparador de tarifa dinámica |
+| `codigo_clima` | `int16` | Bronce (Open-Meteo) | Código estándar WMO de clima | Entero WMO | Downcasting entero de 16 bits |
+| `hora` | `int8` | Oro | Hora del día extraída | $[0, 23]$ | Base para clasificación por turnos |
+| `ganancia_neta` | `float64` | Plata | Ganancia real neta en bolsillo (MXN) | $> 0.0$ MXN | Mantiene `float64` para invariante SHA-256 exacto |
+| `z_score_robusto` | `float32` | Plata | Puntaje Z basado en MAD | Decimal | $Z_{rob} = (x - \text{mediana}) / (1.4826 \times MAD)$ |
+| `es_atipico_iqr` | `bool` | Plata | Indicador atípico por Rango Intercuartílico | `True` / `False` | Fuera de $[Q_1 - 1.5 IQR, Q_3 + 1.5 IQR]$ |
+| `es_atipico_robusto` | `bool` | Plata | Indicador atípico por Z-Score Robusto | `True` / `False` | $|Z_{rob}| > 3.0$ |
+| `flag_atipico_negocio` | `int8` | Plata | Bandera de pico genuino de demanda | `0` / `1` | Conserva atípicos por lluvia o tarifa $\ge 1.8$ |
+| `densidad_comercios_zona` | `int16` | E2 GeoPandas | Conteo de POIs comerciales en la zona | $> 0$ establecimientos | Fuente OpenStreetMap & DENUE-INEGI |
+| `distancia_hub_cercano_km` | `float32` | E3 `cKDTree` | Distancia métrica UTM 13N al hub más próximo | $\ge 0.0$ km | Calculada en `EPSG:32613` en $O(N \log M)$ |
+| `hub_comercial_referencia` | `category` | E2 / E3 Geo | Nombre del comercio / hub más cercano | Cadena POI | Referencia operativa para punto de espera |
+| `indice_accesibilidad_pedidos` | `float32` | E2 / E3 Geo | Proximidad comercial inversa | Decimal $> 0$ | $1 / (\text{dist\_hub\_km} + 0.1)$ |
+| `linaje_fuente_bronce` | `str` | E2 / E3 Linaje | URI de procedencia exacta en Capa Bronce | URI compuesto | Trazabilidad 100% hasta archivo fuente |
+| `linaje_fecha_ingesta` | `str` | E2 / E3 Linaje | Timestamp original de captura | ISO-8601 | Auditoría temporal |
+| `linaje_pipeline_version` | `category` | E3 Linaje | Versión del pipeline certificador | `ETL_v3.0_E3_Optimizado` | Control de versiones del flujo ETL |
+| `linaje_checksum_sha256` | `str` | E2 / E3 Linaje | Firma SHA-256 determinística de la tupla | Hex 64 chars | Comprobable con `src/verificar_linaje.py` |
+| `distancia_km_minmax` | `float32` | Oro | Distancia normalizada Min-Max | $[0.0, 1.0]$ | Escalamiento lineal para tableros |
+| `duracion_min_minmax` | `float32` | Oro | Duración normalizada Min-Max | $[0.0, 1.0]$ | Escalamiento lineal |
+| `tiempo_espera_min_minmax` | `float32` | Oro | Espera normalizada Min-Max | $[0.0, 1.0]$ | Escalamiento lineal |
+| `ganancia_neta_zscore` | `float32` | Oro | Ganancia neta estandarizada Z-Score | Media 0, Desv 1 | Entrada para PCA y MANOVA |
+| `temperatura_c_zscore` | `float32` | Oro | Temperatura estandarizada Z-Score | Media 0, Desv 1 | Entrada para modelos multivariados |
+| `tarifa_dinamica_zscore` | `float32` | Oro | Tarifa dinámica estandarizada Z-Score | Media 0, Desv 1 | Entrada para modelos multivariados |
+| `categoria_tarifa` | `category` | Oro | Tramo discretizado de demanda | 4 categorías | `Base`, `Moderada`, `Alta`, `Dinamica Extrema` |
+| `turno_horario` | `category` | Oro | Segmento operativo del día | 4 turnos | `Madrugada`, `Mañana`, `Tarde`, `Noche` |
+| `estado` | `category` | Oro | Entidad federativa (jerarquía espacial) | `Colima` | Nivel superior de jerarquía geográfica |
+| `region_geografica` | `category` | Oro | Etiqueta compuesta Municipio - Zona | Cadena compuesta | Agrupación territorial para análisis |
 
 ---
 
-### 2. Dataset Agregado de Series Temporales (`gig_observatorio_serie_oro.parquet`)
+### 2. Dataset Agregado de Series Temporales (`gig_economy_colima_series_horarias_v3.parquet` — 373 filas $\times$ 12 columnas)
 
-Este dataset reduce la dimensionalidad transaccional y agrega a nivel de fecha/hora y zona, optimizado directamente para los modelos de series de tiempo (ARIMA, Holt-Winters) y análisis comparativo de grupos (MANOVA/ANOVA):
-
-| Campo | Tipo | Descripción |
+| Campo | Tipo E3 | Descripción |
 |---|---|---|
-| `fecha_hora_hora` | DateTime | Marca temporal horaria continua |
-| `zona` | Categórico | Zona de operación dentro de la zona conurbada |
-| `municipio` | Categórico | Municipio sede (`Colima` o `Villa de Alvarez`) |
-| `total_viajes` | Entero | Conteo de viajes/entregas completados en la hora |
-| `ganancia_neta_promedio` | Float | Promedio de ganancia neta horaria (\$ MXN) |
-| `ganancia_neta_mediana` | Float | Mediana robusta de ganancia neta horaria (\$ MXN) |
-| `tarifa_dinamica_promedio` | Float | Promedio ponderado del multiplicador dinámico |
-| `duracion_promedio_min` | Float | Tiempo medio de viaje en minutos |
-| `distancia_promedio_km` | Float | Distancia media recorrida por entrega |
-| `temperatura_promedio_c` | Float | Temperatura media horaria (°C) |
-| `lluvia_acumulada_mm` | Float | Lluvia total acumulada en la hora (mm) |
-| `viajes_alta_demanda` | Entero | Número de servicios con atípicos de alta demanda |
+| `fecha_hora_hora` | `datetime64[ns]` | Marca temporal horaria continua |
+| `zona` | `category` | Subzona metropolitana |
+| `municipio` | `category` | Municipio (`Colima` o `Villa de Alvarez`) |
+| `total_viajes` | `int16` | Total de viajes completados en la hora |
+| `ganancia_neta_promedio` | `float64` | Promedio de ganancia neta horaria (\$ MXN) |
+| `ganancia_neta_mediana` | `float64` | Mediana robusta de ganancia neta horaria (\$ MXN) |
+| `tarifa_dinamica_promedio` | `float32` | Promedio del multiplicador dinámico |
+| `duracion_promedio_min` | `float32` | Tiempo medio de entrega en minutos |
+| `distancia_promedio_km` | `float32` | Distancia media por viaje en kilómetros |
+| `temperatura_promedio_c` | `float32` | Temperatura ambiente promedio (°C) |
+| `lluvia_acumulada_mm` | `float32` | Lluvia acumulada en la hora (mm) |
+| `viajes_alta_demanda` | `int16` | Conteo de viajes con pico legítimo (`flag_atipico_negocio = 1`) |

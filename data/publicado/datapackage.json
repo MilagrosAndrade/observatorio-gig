@@ -1,0 +1,537 @@
+{
+  "profile": "tabular-data-package",
+  "name": "observatorio-gig-economy-colima-curado",
+  "title": "Dataset Curado de Rentabilidad y Movilidad Gig Economy — Colima y Villa de Álvarez",
+  "version": "3.0.0",
+  "created": "2026-11-24",
+  "description": "Dataset curado, enriquecido geoespacialmente (UTM Zona 13N EPSG:32613), validado con puerta de calidad Pandera y dotado de trazabilidad criptográfica SHA-256 para analizar la rentabilidad neta de conductores y repartidores en Colima y Villa de Álvarez.",
+  "homepage": "https://github.com/23460503-sudo/observatorio-gig",
+  "keywords": [
+    "gig-economy",
+    "colima",
+    "delivery",
+    "mobility",
+    "geospatial",
+    "medallion-architecture",
+    "trusted-data-lab",
+    "open-data"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-SA-4.0",
+      "title": "Creative Commons Attribution-ShareAlike 4.0 International",
+      "path": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "name": "ODbL-1.0",
+      "title": "Open Database License 1.0 (OpenStreetMap / Open-Meteo)",
+      "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+    }
+  ],
+  "contributors": [
+    {
+      "title": "Fernando Benavides Manzo",
+      "role": "author",
+      "email": "23460507@colima.tecnm.mx"
+    },
+    {
+      "title": "Milagros Andrade",
+      "role": "author"
+    }
+  ],
+  "metrics": {
+    "rows_transactional": 390,
+    "columns_transactional": 42,
+    "null_cells_transactional": 0,
+    "completeness_pct": 100.0,
+    "rows_time_series": 373,
+    "crs_geografico": "EPSG:4326",
+    "crs_metrico": "EPSG:32613"
+  },
+  "resources": [
+    {
+      "name": "gig_economy_colima_curado_parquet",
+      "path": "gig_economy_colima_curado_v3.parquet",
+      "format": "parquet",
+      "compression": "zstd",
+      "mediatype": "application/vnd.apache.parquet",
+      "bytes": 74141,
+      "hash_sha256": "95f57da6c7c76653d8fd3020aaf9c3f25b55206c2479f474624fb99e01fb942d",
+      "schema": {
+        "fields": [
+          {
+            "name": "id_registro",
+            "type": "string"
+          },
+          {
+            "name": "plataforma",
+            "type": "string"
+          },
+          {
+            "name": "zona",
+            "type": "string"
+          },
+          {
+            "name": "latitud",
+            "type": "number"
+          },
+          {
+            "name": "longitud",
+            "type": "number"
+          },
+          {
+            "name": "municipio",
+            "type": "string"
+          },
+          {
+            "name": "tarifa_dinamica",
+            "type": "number"
+          },
+          {
+            "name": "gasto_gasolina_estimado",
+            "type": "number"
+          },
+          {
+            "name": "tiempo_espera_min",
+            "type": "number"
+          },
+          {
+            "name": "pedidos_entregados",
+            "type": "integer"
+          },
+          {
+            "name": "fecha_hora",
+            "type": "datetime"
+          },
+          {
+            "name": "fecha_hora_hora",
+            "type": "datetime"
+          },
+          {
+            "name": "ganancia_bruta",
+            "type": "number"
+          },
+          {
+            "name": "distancia_km",
+            "type": "number"
+          },
+          {
+            "name": "duracion_min",
+            "type": "number"
+          },
+          {
+            "name": "temperatura_c",
+            "type": "number"
+          },
+          {
+            "name": "lluvia_mm",
+            "type": "number"
+          },
+          {
+            "name": "codigo_clima",
+            "type": "integer"
+          },
+          {
+            "name": "hora",
+            "type": "integer"
+          },
+          {
+            "name": "ganancia_neta",
+            "type": "number"
+          },
+          {
+            "name": "z_score_robusto",
+            "type": "number"
+          },
+          {
+            "name": "es_atipico_iqr",
+            "type": "boolean"
+          },
+          {
+            "name": "es_atipico_robusto",
+            "type": "boolean"
+          },
+          {
+            "name": "flag_atipico_negocio",
+            "type": "integer"
+          },
+          {
+            "name": "densidad_comercios_zona",
+            "type": "integer"
+          },
+          {
+            "name": "distancia_hub_cercano_km",
+            "type": "number"
+          },
+          {
+            "name": "hub_comercial_referencia",
+            "type": "string"
+          },
+          {
+            "name": "indice_accesibilidad_pedidos",
+            "type": "number"
+          },
+          {
+            "name": "linaje_fuente_bronce",
+            "type": "string"
+          },
+          {
+            "name": "linaje_fecha_ingesta",
+            "type": "string"
+          },
+          {
+            "name": "linaje_pipeline_version",
+            "type": "string"
+          },
+          {
+            "name": "linaje_checksum_sha256",
+            "type": "string"
+          },
+          {
+            "name": "distancia_km_minmax",
+            "type": "number"
+          },
+          {
+            "name": "duracion_min_minmax",
+            "type": "number"
+          },
+          {
+            "name": "tiempo_espera_min_minmax",
+            "type": "number"
+          },
+          {
+            "name": "ganancia_neta_zscore",
+            "type": "number"
+          },
+          {
+            "name": "temperatura_c_zscore",
+            "type": "number"
+          },
+          {
+            "name": "tarifa_dinamica_zscore",
+            "type": "number"
+          },
+          {
+            "name": "categoria_tarifa",
+            "type": "string"
+          },
+          {
+            "name": "turno_horario",
+            "type": "string"
+          },
+          {
+            "name": "estado",
+            "type": "string"
+          },
+          {
+            "name": "region_geografica",
+            "type": "string"
+          }
+        ],
+        "primaryKey": "id_registro"
+      }
+    },
+    {
+      "name": "gig_economy_colima_curado_csv",
+      "path": "gig_economy_colima_curado_v3.csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "mediatype": "text/csv",
+      "bytes": 221186,
+      "hash_sha256": "7eb6a79604b7a9175db31f69c012d00a0f11f76069e120d8d75777fd3b30034f",
+      "schema": {
+        "fields": [
+          {
+            "name": "id_registro",
+            "type": "string"
+          },
+          {
+            "name": "plataforma",
+            "type": "string"
+          },
+          {
+            "name": "zona",
+            "type": "string"
+          },
+          {
+            "name": "latitud",
+            "type": "number"
+          },
+          {
+            "name": "longitud",
+            "type": "number"
+          },
+          {
+            "name": "municipio",
+            "type": "string"
+          },
+          {
+            "name": "tarifa_dinamica",
+            "type": "number"
+          },
+          {
+            "name": "gasto_gasolina_estimado",
+            "type": "number"
+          },
+          {
+            "name": "tiempo_espera_min",
+            "type": "number"
+          },
+          {
+            "name": "pedidos_entregados",
+            "type": "integer"
+          },
+          {
+            "name": "fecha_hora",
+            "type": "datetime"
+          },
+          {
+            "name": "fecha_hora_hora",
+            "type": "datetime"
+          },
+          {
+            "name": "ganancia_bruta",
+            "type": "number"
+          },
+          {
+            "name": "distancia_km",
+            "type": "number"
+          },
+          {
+            "name": "duracion_min",
+            "type": "number"
+          },
+          {
+            "name": "temperatura_c",
+            "type": "number"
+          },
+          {
+            "name": "lluvia_mm",
+            "type": "number"
+          },
+          {
+            "name": "codigo_clima",
+            "type": "integer"
+          },
+          {
+            "name": "hora",
+            "type": "integer"
+          },
+          {
+            "name": "ganancia_neta",
+            "type": "number"
+          },
+          {
+            "name": "z_score_robusto",
+            "type": "number"
+          },
+          {
+            "name": "es_atipico_iqr",
+            "type": "boolean"
+          },
+          {
+            "name": "es_atipico_robusto",
+            "type": "boolean"
+          },
+          {
+            "name": "flag_atipico_negocio",
+            "type": "integer"
+          },
+          {
+            "name": "densidad_comercios_zona",
+            "type": "integer"
+          },
+          {
+            "name": "distancia_hub_cercano_km",
+            "type": "number"
+          },
+          {
+            "name": "hub_comercial_referencia",
+            "type": "string"
+          },
+          {
+            "name": "indice_accesibilidad_pedidos",
+            "type": "number"
+          },
+          {
+            "name": "linaje_fuente_bronce",
+            "type": "string"
+          },
+          {
+            "name": "linaje_fecha_ingesta",
+            "type": "string"
+          },
+          {
+            "name": "linaje_pipeline_version",
+            "type": "string"
+          },
+          {
+            "name": "linaje_checksum_sha256",
+            "type": "string"
+          },
+          {
+            "name": "distancia_km_minmax",
+            "type": "number"
+          },
+          {
+            "name": "duracion_min_minmax",
+            "type": "number"
+          },
+          {
+            "name": "tiempo_espera_min_minmax",
+            "type": "number"
+          },
+          {
+            "name": "ganancia_neta_zscore",
+            "type": "number"
+          },
+          {
+            "name": "temperatura_c_zscore",
+            "type": "number"
+          },
+          {
+            "name": "tarifa_dinamica_zscore",
+            "type": "number"
+          },
+          {
+            "name": "categoria_tarifa",
+            "type": "string"
+          },
+          {
+            "name": "turno_horario",
+            "type": "string"
+          },
+          {
+            "name": "estado",
+            "type": "string"
+          },
+          {
+            "name": "region_geografica",
+            "type": "string"
+          }
+        ],
+        "primaryKey": "id_registro"
+      }
+    },
+    {
+      "name": "gig_economy_colima_series_horarias_parquet",
+      "path": "gig_economy_colima_series_horarias_v3.parquet",
+      "format": "parquet",
+      "compression": "zstd",
+      "bytes": 18658,
+      "hash_sha256": "917460e4fa262cf45963f3819b1cf8afcb741d10ce91bced9fa5f230099b3479",
+      "schema": {
+        "fields": [
+          {
+            "name": "fecha_hora_hora",
+            "type": "datetime"
+          },
+          {
+            "name": "zona",
+            "type": "string"
+          },
+          {
+            "name": "municipio",
+            "type": "string"
+          },
+          {
+            "name": "total_viajes",
+            "type": "integer"
+          },
+          {
+            "name": "ganancia_neta_promedio",
+            "type": "number"
+          },
+          {
+            "name": "ganancia_neta_mediana",
+            "type": "number"
+          },
+          {
+            "name": "tarifa_dinamica_promedio",
+            "type": "number"
+          },
+          {
+            "name": "duracion_promedio_min",
+            "type": "number"
+          },
+          {
+            "name": "distancia_promedio_km",
+            "type": "number"
+          },
+          {
+            "name": "temperatura_promedio_c",
+            "type": "number"
+          },
+          {
+            "name": "lluvia_acumulada_mm",
+            "type": "number"
+          },
+          {
+            "name": "viajes_alta_demanda",
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gig_economy_colima_series_horarias_csv",
+      "path": "gig_economy_colima_series_horarias_v3.csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "bytes": 35805,
+      "hash_sha256": "f3fefab2c31f6f2f81b697f5a72bec726af6b1939d30e36885e45f6fd3410066",
+      "schema": {
+        "fields": [
+          {
+            "name": "fecha_hora_hora",
+            "type": "datetime"
+          },
+          {
+            "name": "zona",
+            "type": "string"
+          },
+          {
+            "name": "municipio",
+            "type": "string"
+          },
+          {
+            "name": "total_viajes",
+            "type": "integer"
+          },
+          {
+            "name": "ganancia_neta_promedio",
+            "type": "number"
+          },
+          {
+            "name": "ganancia_neta_mediana",
+            "type": "number"
+          },
+          {
+            "name": "tarifa_dinamica_promedio",
+            "type": "number"
+          },
+          {
+            "name": "duracion_promedio_min",
+            "type": "number"
+          },
+          {
+            "name": "distancia_promedio_km",
+            "type": "number"
+          },
+          {
+            "name": "temperatura_promedio_c",
+            "type": "number"
+          },
+          {
+            "name": "lluvia_acumulada_mm",
+            "type": "number"
+          },
+          {
+            "name": "viajes_alta_demanda",
+            "type": "integer"
+          }
+        ]
+      }
+    }
+  ]
+}
