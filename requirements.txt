@@ -15,10 +15,11 @@ shapely>=2.0.0
 folium>=0.16.0
 branca>=0.7.0
 
-# Computación Científica y Modelado de Series de Tiempo (Análisis Estadístico - Mtro. Joel)
+# Computación Científica y Modelado Estadístico / Multivariado (Análisis Estadístico - Mtro. Joel)
 numpy>=1.26.0,<3.0.0
 scipy>=1.13.0
 statsmodels>=0.14.0
+scikit-learn>=1.5.0
 
 # Framework de Pruebas Automatizadas y Calidad SQA (Calidad en SI - Mtra. Isis)
 pytest>=8.0.0
