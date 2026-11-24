@@ -9,7 +9,7 @@ on:
 
 jobs:
   calidad-y-pruebas:
-    name: SQA Pipeline y Pruebas Automaticas
+    name: SQA Pipeline E1-E3 y Pruebas Automaticas
     runs-on: ubuntu-latest
 
     steps:
@@ -30,19 +30,21 @@ jobs:
       - name: Auditoria de Secretos y Seguridad Básica
         run: |
           echo "Verificando ausencia de tokens y secretos en el repositorio..."
-          # Comprobación de que no existan llaves privadas ni passwords en texto plano
           ! grep -rn "sk_live_" . --exclude-dir={.git,.pytest_cache}
           ! grep -rn "AIzaSy" . --exclude-dir={.git,.pytest_cache}
           echo "0 secretos expuestos. Verificación exitosa."
 
-      - name: Ejecutar Pipeline de Datos y Puerta de Calidad (E1)
+      - name: Ejecutar Pipeline Optimizado E3 y Publicación Abierta
         run: |
-          python src/pipeline_e1.py
+          python -m src.pipeline_e3_optimizado
+          python -m src.publicar_dataset_e3
+          python -m src.verificar_linaje --audit
 
-      - name: Ejecutar Suites de Pruebas Unitarias (Pytest)
+      - name: Ejecutar Suites de Pruebas Automatizadas (Pytest)
         run: |
           python -m pytest tests/ -v --junitxml=test-results.xml
 
-      - name: Verificar Tasa de Disponibilidad en Bitacora
+      - name: Verificar Tasa de Disponibilidad y Retrospectiva PSP
         run: |
-          python src/generar_bitacora_captura.py
+          python -m src.generar_bitacora_captura
+          python -m src.auditoria_sello_tdl_e3
