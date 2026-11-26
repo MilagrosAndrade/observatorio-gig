@@ -835,6 +835,147 @@ def estadistica_completa():
 
 
 # ==============================================================================
+# ENDPOINT INGENIERÍA DE DATOS (MTRO. ROMÁN: E0, E1, E2, E3 Y ROADMAP E4)
+# ==============================================================================
+@app.get("/api/ingenieria/resumen")
+def ingenieria_resumen():
+    """Consolida arquitectura Medallion real, muestras Bronce vs Oro, E0-E4 y optimización."""
+    df_bronce_gig = pd.read_csv(_ruta("data/bronze/gig_viajes_raw.csv"))
+    df_plata = pd.read_parquet(_ruta("data/plata/gig_observatorio_plata.parquet"))
+    df_oro = _cargar_oro()
+    df_serie = _cargar_serie_oro()
+    df_cua = pd.read_parquet(_ruta("data/cuarentena/rechazos_calidad.parquet"))
+    pois_info = _cargar_pois_reales()
+    clima_raw = _cargar_clima_live()
+
+    with open(_ruta("data/publicado/datapackage.json"), "r", encoding="utf-8") as fd:
+        dp = json.load(fd)
+
+    # Muestra real Bronce vs Oro (primeras 6 filas válidas emparejadas por id_registro)
+    oro_ids = df_oro["id_registro"].head(6).tolist()
+    bronce_sub = df_bronce_gig[df_bronce_gig["id_registro"].isin(oro_ids)].set_index("id_registro")
+    oro_sub = df_oro[df_oro["id_registro"].isin(oro_ids)].set_index("id_registro")
+
+    comparativa_bronce_oro = []
+    for rid in oro_ids:
+        b = bronce_sub.loc[rid]
+        o = oro_sub.loc[rid]
+        comparativa_bronce_oro.append({
+            "id_registro": rid,
+            "bronce_fecha": str(b["fecha_hora_captura"]),
+            "oro_fecha": str(o["fecha_hora"]),
+            "bronce_plataforma": str(b["plataforma"]),
+            "oro_plataforma": str(o["plataforma"]),
+            "bronce_ganancia": str(b["ganancia_raw"]) if pd.notna(b["ganancia_raw"]) else "NULL (MNAR)",
+            "oro_ganancia_neta": round(float(o["ganancia_neta"]), 2),
+            "bronce_distancia": str(b["distancia_raw"]) if pd.notna(b["distancia_raw"]) else "NULL (MCAR)",
+            "oro_distancia_km": round(float(o["distancia_km"]), 2),
+            "hub_utm13n": f"{o['hub_comercial_referencia']} ({round(float(o['distancia_hub_cercano_km']), 3)} km)",
+            "sha256_corto": str(o["linaje_checksum_sha256"])[:16] + "...",
+        })
+
+    # Conteo real de nulos recuperados desde Bronce
+    nulos_dist_mcar = int(df_bronce_gig["distancia_raw"].isna().sum())
+    nulos_esp_mar = int(df_bronce_gig["tiempo_espera_min"].isna().sum())
+    nulos_gan_mnar = int(df_bronce_gig["ganancia_raw"].isna().sum())
+    atipicos_negocio = int((df_oro["flag_atipico_negocio"] == 1).sum())
+    atipicos_iqr = int(df_oro["es_atipico_iqr"].sum())
+
+    periodos_clima = len(clima_raw.get("hourly", {}).get("time", []))
+
+    capas_medallion = [
+        {
+            "capa": "1. Capa Bronce (Cruda Inmutable)",
+            "fuentes": "Gig CSV + Open-Meteo JSON + OSM Overpass",
+            "registros": f"{len(df_bronce_gig)} viajes · {periodos_clima}h clima · {len(pois_info['pois'])} POIs",
+            "calidad": "Datos heterogéneos con nulos MCAR/MAR/MNAR, fechas mixtas y monedas sucias",
+            "formato": "CSV + JSON crudo en data/bronze/",
+        },
+        {
+            "capa": "2. Puerta de Calidad (Pandera)",
+            "fuentes": "DataFrameSchema + Máscaras NaN-Safe",
+            "registros": f"{len(df_bronce_gig)} evaluados -> {len(df_plata)} conformes / {len(df_cua)} cuarentena",
+            "calidad": "100% anomalías segregadas con motivo explícito (0 borrados silenciosos)",
+            "formato": "rechazos_calidad.parquet en data/cuarentena/",
+        },
+        {
+            "capa": "3. Capa Plata (Limpia & Espacial)",
+            "fuentes": "Imputación + cKDTree UTM-13N + Linaje",
+            "registros": f"{len(df_plata)} registros × {len(df_plata.columns)} cols",
+            "calidad": "0 nulos en métricas críticas; distancias en metros UTM Zona 13N",
+            "formato": "Parquet comprimido ZSTD en data/plata/",
+        },
+        {
+            "capa": "4. Capa Oro & Paquete Publicado",
+            "fuentes": "Min-Max, Z-Score, Poda Raw y SHA-256",
+            "registros": f"{len(df_oro)} registros × {len(df_oro.columns)} cols (+ {len(df_serie)} series horarias)",
+            "calidad": "100.0% completitud (0 celdas nulas) · -47.89% RAM · SHA-256 verificable",
+            "formato": "Parquet ZSTD + CSV + LICENSE CC BY-SA 4.0 / ODbL",
+        },
+    ]
+
+    entregas_roman = [
+        {
+            "entrega": "E0 · Arranque",
+            "ponderacion": "10% U3",
+            "estado": "Completado y Etiquetado (tag e0)",
+            "logros": "Plan multifuente, robots.txt/crawl-delay 1.5s, Cron 6h en GitHub Actions y serie >36 periodos.",
+        },
+        {
+            "entrega": "E1 · Limpieza & Puerta",
+            "ponderacion": "40% U3",
+            "estado": "Completado y Etiquetado (tag e1)",
+            "logros": "MCAR/MAR/MNAR, IQR/MAD, Min-Max/Z-Score, Entity Resolution, Pandera + 60 rechazos en cuarentena.",
+        },
+        {
+            "entrega": "E2 · Geoespacial & Ética",
+            "ponderacion": "20% U4",
+            "estado": "Completado y Etiquetado (tag e2)",
+            "logros": "516 POIs OSM reales, GeoPandas EPSG:32613, Declaración Ética (LFPDPPP) y Linaje SHA-256 100%.",
+        },
+        {
+            "entrega": "E3 · Optimización & Datasheet",
+            "ponderacion": "15% U4",
+            "estado": "Completado y Etiquetado (tag e3)",
+            "logros": "Pipeline single-pass cKDTree (2.48x-5.29x), 0 nulos, 41->0 errores, Datasheet y Licencia Abierta.",
+        },
+        {
+            "entrega": "E4 · Demo Day & Cierre",
+            "ponderacion": "15% U4",
+            "estado": "Plataforma Lista para Demo en Vivo",
+            "logros": "Observatorio web completo con simulador, radar UTM-13N en vivo, linaje interactivo y descargas.",
+        },
+    ]
+
+    return {
+        "kpis": {
+            "registros_bronce": int(len(df_bronce_gig)),
+            "registros_cuarentena": int(len(df_cua)),
+            "registros_oro": int(len(df_oro)),
+            "completitud_oro_pct": 100.0,
+            "pois_osm_reales": int(len(pois_info["pois"])),
+            "periodos_clima": int(periodos_clima),
+            "reduccion_ram_pct": 47.89,
+            "speedup_estres_x": 5.29,
+            "licencia_publicada": "CC BY-SA 4.0 / ODbL 1.0",
+            "version_datapackage": dp.get("version", "3.0.0"),
+        },
+        "tratamiento_datos": {
+            "mcar_distancia_nulos": nulos_dist_mcar,
+            "mar_espera_nulos": nulos_esp_mar,
+            "mnar_ganancia_nulos": nulos_gan_mnar,
+            "atipicos_iqr_detectados": atipicos_iqr,
+            "atipicos_legitimos_preservados": atipicos_negocio,
+        },
+        "capas_medallion": capas_medallion,
+        "entregas_roman": entregas_roman,
+        "comparativa_bronce_oro": comparativa_bronce_oro,
+        "benchmark_e3": _leer_csv_seguro("calidad/benchmark_e3.csv"),
+        "reduccion_errores_e3": _leer_csv_seguro("calidad/errores_antes_despues_e3.csv"),
+    }
+
+
+# ==============================================================================
 # ENDPOINTS CALIDAD SQA, SELLO TDL, LINAJE SHA-256 Y DATASET ABIERTO
 # ==============================================================================
 @app.get("/api/calidad/auditoria")
