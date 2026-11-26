@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RutaOro Colima · Inteligencia Operativa para Movilidad y Reparto</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231d4ed8'%3E%3Cpolygon points='3 11 22 2 13 21 11 13 3 11'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/static/vendor/leaflet.css" />
   <link rel="stylesheet" href="/static/vendor/MarkerCluster.css" />
   <link rel="stylesheet" href="/static/vendor/MarkerCluster.Default.css" />
@@ -143,7 +144,7 @@
             </div>
             <div class="ticker-pill">
               <span class="muted-xs">CERTIFICACIÓN &amp; COBERTURA</span>
-              <strong class="num" id="tick-calidad">ISO 98.8 / 99.6 · SHA-256</strong>
+              <strong class="num" id="tick-calidad">ISO 98.8 / 99.8 · SHA-256</strong>
             </div>
           </div>
 
@@ -164,7 +165,7 @@
                 <div class="hkpi"><span class="hkpi-val num" id="hm-viajes">390</span><span class="hkpi-lbl">Viajes validados (Oro)</span></div>
                 <div class="hkpi"><span class="hkpi-val num" id="hm-pois">516</span><span class="hkpi-lbl">Comercios reales OSM</span></div>
                 <div class="hkpi"><span class="hkpi-val num">100.0%</span><span class="hkpi-lbl">Trazabilidad SHA-256</span></div>
-                <div class="hkpi"><span class="hkpi-val num">99.43%</span><span class="hkpi-lbl">Disponibilidad medida</span></div>
+                <div class="hkpi"><span class="hkpi-val num">99.91%</span><span class="hkpi-lbl">Disponibilidad 14d (TDL)</span></div>
               </div>
             </div>
 
@@ -303,8 +304,40 @@
                 <span class="tag tag-emerald">Mtra. Isis</span>
               </div>
               <h4>Sello TDL, ISO 25010/12 &amp; Visor Documental</h4>
-              <p>Evaluación 98.8/99.6, cobertura por módulo (>=60%), auditoría SHA-256, cuarentena Pandera y visor de Datasheet/Ética.</p>
+              <p>Evaluación 98.8/99.8, bitácora 21d (99.91% 14d), AST/PSP E0–E4, SHA-256, cuarentena Pandera y visor completo E1–E4.</p>
             </button>
+          </div>
+
+          <!-- INTELIGENCIA AL CLIENTE E4 (3 PREGUNTAS RESUELTAS CON EVIDENCIA) -->
+          <div class="card" style="margin-bottom:22px;">
+            <div class="card-head">
+              <div>
+                <h3>Reporte de Inteligencia &amp; Caso Comercial E4 (Con Evidencia Estadística)</h3>
+                <span class="muted-xs">Respuestas cuantitativas validadas para conductores y flotillas en Colima–Villa de Álvarez.</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-outline btn-xs" onclick="verDocumentoModal('reporte_inteligencia')">Leer Reporte Cliente E4</button>
+                <button type="button" class="btn-outline btn-xs" onclick="verDocumentoModal('modelo_negocio')">Modelo de Negocio</button>
+                <button type="button" class="btn-outline btn-xs" onclick="verDocumentoModal('guion_pitch')">Guion Demo Day</button>
+              </div>
+            </div>
+            <div class="e4-qa-grid">
+              <div class="e4-qa-box">
+                <span class="tag tag-amber">P1 · ¿Cuándo Conviene Conectar?</span>
+                <h4>Ventana Vespertino–Nocturna (20:00 h)</h4>
+                <p class="muted-xs">Holt-Winters proyecta un pico horario de <strong>$241.89/h</strong> con ruido blanco validado (Ljung-Box <i>p</i> = 0.9436) y fuerte correlación con tarifa dinámica (<i>r</i> = 0.610).</p>
+              </div>
+              <div class="e4-qa-box" style="border-top-color:var(--emerald);">
+                <span class="tag tag-emerald">P2 · ¿Dónde Estacionarse en UTM-13N?</span>
+                <h4>Colima Centro &amp; Tercer Anillo</h4>
+                <p class="muted-xs">Colima Centro lidera en ganancia neta media (<strong>$144.83/viaje</strong>, 1.47x), apoyado por 516 comercios reales OpenStreetMap indexados vía <code>cKDTree</code> UTM-13N.</p>
+              </div>
+              <div class="e4-qa-box" style="border-top-color:var(--cobalt);">
+                <span class="tag tag-cobalt">P3 · ¿Qué Plataforma Paga Mejor?</span>
+                <h4>Uber ($137.94) · ML Extra ($129.94) · DiDi ($122.22)</h4>
+                <p class="muted-xs">ANOVA de dos vías y Kruskal-Wallis confirman que el turno domina el ingreso (<i>p</i> = 5.47 &times; 10<sup>-7</sup>) y segmentan rutas en PCA/MANOVA (Wilks = 0.3518).</p>
+              </div>
+            </div>
           </div>
 
           <!-- PLANES Y PRECIOS CON TOGGLE CICLO -->
@@ -481,7 +514,10 @@
           <div class="card">
             <div class="card-head">
               <h3>Explorador en Vivo de Viajes Curados (Capa Oro)</h3>
-              <input type="text" id="dash-viaje-search" placeholder="Buscar ID o hub cercano..." style="max-width:250px;" oninput="filtrarTablaViajesDash()" />
+              <div class="btn-row">
+                <input type="text" id="dash-viaje-search" placeholder="Buscar ID o hub cercano..." style="max-width:230px;" oninput="filtrarTablaViajesDash()" />
+                <button type="button" class="btn-outline btn-sm" onclick="exportarViajesDashCSV()">Exportar CSV Filtrado</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table class="data-table" id="tbl-dash-viajes">
@@ -530,7 +566,15 @@
 
                 <div class="form-group">
                   <label>Categoría OSM (<span id="map-poi-count" class="num">0</span> visibles)</label>
-                  <select id="map-cat-filter" onchange="filtrarMapaPOIs()">
+                  <div class="cat-pills" id="map-cat-pills">
+                    <button type="button" class="cat-pill active" onclick="setMapCatFilter('all', this)">Todos</button>
+                    <button type="button" class="cat-pill" onclick="setMapCatFilter('restaurant', this)">Restaurantes</button>
+                    <button type="button" class="cat-pill" onclick="setMapCatFilter('fast_food', this)">Comida rápida</button>
+                    <button type="button" class="cat-pill" onclick="setMapCatFilter('fuel', this)">Gasolineras</button>
+                    <button type="button" class="cat-pill" onclick="setMapCatFilter('cafe', this)">Cafeterías</button>
+                    <button type="button" class="cat-pill" onclick="setMapCatFilter('mall', this)">Plazas</button>
+                  </div>
+                  <select id="map-cat-filter" onchange="syncMapCatPills(); filtrarMapaPOIs()">
                     <option value="all">Todas las categorías</option>
                     <option value="restaurant">Restaurantes</option>
                     <option value="fast_food">Comida rápida</option>
@@ -591,6 +635,7 @@
                 </div>
                 <div class="btn-row">
                   <button type="button" class="btn-primary btn-sm" style="flex:1;" onclick="calcularRutaMapaAB()">Trazar Ruta A &rarr; B</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="usarRadarEnRutaOrigen()" title="Usar último punto clicado en el Radar como Origen A">Desde Radar</button>
                   <button type="button" class="btn-outline btn-sm" onclick="limpiarRutaMapa()">Limpiar</button>
                 </div>
                 <div id="ruta-resultado" class="radar-box">
@@ -901,6 +946,7 @@
 
             <div class="card">
               <div class="card-head"><h3>Evolución de Rendimiento Real ($ MXN Libres y Tarifas/Hora)</h3></div>
+              <div id="bit-desglose" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
               <div class="chart-box" style="height:240px;"><canvas id="chart-bitacora-evolucion"></canvas></div>
             </div>
 
@@ -1064,17 +1110,24 @@
           <div class="page-head">
             <div>
               <h2>Análisis Estadístico · Mtro. Joel (Unidades 3, 4 y 5)</h2>
-              <p class="muted">Evidencia completa de Series de Tiempo (E1), Diseño Factorial 2³ y ANOVA de Dos Vías (E2), y Análisis Multivariado PCA/MANOVA (E3).</p>
+              <p class="muted">Series de Tiempo ARIMA/Holt-Winters &amp; ACF/PACF (U3), Diseño Factorial 2³, Puerta 3 No Paramétrica &amp; 2⁴⁻¹ (U4), y PCA/Scree/Mahalanobis/MANOVA (U5).</p>
             </div>
           </div>
 
           <div class="subtabs">
-            <button class="subtab active" onclick="switchStatTab('stat-e1', this)">U3 · Series de Tiempo (E1)</button>
-            <button class="subtab" onclick="switchStatTab('stat-e2', this)">U4 · Factorial 2³ &amp; ANOVA (E2)</button>
-            <button class="subtab" onclick="switchStatTab('stat-e3', this)">U5 · PCA &amp; MANOVA (E3)</button>
+            <button class="subtab active" onclick="switchTabPane('stat', 'stat-e1', this)">U3 · Series de Tiempo &amp; ACF (E1)</button>
+            <button class="subtab" onclick="switchTabPane('stat', 'stat-e2', this)">U4 · Factorial 2³, Puerta 3 &amp; 2⁴⁻¹ (E2)</button>
+            <button class="subtab" onclick="switchTabPane('stat', 'stat-e3', this)">U5 · PCA, Scree, Correlaciones &amp; MANOVA (E3)</button>
           </div>
 
           <div id="stat-e1" class="stat-pane active">
+            <div class="stat-kpi-strip" id="e1-kpi-strip">
+              <div class="stat-mini"><span>Descomposición</span><strong id="e1-kpi-desc">Aditiva</strong></div>
+              <div class="stat-mini"><span>Dickey-Fuller (ADF)</span><strong class="num" id="e1-kpi-adf">-6.4339</strong></div>
+              <div class="stat-mini"><span>Ljung-Box (lag 20)</span><strong class="num text-emerald" id="e1-kpi-lb">p = 0.9436</strong></div>
+              <div class="stat-mini"><span>Mayor Correlación Exógena</span><strong class="num" id="e1-kpi-corr">Tarifa r = 0.610</strong></div>
+            </div>
+
             <div class="grid-2">
               <div class="card">
                 <div class="card-head"><h3>Comparación de 4 Modelos de Pronóstico (Test 24h)</h3><span class="tag tag-emerald">Ganador: Holt-Winters</span></div>
@@ -1082,9 +1135,9 @@
                   <thead><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>MAPE (%)</th></tr></thead>
                   <tbody></tbody>
                 </table>
-                <div class="callout-box">
-                  <div><strong>Estacionariedad (Dickey-Fuller):</strong> ADF = <code>-6.4339</code> (<i>p</i> = 1.67 × 10<sup>-8</sup>)</div>
-                  <div><strong>Independencia Residuos (Ljung-Box):</strong> <i>p</i> = <strong>0.9435</strong> &gt; 0.05 (Ruido blanco confirmado)</div>
+                <div class="callout-box" id="e1-callout-detalle">
+                  <div><strong>Estacionariedad (Dickey-Fuller):</strong> ADF = <code>-6.4339</code> (<i>p</i> = 1.67 &times; 10<sup>-8</sup>)</div>
+                  <div><strong>Independencia Residuos (Ljung-Box):</strong> <i>p</i> = <strong>0.9436</strong> &gt; 0.05 (Ruido blanco confirmado)</div>
                 </div>
               </div>
               <div class="card">
@@ -1092,31 +1145,80 @@
                 <div class="chart-box"><canvas id="chart-stat-e1"></canvas></div>
               </div>
             </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Autocorrelación Simple y Parcial (ACF / PACF · Lags 1–24)</h3><span class="tag tag-cobalt">Ciclo 24h</span></div>
+                <div class="chart-box"><canvas id="chart-stat-acf"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Residuos del Modelo &amp; Selección ARIMA (AIC / BIC)</h3><span class="tag">Diagnóstico</span></div>
+                <div class="chart-box" style="height:190px; margin-bottom:10px;"><canvas id="chart-stat-resid"></canvas></div>
+                <div class="table-wrap table-auto">
+                  <table class="data-table" id="tbl-e1-arima">
+                    <thead><tr><th>Candidato ARIMA / SARIMA</th><th>AIC</th><th>BIC</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div id="stat-e2" class="stat-pane">
             <div class="grid-2">
               <div class="card">
-                <div class="card-head"><h3>Gráfica de Interacción: Plataforma × Turno Horario</h3><span class="tag tag-amber">ANOVA 2 Vías</span></div>
+                <div class="card-head"><h3>Gráfica de Interacción: Plataforma &times; Turno Horario</h3><span class="tag tag-amber">ANOVA 2 Vías</span></div>
                 <div class="chart-box"><canvas id="chart-stat-interaccion"></canvas></div>
               </div>
               <div class="card">
-                <div class="card-head"><h3>Tabla ANOVA de Dos Vías con Interacción</h3></div>
+                <div class="card-head"><h3>Efectos Principales Factorial 2³ (A, B, C)</h3><span class="tag tag-emerald">Reducción -72.4%</span></div>
+                <div class="chart-box"><canvas id="chart-stat-efectos"></canvas></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>ANOVA de Dos Vías (Plataforma &times; Turno)</h3></div>
                 <div class="table-wrap">
                   <table class="data-table" id="tbl-e2-anova">
                     <thead><tr><th>Fuente</th><th>Suma Cuadrados</th><th>gl</th><th>F</th><th>p-valor</th></tr></thead>
                     <tbody></tbody>
                   </table>
                 </div>
-                <div class="callout-box">
-                  <div><strong>Factorial 2³ (16 corridas aleatorizadas + bloques):</strong> Base <code>467.2 ms</code> &rarr; Óptimo (+1,+1,+1) <code>130.6 ms</code> (Confirmación <code>120.9 ms</code>, Shapiro-Wilk <i>p</i> = 0.2704).</div>
+                <div class="callout-box" id="e2-callout-dinamico">
+                  <div><strong>Factorial 2³ (16 corridas aleatorizadas + 2 bloques):</strong> Base <code>440.63 ms</code> &rarr; Óptimo (+1,+1,+1) <code>121.50 ms</code> (Confirmación <code>119.98 ms</code>, Shapiro-Wilk <i>p</i> = 0.2246).</div>
                   <div><strong>Diseño 2⁴ vs Fraccionado 2⁴⁻¹ (I = ABCD):</strong> Ahorro del <strong>50% (8 de 16 corridas)</strong> con alias <code>AB=CD</code>, <code>AC=BD</code>, <code>AD=BC</code>.</div>
                 </div>
               </div>
+              <div class="card">
+                <div class="card-head"><h3>ANOVA del Diseño Experimental 2³ &amp; Puerta 3 Robusta</h3><span class="tag tag-cobalt">Kruskal + HC3</span></div>
+                <div class="table-wrap" style="margin-bottom:10px;">
+                  <table class="data-table" id="tbl-e2-anova23">
+                    <thead><tr><th>Término Factorial</th><th>gl</th><th>F</th><th>p-valor</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table" id="tbl-e2-noparam">
+                    <thead><tr><th>Puerta Estadística 3</th><th>Estadístico</th><th>Valor</th><th>p-valor</th><th>Conclusión</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="card">
-              <div class="card-head"><h3>Matriz de Corridas Experimentales 2³ (Aleatorizadas y Bloqueadas)</h3></div>
-              <div class="table-wrap"><table class="data-table" id="tbl-e2-corridas"><thead><tr><th>Orden</th><th>Bloque</th><th>A: Vectorización</th><th>B: cKDTree</th><th>C: ZSTD</th><th>Tiempo (ms)</th></tr></thead><tbody></tbody></table></div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Matriz de Corridas Experimentales 2³ (16 Aleatorizadas)</h3></div>
+                <div class="table-wrap"><table class="data-table" id="tbl-e2-corridas"><thead><tr><th>Orden</th><th>Bloque</th><th>A: Vect</th><th>B: cKDTree</th><th>C: ZSTD</th><th>Tiempo (ms)</th></tr></thead><tbody></tbody></table></div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <h3>Diseño 2⁴ vs Fraccionado 2⁴⁻¹ (I = ABCD)</h3>
+                  <button type="button" class="btn-outline btn-xs" id="btn-frac-toggle" onclick="toggleFiltro24()">Solo Fracción 2⁴⁻¹ (8)</button>
+                </div>
+                <div class="table-wrap"><table class="data-table" id="tbl-e2-24"><thead><tr><th>Run</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Etiqueta</th><th>En Fracción 2⁴⁻¹</th></tr></thead><tbody></tbody></table></div>
+              </div>
             </div>
           </div>
 
@@ -1151,7 +1253,36 @@
                 <div class="chart-box"><canvas id="chart-stat-pca"></canvas></div>
               </div>
               <div class="card">
-                <div class="card-head"><h3>Resultados MANOVA &amp; Normalidad Multivariada</h3></div>
+                <div class="card-head"><h3>Gráfico de Sedimentación (Scree Plot PC1–PC6)</h3><span class="tag tag-cobalt">Regla Kaiser &gt; 1</span></div>
+                <div class="chart-box"><canvas id="chart-stat-scree"></canvas></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Gráfica Q-Q Mahalanobis vs &chi;²(6)</h3><span class="tag tag-amber">Henze-Zirkler = 4.207</span></div>
+                <div class="chart-box"><canvas id="chart-stat-qq"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Cargas Factoriales Nombradas (PC1, PC2, PC3)</h3></div>
+                <div class="table-wrap table-auto">
+                  <table class="data-table" id="tbl-e3-cargas">
+                    <thead><tr><th>Variable Métrica</th><th>PC1 (Intensidad)</th><th>PC2 (Ambiente)</th><th>PC3 (Fricción/Espera)</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Matriz de Correlaciones (6 &times; 6)</h3></div>
+                <div class="table-wrap table-auto">
+                  <table class="data-table" id="tbl-e3-corr"><thead></thead><tbody></tbody></table>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Resultados MANOVA, Box's M &amp; Normalidad Multivariada</h3></div>
                 <div class="table-wrap">
                   <table class="data-table" id="tbl-e3-mv">
                     <thead><tr><th>Técnica</th><th>Estadístico</th><th>Valor</th><th>p-valor</th><th>Interpretación</th></tr></thead>
@@ -1173,79 +1304,157 @@
           <div class="page-head">
             <div>
               <h2>Calidad en Sistemas de Información · Mtra. Isis (IFC-1008)</h2>
-              <p class="muted">Evaluación ISO/IEC 25010 &amp; 25012, cumplimiento del Sello TDL, Cobertura por Módulo, Retrospectiva PSP, Linaje SHA-256 y Visor Documental.</p>
+              <p class="muted">Auditoría Sello TDL 6/6, Fiabilidad 21 días (84 corridas), ISO/IEC 25010 &amp; 25012 (10 dimensiones), Mantenibilidad AST, PSP E0–E4, Linaje SHA-256 y Visor E1–E4.</p>
             </div>
           </div>
 
           <div class="sello-strip">
             <div class="sello-badge-main">SELLO TDL VERIFICADO</div>
             <div class="sello-checks">
-              <span>Disponibilidad: <strong class="num">99.43%</strong> (&ge;95%)</span>
-              <span>Completitud Oro: <strong class="num">100.0%</strong> (&ge;95%)</span>
+              <span id="sello-disp-txt">Disp. 14d: <strong class="num">99.91%</strong> (&ge;95%)</span>
+              <span id="sello-comp-txt">Completitud Oro: <strong class="num">100.0%</strong> (&ge;95%)</span>
               <span id="sello-cov-txt">Cobertura Tests: <strong>Calculando...</strong></span>
               <span>Secretos Git: <strong class="num">0</strong></span>
               <span>Críticos Abiertos: <strong class="num">0</strong></span>
-              <span>Reproducibilidad: <strong class="num">100%</strong></span>
+              <span>SRS E1–E4: <strong class="num">16 reqs</strong></span>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-head"><h3>Benchmark E3: Tiempo de Ejecución Antes vs. Después</h3><span class="tag tag-emerald">5.29x Speedup</span></div>
-              <div class="chart-box"><canvas id="chart-cal-bench"></canvas></div>
-            </div>
-            <div class="card">
-              <div class="card-head"><h3>Retrospectiva PSP E0 &rarr; E3 (Densidad de Defectos)</h3><span class="tag tag-amber">-60.6% Defectos/h</span></div>
-              <div class="chart-box"><canvas id="chart-cal-psp"></canvas></div>
-            </div>
+          <div class="subtabs">
+            <button class="subtab active" onclick="switchTabPane('cal', 'cal-sello', this)">Sello TDL &amp; Fiabilidad 21d</button>
+            <button class="subtab" onclick="switchTabPane('cal', 'cal-iso', this)">ISO 25010/25012 &amp; AST</button>
+            <button class="subtab" onclick="switchTabPane('cal', 'cal-psp', this)">PSP E0–E4 &amp; MoProSoft</button>
+            <button class="subtab" onclick="switchTabPane('cal', 'cal-linaje', this)">Linaje SHA-256, Cuarentena &amp; Docs</button>
           </div>
 
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-head"><h3>Verificador Criptográfico de Linaje (Oro &rarr; Bronce)</h3></div>
-              <div class="lineage-bar">
-                <select id="linaje-select" onchange="verificarLinajeSeleccionado(this.value)"></select>
-                <input type="text" id="linaje-input" placeholder="Ej. REG-GIG-0001" />
-                <button class="btn-primary btn-sm" onclick="verificarLinajeSeleccionado(document.getElementById('linaje-input').value)">Auditar SHA-256</button>
+          <!-- SUBTAB 1: SELLO TDL, FIABILIDAD 21D & BENCHMARK -->
+          <div id="cal-sello" class="cal-pane active">
+            <div class="stat-kpi-strip">
+              <div class="stat-mini"><span>Corridas Captura (21d)</span><strong class="num" id="cal-kpi-runs">84 (81 OK / 3 FAIL)</strong></div>
+              <div class="stat-mini"><span>MTBF Medido</span><strong class="num text-emerald" id="cal-kpi-mtbf">165.59 h</strong></div>
+              <div class="stat-mini"><span>MTTR Recuperación</span><strong class="num" id="cal-kpi-mttr">24.3 min</strong></div>
+              <div class="stat-mini"><span>Complejidad Ciclomática AST</span><strong class="num" id="cal-kpi-cc">CC 3.72 · 6,127 LOC</strong></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Bitácora de Ingesta 21 Días / 84 Corridas (Latencia &amp; Estado)</h3><span class="tag tag-emerald" id="cal-disp-badge">99.91% (14d)</span></div>
+                <div class="chart-box"><canvas id="chart-cal-captura"></canvas></div>
               </div>
-              <div id="linaje-resultado" class="lineage-box">Selecciona un registro para verificar su huella digital...</div>
-            </div>
-
-            <div class="card">
-              <div class="card-head"><h3>Publicación Oficial &amp; Visor Documental In-App</h3></div>
-              <p class="muted-sm">Descarga del paquete abierto (390 registros &times; 42 cols, CC BY-SA 4.0 / ODbL) o lectura inmediata en pantalla:</p>
-              <div class="downloads-grid">
-                <a class="dl-btn" href="/api/dataset/descargar/parquet">Descargar Parquet (72 KB)</a>
-                <a class="dl-btn" href="/api/dataset/descargar/csv">Descargar CSV Curado</a>
-                <a class="dl-btn" href="/api/dataset/descargar/series_csv">Descargar Series Horarias</a>
-                <a class="dl-btn" href="/api/dataset/descargar/sha256sums">Descargar SHA256SUMS.txt</a>
-                <button type="button" class="dl-btn" onclick="verDocumentoModal('datasheet')">Leer Datasheet E3</button>
-                <button type="button" class="dl-btn" onclick="verDocumentoModal('etica')">Leer Ética LFPDPPP (E2)</button>
-                <button type="button" class="dl-btn" onclick="verDocumentoModal('auditoria')">Leer Auditoría Cruzada U4</button>
-                <button type="button" class="dl-btn" onclick="verDocumentoModal('datapackage')">Ver datapackage.json</button>
+              <div class="card">
+                <div class="card-head"><h3>Benchmark E3: Tiempo de Ejecución Antes vs. Después</h3><span class="tag tag-emerald">5.29x Speedup</span></div>
+                <div class="chart-box"><canvas id="chart-cal-bench"></canvas></div>
               </div>
             </div>
-          </div>
 
-          <div class="grid-2">
             <div class="card">
-              <div class="card-head"><h3>Evaluación ISO/IEC 25010 (98.8/100) &amp; ISO/IEC 25012 (99.6/100)</h3></div>
-              <div class="table-wrap"><table class="data-table" id="tbl-iso"><thead><tr><th>Norma</th><th>Característica</th><th>Resultado Medido</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
-            </div>
-            <div class="card">
-              <div class="card-head"><h3>Cobertura Real de Pruebas por Módulo (&ge;60% Sello TDL)</h3></div>
-              <div class="table-wrap"><table class="data-table" id="tbl-cobertura"><thead><tr><th>Módulo</th><th>Líneas</th><th>Cubiertas</th><th>Cob. %</th></tr></thead><tbody></tbody></table></div>
+              <div class="card-head"><h3>Auditoría de Reducción de Errores en Captura y Limpieza (Antes vs. Después E3)</h3></div>
+              <div class="table-wrap table-auto"><table class="data-table" id="tbl-cal-errores"><thead><tr><th>Clase de Error</th><th>Antes (E1+E2)</th><th>Después (E3)</th><th>Reducción</th><th>Comportamiento Verificado</th></tr></thead><tbody></tbody></table></div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-head">
-              <h3>Puerta de Calidad Pandera: Registros en Cuarentena (<span id="cuarentena-tot" class="num">60</span>)</h3>
-              <select id="cua-flt-motivo" onchange="filtrarCuarentena()" style="max-width:260px;">
-                <option value="todos">Todas las columnas con rechazo</option>
-              </select>
+          <!-- SUBTAB 2: ISO 25010 / 25012, COBERTURA & HALLAZGOS AUD-01..06 -->
+          <div id="cal-iso" class="cal-pane">
+            <div class="stat-kpi-strip" id="cal-ast-strip">
+              <div class="stat-mini"><span>Módulos Python AST</span><strong class="num" id="ast-mods">24</strong></div>
+              <div class="stat-mini"><span>Líneas Físicas Totales</span><strong class="num" id="ast-loc">6,127 LOC</strong></div>
+              <div class="stat-mini"><span>Funciones / Clases</span><strong class="num" id="ast-funcs">128</strong></div>
+              <div class="stat-mini"><span>Docstrings Documentados</span><strong class="num text-emerald" id="ast-docs">44.5%</strong></div>
             </div>
-            <div class="table-wrap"><table class="data-table" id="tbl-cuarentena"><thead><tr><th>ID</th><th>Plataforma</th><th>Columna / Regla</th><th>Motivo Documentado de Rechazo</th></tr></thead><tbody></tbody></table></div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Evaluación ISO/IEC 25010 (98.8/100) &amp; ISO/IEC 25012 (99.8/100 · 10 Dim.)</h3></div>
+                <div class="table-wrap"><table class="data-table" id="tbl-iso"><thead><tr><th>Norma</th><th>Característica / Dimensión</th><th>Resultado Medido</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Cobertura Real de Pruebas por Módulo (&ge;60% Sello TDL)</h3></div>
+                <div class="table-wrap"><table class="data-table" id="tbl-cobertura"><thead><tr><th>Módulo</th><th>Líneas</th><th>Cubiertas</th><th>Cob. %</th></tr></thead><tbody></tbody></table></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Trazabilidad de Hallazgos Cerrados (Auditoría Cruzada AUD-01 a AUD-06)</h3><span class="tag tag-emerald">0 Críticos Abiertos</span></div>
+              <div class="table-wrap table-auto"><table class="data-table" id="tbl-cal-audit"><thead><tr><th>ID</th><th>Norma / Alcance</th><th>Acción Correctiva Verificada</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: PSP E0-E4, INDIVIDUAL & MOPROSOFT/CMMI -->
+          <div id="cal-psp" class="cal-pane">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Retrospectiva PSP E0 &rarr; E4 (Densidad de Defectos y Retrabajo)</h3><span class="tag tag-amber">E0–E4</span></div>
+                <div class="chart-box"><canvas id="chart-cal-psp"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Desempeño PSP Individual por Integrante (34 Sesiones · 54.42 h)</h3><span class="tag tag-cobalt">MoProSoft Nv 2</span></div>
+                <div class="table-wrap table-auto">
+                  <table class="data-table" id="tbl-cal-psp-miembro">
+                    <thead><tr><th>Integrante</th><th>Sesiones</th><th>Horas</th><th>Defectos</th><th>Def / h</th><th>% Retrabajo</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="callout-box">
+                  <div><strong>Madurez de Proceso:</strong> Operación alineada a <strong>CMMI Nivel 2–3</strong> (gestión de requisitos SRS v2.0, aseguramiento PPQA/SQA y verificación) y <strong>MoProSoft Nivel 2</strong> (Desarrollo y Mantenimiento de Software + Administración de Proyectos).</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Tabla Consolidada PSP por Etapa (E0 &rarr; E4)</h3></div>
+              <div class="table-wrap table-auto">
+                <table class="data-table" id="tbl-cal-psp-etapas">
+                  <thead><tr><th>Etapa</th><th>Sesiones</th><th>Horas Netas</th><th>Interrupciones</th><th>Defectos Iny.</th><th>Def / h</th><th>% Retrabajo</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 4: LINAJE SHA-256, CUARENTENA & VISOR DOCUMENTAL E1-E4 -->
+          <div id="cal-linaje" class="cal-pane">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Verificador Criptográfico de Linaje (Oro &rarr; Bronce)</h3></div>
+                <div class="lineage-bar">
+                  <select id="linaje-select" onchange="verificarLinajeSeleccionado(this.value)"></select>
+                  <input type="text" id="linaje-input" placeholder="Ej. REG-GIG-0001" />
+                  <button class="btn-primary btn-sm" onclick="verificarLinajeSeleccionado(document.getElementById('linaje-input').value)">Auditar SHA-256</button>
+                </div>
+                <div id="linaje-resultado" class="lineage-box">Selecciona un registro para verificar su huella digital...</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head"><h3>Publicación Oficial &amp; Visor Documental E1–E4 In-App</h3></div>
+                <p class="muted-sm">Descarga del paquete abierto (390 registros &times; 42 cols, CC BY-SA 4.0 / ODbL) o lectura inmediata en pantalla:</p>
+                <div class="downloads-grid">
+                  <a class="dl-btn" href="/api/dataset/descargar/parquet">Descargar Parquet (72 KB)</a>
+                  <a class="dl-btn" href="/api/dataset/descargar/csv">Descargar CSV Curado</a>
+                  <a class="dl-btn" href="/api/dataset/descargar/series_csv">Descargar Series Horarias</a>
+                  <a class="dl-btn" href="/api/dataset/descargar/sha256sums">Descargar SHA256SUMS.txt</a>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('reporte_inteligencia')">Reporte al Cliente (E4)</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('reporte_tecnico')">Reporte Técnico Final (E4)</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('modelo_negocio')">Modelo de Negocio (E4)</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('calidad_sello')">Evaluación PSP &amp; Sello TDL</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('plan_sqa')">Plan SQA (IEEE 730)</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('requerimientos')">SRS v2.0 (16 Requisitos)</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('datasheet')">Leer Datasheet E3</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('auditoria')">Leer Auditoría Cruzada U4</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('etica')">Leer Ética LFPDPPP (E2)</button>
+                  <button type="button" class="dl-btn" onclick="verDocumentoModal('datapackage')">Ver datapackage.json</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Puerta de Calidad Pandera: Registros en Cuarentena (<span id="cuarentena-tot" class="num">60</span>)</h3>
+                <select id="cua-flt-motivo" onchange="filtrarCuarentena()" style="max-width:260px;">
+                  <option value="todos">Todas las columnas con rechazo</option>
+                </select>
+              </div>
+              <div class="table-wrap"><table class="data-table" id="tbl-cuarentena"><thead><tr><th>ID</th><th>Plataforma</th><th>Columna / Regla</th><th>Motivo Documentado de Rechazo</th></tr></thead><tbody></tbody></table></div>
+            </div>
           </div>
         </section>
       </main>

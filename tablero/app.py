@@ -255,6 +255,14 @@ def _leer_csv_seguro(rel: str) -> list[dict]:
     return pd.read_csv(p).fillna("").to_dict(orient="records")
 
 
+def _leer_json_seguro(rel: str) -> dict:
+    p = _ruta(rel)
+    if not os.path.exists(p):
+        return {}
+    with open(p, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 # ==============================================================================
 # ENDPOINTS DE SALUD Y AUTH
 # ==============================================================================
@@ -1011,11 +1019,20 @@ def estadistica_completa():
 
     return {
         "e1_modelos": modelos_e1,
+        "e1_detalle": _leer_json_seguro("calidad/estadistica_e1_detalle.json"),
         "e2_factorial_2_3": exp_23,
+        "e2_anova_23": _leer_csv_seguro("calidad/anova_23_factorial_e2.csv"),
+        "e2_efectos_principales": _leer_csv_seguro("calidad/efectos_principales_23_e2.csv"),
         "e2_anova_2vias": anova_2v,
+        "e2_validacion_no_parametrica": _leer_csv_seguro("calidad/validacion_no_parametrica_e2.csv"),
         "e2_interaccion_medias": interaccion,
         "e2_fraccionado_2_4": mat_24,
         "e3_multivariado_resumen": mv_res,
+        "e3_correlaciones": _leer_csv_seguro("calidad/matriz_correlaciones_e3.csv"),
+        "e3_covarianzas": _leer_csv_seguro("calidad/matriz_covarianzas_e3.csv"),
+        "e3_cargas_pca": _leer_csv_seguro("calidad/cargas_pca_e3.csv"),
+        "e3_scree": _leer_csv_seguro("calidad/scree_pca_e3.csv"),
+        "e3_mahalanobis_qq": _leer_csv_seguro("calidad/mahalanobis_qq_e3.csv"),
         "e3_pca_puntos": pca_pts,
     }
 
@@ -1233,6 +1250,14 @@ def leer_documento_observatorio(doc_key: str):
         "etica": ("Declaración de Ética y Legalidad (E2)", "docs/etica-datos.md"),
         "auditoria": ("Auditoría Cruzada U4 (ISO 25010/25012)", "docs/E2/auditoria_cruzada.md"),
         "datapackage": ("Metadata Frictionless datapackage.json", "data/publicado/datapackage.json"),
+        "reporte_inteligencia": ("Reporte de Inteligencia al Cliente (E4)", "docs/E4/reporte_inteligencia.md"),
+        "reporte_tecnico": ("Reporte Técnico Final TDL (E4)", "docs/E4/reporte_tecnico_final.md"),
+        "modelo_negocio": ("Modelo de Negocio & Caso Comercial (E4)", "docs/E4/modelo_negocio.md"),
+        "guion_pitch": ("Guion Pitch Demo Day (E4)", "docs/E4/guion_pitch_demo_day.md"),
+        "relatoria_final": ("Relatoría Final E0–E4", "docs/relatoria-final.md"),
+        "plan_sqa": ("Plan SQA IEEE 730", "docs/plan_SQA.md"),
+        "requerimientos": ("Especificación SRS IEEE 830 v2.0", "docs/requerimientos.md"),
+        "calidad_sello": ("Evaluación Procesos, PSP y Sello TDL", "docs/E3/calidad_sello_tdl.md"),
     }
     if doc_key not in rutas:
         raise HTTPException(status_code=404, detail="Documento no catalogado")
@@ -1242,7 +1267,7 @@ def leer_documento_observatorio(doc_key: str):
         raise HTTPException(status_code=404, detail="Archivo no disponible")
     with open(p, "r", encoding="utf-8") as f:
         contenido = f.read()
-    return {"doc_key": doc_key, "titulo": titulo, "ruta": rel, "contenido": contenido[:12000]}
+    return {"doc_key": doc_key, "titulo": titulo, "ruta": rel, "contenido": contenido[:24000]}
 
 
 # ==============================================================================
@@ -1255,10 +1280,22 @@ def calidad_auditoria():
     return {
         "iso_evaluacion": _leer_csv_seguro("calidad/evaluacion_iso_25010_25012.csv"),
         "psp_retrospectiva": _leer_csv_seguro("calidad/retrospectiva_psp_e3.csv"),
+        "psp_por_integrante": _leer_csv_seguro("calidad/psp_por_integrante.csv"),
+        "sello_tdl": _leer_json_seguro("calidad/sello_tdl_resumen.json"),
+        "ast_metricas": _leer_json_seguro("calidad/ast_mantenibilidad.json"),
         "benchmark_e3": _leer_csv_seguro("calidad/benchmark_e3.csv"),
         "reduccion_errores_e3": _leer_csv_seguro("calidad/errores_antes_despues_e3.csv"),
         "cobertura_pruebas": _leer_csv_seguro("calidad/cobertura_pruebas.csv"),
         "bitacora_captura": _leer_csv_seguro("calidad/bitacora_captura.csv"),
+        "requerimientos_total": 16,
+        "auditoria_hallazgos": [
+            {"id": "AUD-01", "norma": "CI/CD · Seguridad", "hallazgo": ".gitignore, requirements.txt y linter ruff activo", "estado": "Cerrado", "evidencia": ".github/workflows/ci.yml"},
+            {"id": "AUD-02", "norma": "ISO 25010 · Fiabilidad", "hallazgo": "Bitácora de captura 21d (84 corridas, 99.91% disp. 14d)", "estado": "Cerrado", "evidencia": "calidad/bitacora_captura.csv"},
+            {"id": "AUD-03", "norma": "ISO 25012 · Datos", "hallazgo": "Cobertura explícita de las 10 dimensiones ISO/IEC 25012", "estado": "Cerrado", "evidencia": "calidad/evaluacion_iso_25010_25012.csv"},
+            {"id": "AUD-04", "norma": "SRS IEEE 830 · E4", "hallazgo": "Especificación v2.0 con 16 requisitos verificables E1–E4", "estado": "Cerrado", "evidencia": "docs/requerimientos.md"},
+            {"id": "AUD-05", "norma": "Estadística U4 · Puerta 3", "hallazgo": "Contraste robusto HC3, ANOVA log y Kruskal-Wallis", "estado": "Cerrado", "evidencia": "calidad/validacion_no_parametrica_e2.csv"},
+            {"id": "AUD-06", "norma": "Estadística U5 & PSP", "hallazgo": "Scree, Q-Q Mahalanobis, cargas PCA y PSP E0–E4 individual", "estado": "Cerrado", "evidencia": "calidad/psp_por_integrante.csv"},
+        ],
         "cuarentena_total": int(len(df_cua)),
         "cuarentena_muestra": df_cua.head(30).fillna("").to_dict(orient="records"),
         "ids_muestra_linaje": df_oro["id_registro"].head(40).tolist(),

@@ -49,12 +49,45 @@ def test_evaluacion_iso_e2_y_retrospectiva_psp():
 
     df_iso = ejecutar_evaluacion_iso()
     assert len(df_iso[df_iso["norma"] == "ISO/IEC 25010"]) == 8
+    assert len(df_iso[df_iso["norma"] == "ISO/IEC 25012"]) == 10
     assert (df_iso["calificacion"] >= 90).all()
+    assert os.path.exists("calidad/ast_mantenibilidad.json")
     assert os.path.exists("docs/E2/evaluacion_iso_25010_25012.md")
     assert os.path.exists("docs/E2/auditoria_cruzada.md")
 
     df_psp = calcular_retrospectiva_psp()
-    assert len(df_psp) >= 4
+    assert len(df_psp) >= 5  # E0 a E4 completos
+
+    # Verificar bitácora 21 días / 84 corridas y resumen Sello TDL + artefactos E1-E4
+    df_cap = pd.read_csv("calidad/bitacora_captura.csv")
+    assert len(df_cap) >= 84
+    with open("calidad/sello_tdl_resumen.json", "r", encoding="utf-8") as f:
+        sello = json.load(f)
+    assert sello["sello_aprobado"] is True
+    assert sello["disponibilidad_14d_pct"] >= 95.0
+    assert os.path.exists("calidad/psp_por_integrante.csv")
+    for doc_e4 in [
+        "docs/E4/ENTREGA.md",
+        "docs/E4/reporte_inteligencia.md",
+        "docs/E4/reporte_tecnico_final.md",
+        "docs/E4/modelo_negocio.md",
+        "docs/E4/guion_pitch_demo_day.md",
+        "docs/relatoria-final.md",
+    ]:
+        assert os.path.exists(doc_e4)
+
+    for est_art in [
+        "calidad/estadistica_e1_detalle.json",
+        "calidad/anova_23_factorial_e2.csv",
+        "calidad/efectos_principales_23_e2.csv",
+        "calidad/validacion_no_parametrica_e2.csv",
+        "calidad/matriz_correlaciones_e3.csv",
+        "calidad/matriz_covarianzas_e3.csv",
+        "calidad/cargas_pca_e3.csv",
+        "calidad/scree_pca_e3.csv",
+        "calidad/mahalanobis_qq_e3.csv",
+    ]:
+        assert os.path.exists(est_art)
 
 
 def test_datos_osm_y_clima_colima_cache():
@@ -245,9 +278,23 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert r_tr_cua.status_code == 200 and r_tr_cua.json()["estado"] == "cuarentena"
     assert cliente_web_aislado.get("/api/ingenieria/registro/NO-EXISTE").status_code == 404
 
-    for dkey in ["datasheet", "etica", "auditoria", "datapackage"]:
+    for dkey in [
+        "datasheet", "etica", "auditoria", "datapackage",
+        "reporte_inteligencia", "reporte_tecnico", "modelo_negocio",
+        "guion_pitch", "relatoria_final", "plan_sqa", "requerimientos", "calidad_sello",
+    ]:
         assert cliente_web_aislado.get(f"/api/docs/ver/{dkey}").status_code == 200
     assert cliente_web_aislado.get("/api/docs/ver/invalido").status_code == 404
+
+    est_json = r_est.json()
+    assert "e1_detalle" in est_json and est_json["e1_detalle"]["adf"]["estacionaria"] is True
+    assert len(est_json["e2_validacion_no_parametrica"]) == 5
+    assert len(est_json["e3_scree"]) == 6
+    assert len(est_json["e3_cargas_pca"]) == 6
+    cal_json = r_cal.json()
+    assert cal_json["sello_tdl"]["sello_aprobado"] is True
+    assert cal_json["ast_metricas"]["modulos"] >= 20
+    assert len(cal_json["auditoria_hallazgos"]) == 6
 
     r_lin = cliente_web_aislado.get("/api/linaje/REG-GIG-0001")
     assert r_lin.status_code == 200
@@ -369,7 +416,9 @@ def test_unidades_web_y_db_directas(tmp_path):
     assert len(web_app.ingenieria_resumen()["esquema_oro"]) == 42
     assert web_app.inspeccionar_registro_medallion("REG-GIG-0001")["estado"] == "oro"
     assert web_app.inspeccionar_registro_medallion("REG-GIG-0003")["estado"] == "cuarentena"
-    assert web_app.estadistica_completa()["e3_pca_puntos"]
-    assert web_app.calidad_auditoria()["cuarentena_total"] == 60
+    est_dir = web_app.estadistica_completa()
+    assert est_dir["e3_pca_puntos"] and len(est_dir["e3_scree"]) == 6 and len(est_dir["e2_validacion_no_parametrica"]) == 5
+    cal_dir = web_app.calidad_auditoria()
+    assert cal_dir["cuarentena_total"] == 60 and cal_dir["sello_tdl"]["sello_aprobado"] is True
     assert web_app.verificar_linaje_api("REG-GIG-0001")["integridad_valida"] is True
-    assert web_app.leer_documento_observatorio("datasheet")["doc_key"] == "datasheet"
+    assert web_app.leer_documento_observatorio("reporte_inteligencia")["doc_key"] == "reporte_inteligencia"
