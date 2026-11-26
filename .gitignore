@@ -20,6 +20,9 @@ htmlcov/
 .env
 .env.*
 *.local
+tablero/.jwt_secret
+tablero/*.db
+tablero/*.sqlite*
 
 # Configuraciones de IDEs y Editores
 .vscode/
