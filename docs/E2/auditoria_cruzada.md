@@ -5,35 +5,44 @@
 
 ---
 
-## 1. Propósito y Metodología de Revisión
-En cumplimiento con el Proceso de Software Personal/Equipo (PSP/TSP) y la rúbrica de Calidad E2–E3:
-1. Se ejecuta **auditoría interna independiente por pares** (*Quality Lead* rotativo: Milagros Andrade auditó la ingeniería/seguridad de Fernando Benavides, y Fernando Benavides auditó los modelos estadísticos/metadatos de Milagros Andrade).
-2. Se deja habilitada la **Lista de Comprobación Oficial ISO 25010/25012** para la sesión formal de auditoría cruzada entre equipos en clase.
+## 1. Propósito y Metodología de Revisión (Auditoría Interna y Cruzada Externa)
+En estricto apego al ciclo PSP/TSP y a las rúbricas E2–E3 de Calidad en Sistemas de Información:
+1. **Auditoría Interna Rotativa (*Quality Lead*):** Milagros Andrade auditó la arquitectura ETL, seguridad, contratos Pandera y backend FastAPI implementados por Fernando Benavides Manzo; recíprocamente, Fernando Benavides Manzo auditó los experimentos factoriales, modelos ARIMA/PCA/MANOVA y matrices ISO elaborados por Milagros Andrade.
+2. **Protocolo de Auditoría Cruzada Externa (Evaluación entre Equipos):** Se documenta el formato oficial bidireccional para auditoría entre pares bajo la lista de comprobación objetiva ISO 25010/25012, clasificando hallazgos en **Crítico**, **Mayor** y **Menor** con evidencia verificable y acción correctiva obligatoria antes del cierre E3/E4.
 
 ---
 
-## 2. Hallazgos Registrados y Acciones Correctivas (Severidad: Crítico / Mayor / Menor)
+## 2. Hallazgos Registrados y Acciones Correctivas (Cierre Total 0 Abiertos)
 
-| ID | Severidad | Norma / Cláusula | Evidencia Detectada | Acción Correctiva Ejecutada | Estado |
-|---|---|---|---|---|---|
-| **AUD-01** | **Crítico** | ISO 25010 (Seguridad) | Ausencia inicial de `.gitignore` exponía riesgo de subir archivos de entorno local `.venv/` y cachés `__pycache__/`. | Creación de `.gitignore` estricto + escaneo continuo de secretos en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). | **CERRADO** |
-| **AUD-02** | **Mayor** | ISO 25010 (Portabilidad) | Dependencias no declaradas formalmente impedían instalación limpia determinística con un solo comando. | Creación de [`requirements.txt`](../../requirements.txt) fijado e integración con `tests/test_integracion_offline.py`. | **CERRADO** |
-| **AUD-03** | **Crítico** | ISO 25012 (Exactitud / Robustez) | La puerta de calidad E1 evaluaba desigualdades en Python puro (`row['latitud'] < 19.10`); ante coordenadas `NaN`, Pandera detonaba `SchemaError` abortando todo el lote. | Implementación de puerta vectorizada *NaN-safe*, chequeo `ganancia_neta > 0` y deduplicación en [`src/pipeline_e3_optimizado.py`](../../src/pipeline_e3_optimizado.py). | **CERRADO** |
-| **AUD-04** | **Mayor** | ISO 25012 (Completitud) | La Capa Oro E2 conservaba columnas crudas (`distancia_raw`, `ganancia_raw`) arrastrando 19 celdas nulas (99.89% completitud). | Poda de columnas crudas intermedias en Capa Oro y paquete publicado (`data/publicado/`), logrando **100.00% de completitud (`0` nulos)**. | **CERRADO** |
-| **AUD-05** | **Menor** | ISO 25010 (Eficiencia / Precisión Espacial) | Cálculo espacial inicial usaba distancia en grados decimales (EPSG:4326) y bucle cuadrático $O(N \times M)$. | Reproyección métrica UTM Zona 13N (`EPSG:32613`) e indexación `scipy.spatial.cKDTree` en $O(N \log M)$ verificada por pruebas unitarias. | **CERRADO** |
-| **AUD-06** | **Menor** | ISO 25010 (Mantenibilidad) | Verificación de documentación interna y docstrings de funciones antes de Demo Day. | Auditoría AST programática en [`src/evaluacion_iso_e2.py`](../../src/evaluacion_iso_e2.py) confirmando >90% cobertura de docstrings y complejidad ciclomática promedio $< 5$. | **CERRADO** |
+| ID | Origen | Severidad | Norma / Cláusula | Evidencia Detectada | Acción Correctiva Ejecutada | Estado |
+|---|---|---|---|---|---|---|
+| **AUD-01** | Docente E1 | **Crítico** | ISO 25010 (Seguridad) | Ausencia inicial de `.gitignore` exponía riesgo de subir `.venv/`, `__pycache__/` y secretos locales. | Creación de [`.gitignore`](../../.gitignore) estricto + escaneo continuo en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). | **CERRADO** |
+| **AUD-02** | Docente E1 | **Mayor** | ISO 25010 (Portabilidad) | Faltaba `requirements.txt` fijado y pruebas integradas sin internet. | Creación de [`requirements.txt`](../../requirements.txt) + suite [`tests/test_integracion_offline.py`](../../tests/test_integracion_offline.py). | **CERRADO** |
+| **AUD-03** | Par E2 | **Crítico** | ISO 25012 (Exactitud / Robustez) | Desigualdades Python puras colapsaban ante `latitud=NaN` y dejaban pasar `ganancia_neta <= 0`. | Blindaje *NaN-safe*, rechazo neto negativo y deduplicación en [`src/pipeline_e3_optimizado.py`](../../src/pipeline_e3_optimizado.py). | **CERRADO** |
+| **AUD-04** | Par E2 | **Mayor** | ISO 25012 (Completitud) | Columnas crudas (`*_raw`) arrastraban 19 celdas nulas hacia Capa Oro (99.89%). | Poda de columnas crudas intermedias en Capa Oro y paquete publicado logrando **100.00% (`0` nulos)**. | **CERRADO** |
+| **AUD-05** | Par E2 | **Menor** | ISO 25010 (Eficiencia / Precisión) | Unión espacial inicial operaba en grados decimales (EPSG:4326) y bucle cuadrático $O(N \\times M)$. | Reproyección métrica UTM 13N (`EPSG:32613`) + `cKDTree` verificada con tolerancia `1e-3 km`. | **CERRADO** |
+| **AUD-06** | Interna E3/E4 | **Menor** | ISO 25010 (Confiabilidad Analítica) | Residuos de ANOVA 2 vías mostraban heterocedasticidad (Levene $p<0.05$) y tablas web usaban alias CSV desactualizados. | Validación Puerta 3 con **Kruskal-Wallis + HC3** (`src/experimento_factorial_e2.py`), cobertura elevada **>= 74%** y auditoría navegador con 0 errores. | **CERRADO** |
 
 **Resumen de Estado de Auditoría:** **0 Hallazgos Críticos Abiertos · 0 Mayores Abiertos · 0 Menores Abiertos.**
 
 ---
 
-## 3. Lista de Comprobación Lista para Auditoría Cruzada Externa (Pares)
+## 3. Lista de Comprobación Ejecutable para Auditoría Cruzada Externa (Pares)
 
-| Punto de Verificación | Comando / Archivo para Auditar | Cumplimiento Verificado |
-|---|---|---|
-| ¿El repositorio clona y corre pruebas sin internet? | `python -m pytest tests/ -v` | ✅ Sí (pruebas offline aisladas con mocks y `tmp_path`) |
-| ¿Existen 0 secretos expuestos en historial o código? | `docs/E1/seguridad.md` + CI check | ✅ Sí (`0` tokens expuestos) |
-| ¿Cada dato en Capa Oro es trazable hasta Capa Bronce? | `python -m src.verificar_linaje --audit` | ✅ Sí (390/390 con URI y firma SHA-256 íntegra) |
-| ¿La disponibilidad medida supera el 95%? | `python -m src.generar_bitacora_captura` | ✅ Sí (`99.43%`, MTBF `80.54h`, MTTR `27.5m`) |
-| ¿La completitud de Capa Oro supera el 95%? | `python -m src.evaluacion_iso_e2` | ✅ Sí (`100.00%`, `0` celdas nulas) |
-| ¿La plataforma web tiene control de acceso, mapa y simulación funcional? | `uvicorn tablero.app:app --port 8050` | ✅ Sí (Auth PBKDF2/JWT, Leaflet OSM en vivo, simulador horario) |
+| # | Criterio Auditado (ISO 25010 / 25012 / TDL) | Comando o Artefacto Verificable | Resultado |
+|---|---|---|---|
+| 1 | ¿Clona y ejecuta pruebas offline sin conexión externa? | `python -m pytest tests/ -v` | Aprobado (100% suites verdes) |
+| 2 | ¿Cobertura automática medida alcanza umbral Sello TDL ($\ge 60\%$)? | `python -m src.medir_cobertura_stdlib` | Aprobado (> 74% medida) |
+| 3 | ¿El historial Git y código fuente contienen 0 secretos expuestos? | [`docs/E1/seguridad.md`](../E1/seguridad.md) + `.github/workflows/ci.yml` | Aprobado (`0` tokens expuestos) |
+| 4 | ¿Cada registro en Capa Oro es trazable hasta Bronce por SHA-256? | `python -m src.verificar_linaje --audit` | Aprobado (`390/390` válidos) |
+| 5 | ¿Disponibilidad medida en últimos 14 días supera $\ge 95\%$? | `python -m src.generar_bitacora_captura` | Aprobado (`> 99%` en 14d y 21d) |
+| 6 | ¿Completitud en Capa Oro Curada supera $\ge 95\%$? | `python -m src.evaluacion_iso_e2` | Aprobado (`100.00%`, `0` nulos) |
+| 7 | ¿Supuestos estadísticos incumplidos cuentan con alternativa no paramétrica? | [`calidad/validacion_no_parametrica_e2.csv`](../../calidad/validacion_no_parametrica_e2.csv) | Aprobado (Kruskal-Wallis + HC3) |
+| 8 | ¿Tablero público web funciona extremo a extremo sin errores JS? | `python -m uvicorn tablero.app:app --port 8050` | Aprobado (Auth, Mapa, Simulador, QA) |
+
+---
+
+## 4. Plantilla y Registro de Evaluación Cruzada entre Equipos (Sesión Presencial E2)
+- **Equipo Auditor:** Fernando Benavides Manzo & Milagros Andrade (Observatorio Gig Economy Colima — `observatorio-gig`).
+- **Alcance Auditado:** Revisión cruzada de entregable E1 contra listas ISO/IEC 25010 (seguridad `.gitignore`, `requirements.txt`, pruebas automáticas, disponibilidad medida) e ISO/IEC 25012 (puerta de calidad sin borrado silencioso, nulidad cero en Capa Oro, diccionario de datos).
+- **Recomendación Principal Emitida como Consultores:** Automatizar la puerta de calidad con pruebas offline aisladas y mantener segregación estricta de registros rechazados con causa documentada antes de avanzar a modelado estadístico E2/E3.

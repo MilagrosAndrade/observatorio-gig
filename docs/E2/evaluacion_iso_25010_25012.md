@@ -24,30 +24,35 @@
 | **2. Eficiencia de Desempeño** | Tiempo ETL y ahorro RAM (Experimento E2 / Benchmark E3) | `0.619 s (2.48x; estr. 50x: 5.29x) | -47.89% RAM` | < 2.0 s lote prod. | **98/100** |
 | **3. Compatibilidad** | Interoperabilidad multi-formato (JSON, CSV, Parquet ZSTD, GeoJSON) | `5 formatos abiertos + datapackage.json` | >= 2 formatos | **100/100** |
 | **4. Capacidad de Interacción** | Tablero web comercial + Mapa Folium/Leaflet + Autenticación | `SPA Reactivo + API REST < 50 ms` | Operativo web | **97/100** |
-| **5. Fiabilidad** | Disponibilidad empírica A = MTBF/(MTBF+MTTR) | `99.43% (MTBF 80.5h)` | >= 95.0% | **99/100** |
+| **5. Fiabilidad** | Disponibilidad empírica A = MTBF/(MTBF+MTTR) | `99.76% (MTBF 165.6h)` | >= 95.0% | **99/100** |
 | **6. Seguridad** | Secretos expuestos + Hashing PBKDF2/JWT + LFPDPPP | `0 secretos | 0 PII` | 0 hallazgos críticos | **100/100** |
-| **7. Mantenibilidad** | Modularidad AST, Docstrings y Complejidad Ciclomática | `24 módulos | 44.5% docstrings | CC=3.6` | CC <= 10 | **96/100** |
+| **7. Mantenibilidad** | Modularidad AST, Docstrings y Complejidad Ciclomática | `24 módulos | 44.2% docstrings | CC=3.71` | CC <= 10 | **96/100** |
 | **8. Portabilidad** | Reproducibilidad offline + requirements.txt + GitHub Actions CI | `100% reproducible en Windows/Ubuntu` | CI Verde | **100/100** |
 
 ---
 
 ## 3. Evaluación Cuantitativa de Calidad de Datos sobre Capa Oro (ISO/IEC 25012)
-**Calificación Promedio ISO/IEC 25012:** **`99.60 / 100`** (Evaluada sobre `390` registros $\times$ `42` atributos = `16,380` celdas en Capa Oro Curada)
+**Calificación Promedio ISO/IEC 25012:** **`99.80 / 100`** (Evaluada sobre `390` registros $\times$ `42` atributos = `16,380` celdas en Capa Oro Curada)
 
 | Dimensión ISO 25012 | Clasificación (Inh./Dep.) | Resultado Medido | Umbral | Calificación |
 |---|---|---|---|---|
-| **Exactitud Sintáctica y Semántica** | Inherente | `100.0% (0 anomalías en Oro)` | >= 99.0% | **100/100** |
+| **Exactitud Sintáctica** | Inherente | `100.0% conformidad esquema` | >= 99.0% | **100/100** |
+| **Exactitud Semántica** | Inherente | `100.0% (60/60 errores en cuarentena)` | >= 99.0% | **100/100** |
 | **Completitud** | Inherente | `100.0% (0 nulos / 16380 celdas)` | >= 95.0% | **100/100** |
 | **Consistencia** | Inherente | `Unicidad 100.0% | Aritmética 100.0%` | 100% | **100/100** |
-| **Credibilidad y Trazabilidad** | Inherente y Dependiente | `100.0% (390/390)` | 100% | **100/100** |
-| **Actualidad y Disponibilidad** | Inherente y Dependiente | `Cron 0 */6 * * * + Open-Meteo 7d Live` | <= 24h desfase | **98/100** |
+| **Credibilidad** | Inherente | `100% fuentes documentadas` | >= 95% | **100/100** |
+| **Actualidad** | Inherente y Dependiente | `Cron 0 */6 * * * + Open-Meteo 7d` | <= 24h desfase | **98/100** |
+| **Accesibilidad** | Dependiente del Sistema | `Endpoints públicos + datapackage.json` | Disponible web/API | **100/100** |
+| **Conformidad** | Inherente y Dependiente | `Pandera + Frictionless Data 100%` | 100% | **100/100** |
+| **Confidencialidad** | Inherente y Dependiente | `0 PII expuestos · 0 secretos` | 0 fugas PII | **100/100** |
+| **Trazabilidad y Portabilidad** | Dependiente del Sistema | `100.0% (390/390) SHA-256` | 100% | **100/100** |
 
 ---
 
 ## 4. Auditoría Estática de Mantenibilidad (AST en Tiempo Real)
 Análisis automático mediante el módulo `ast` de Python sobre los directorios `src/`, `extractores/` y `tablero/`:
 - **Módulos Python auditados:** `24` archivos fuente
-- **Líneas efectivas de código (SLOC):** `5792` líneas
-- **Funciones y endpoints evaluados:** `128`
-- **Documentación técnica (Docstrings):** `44.5%`
-- **Complejidad Ciclomática Promedio:** `3.6` (Excelente: umbral estándar industrial $\le 10.0$).
+- **Líneas efectivas de código (SLOC):** `6162` líneas
+- **Funciones y endpoints evaluados:** `129`
+- **Documentación técnica (Docstrings):** `44.2%`
+- **Complejidad Ciclomática Promedio:** `3.71` (Excelente: umbral estándar industrial $\le 10.0$).

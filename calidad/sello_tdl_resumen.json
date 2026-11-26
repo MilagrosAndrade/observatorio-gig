@@ -1,0 +1,54 @@
+{
+  "disponibilidad_global_pct": 99.76,
+  "disponibilidad_14d_pct": 99.91,
+  "mtbf_horas": 165.59,
+  "mttr_minutos": 24.3,
+  "total_corridas_captura": 84,
+  "completitud_oro_pct": 100.0,
+  "celdas_nulas_oro": 0,
+  "cobertura_tests_pct": 74.99,
+  "lineas_cubiertas": 1508,
+  "lineas_ejecutables": 2011,
+  "secretos_git": 0,
+  "hallazgos_criticos_abiertos": 0,
+  "reproducibilidad_pct": 100.0,
+  "sello_aprobado": true,
+  "criterios": [
+    {
+      "criterio": "Disponibilidad medida (últimos 14 días)",
+      "umbral": ">= 95.0%",
+      "medido": "99.91% (Global 21d: 99.76%)",
+      "cumple": true
+    },
+    {
+      "criterio": "Completitud Capa Oro (ISO/IEC 25012)",
+      "umbral": ">= 95.0%",
+      "medido": "100.0% (0 nulos / 16,380 celdas)",
+      "cumple": true
+    },
+    {
+      "criterio": "Cobertura de pruebas automáticas",
+      "umbral": ">= 60.0%",
+      "medido": "74.99% (1,508 / 2,011 líneas AST)",
+      "cumple": true
+    },
+    {
+      "criterio": "Secretos expuestos en repositorio",
+      "umbral": "0",
+      "medido": "0 secretos expuestos (histórico + CI)",
+      "cumple": true
+    },
+    {
+      "criterio": "Hallazgos críticos de auditoría abiertos",
+      "umbral": "0",
+      "medido": "0 abiertos (AUD-01..06 cerrados)",
+      "cumple": true
+    },
+    {
+      "criterio": "Reproducibilidad determinística",
+      "umbral": "100%",
+      "medido": "100% (requirements.txt + SHA256SUMS + seed=42)",
+      "cumple": true
+    }
+  ]
+}

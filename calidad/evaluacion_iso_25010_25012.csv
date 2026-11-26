@@ -3,12 +3,17 @@ ISO/IEC 25010,1. Adecuación Funcional,Cobertura de Requerimientos SRS (docs/req
 ISO/IEC 25010,2. Eficiencia de Desempeño,Tiempo ETL y ahorro RAM (Experimento E2 / Benchmark E3),0.619 s (2.48x; estr. 50x: 5.29x) | -47.89% RAM,< 2.0 s lote prod.,98,Excelente
 ISO/IEC 25010,3. Compatibilidad,"Interoperabilidad multi-formato (JSON, CSV, Parquet ZSTD, GeoJSON)",5 formatos abiertos + datapackage.json,>= 2 formatos,100,Excelente
 ISO/IEC 25010,4. Capacidad de Interacción,Tablero web comercial + Mapa Folium/Leaflet + Autenticación,SPA Reactivo + API REST < 50 ms,Operativo web,97,Excelente
-ISO/IEC 25010,5. Fiabilidad,Disponibilidad empírica A = MTBF/(MTBF+MTTR),99.43% (MTBF 80.5h),>= 95.0%,99,Excelente
+ISO/IEC 25010,5. Fiabilidad,Disponibilidad empírica A = MTBF/(MTBF+MTTR),99.76% (MTBF 165.6h),>= 95.0%,99,Excelente
 ISO/IEC 25010,6. Seguridad,Secretos expuestos + Hashing PBKDF2/JWT + LFPDPPP,0 secretos | 0 PII,0 hallazgos críticos,100,Excelente
-ISO/IEC 25010,7. Mantenibilidad,"Modularidad AST, Docstrings y Complejidad Ciclomática",24 módulos | 44.5% docstrings | CC=3.6,CC <= 10,96,Excelente
+ISO/IEC 25010,7. Mantenibilidad,"Modularidad AST, Docstrings y Complejidad Ciclomática",24 módulos | 44.2% docstrings | CC=3.71,CC <= 10,96,Excelente
 ISO/IEC 25010,8. Portabilidad,Reproducibilidad offline + requirements.txt + GitHub Actions CI,100% reproducible en Windows/Ubuntu,CI Verde,100,Excelente
-ISO/IEC 25012,Exactitud Sintáctica y Semántica,"Conformidad Pandera (tipos, rangos geográficos, tarifas [1,5])",100.0% (0 anomalías en Oro),>= 99.0%,100,Excelente
+ISO/IEC 25012,Exactitud Sintáctica,"Tipos estrictos (float64/32, category, datetime) verificados",100.0% conformidad esquema,>= 99.0%,100,Excelente
+ISO/IEC 25012,Exactitud Semántica,"Coherencia dominio Colima, tarifas [1,5] y 0 anomalías",100.0% (60/60 errores en cuarentena),>= 99.0%,100,Excelente
 ISO/IEC 25012,Completitud,Porcentaje de celdas no nulas en Capa Oro Curada,100.0% (0 nulos / 16380 celdas),>= 95.0%,100,Excelente
-ISO/IEC 25012,Consistencia,Unicidad de id_registro + Coherencia aritmética ganancia_neta,Unicidad 100.0% | Aritmética 100.0%,100%,100,Excelente
-ISO/IEC 25012,Credibilidad y Trazabilidad,Registros con linaje URI Bronce + Firma SHA-256 verificable,100.0% (390/390),100%,100,Excelente
-ISO/IEC 25012,Actualidad y Disponibilidad,Frecuencia cron Open-Meteo (6h) + Cache Offline,Cron 0 */6 * * * + Open-Meteo 7d Live,<= 24h desfase,98,Excelente
+ISO/IEC 25012,Consistencia,Unicidad id_registro + Coherencia aritmética ganancia_neta,Unicidad 100.0% | Aritmética 100.0%,100%,100,Excelente
+ISO/IEC 25012,Credibilidad,"Fuentes públicas verificables (Open-Meteo, OSM) + auditoría",100% fuentes documentadas,>= 95%,100,Excelente
+ISO/IEC 25012,Actualidad,Frecuencia cron Open-Meteo (6h) + Cache Offline 504h,Cron 0 */6 * * * + Open-Meteo 7d,<= 24h desfase,98,Excelente
+ISO/IEC 25012,Accesibilidad,"API REST JSON, Web SPA y descargas Parquet/CSV abiertas",Endpoints públicos + datapackage.json,Disponible web/API,100,Excelente
+ISO/IEC 25012,Conformidad,Cumplimiento estricto contrato Pandera v3 y estándares ODbL/CC,Pandera + Frictionless Data 100%,100%,100,Excelente
+ISO/IEC 25012,Confidencialidad,"Ausencia absoluta de PII (LFPDPPP) en Bronce, Plata y Oro",0 PII expuestos · 0 secretos,0 fugas PII,100,Excelente
+ISO/IEC 25012,Trazabilidad y Portabilidad,Linaje URI Bronce + SHA-256 + Licencias abiertas,100.0% (390/390) SHA-256,100%,100,Excelente

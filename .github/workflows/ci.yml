@@ -22,10 +22,14 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Instalar Dependencias del Observatorio
+      - name: Instalar Dependencias y Linter del Observatorio
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt ruff
+
+      - name: Linter de Código Python (Ruff - Errores Críticos)
+        run: |
+          ruff check src/ extractores/ tablero/ tests/ --select E9,F63,F7,F82
 
       - name: Auditoria de Secretos y Seguridad Básica
         run: |

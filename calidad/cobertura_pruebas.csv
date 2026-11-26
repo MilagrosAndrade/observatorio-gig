@@ -6,11 +6,11 @@ src/pipeline_e1.py,179,110,61.45
 src/pipeline_e2_geo.py,134,48,35.82
 src/pipeline_e3_optimizado.py,231,217,93.94
 src/verificar_linaje.py,57,52,91.23
-src/experimento_factorial_e2.py,169,52,30.77
-src/evaluacion_iso_e2.py,82,78,95.12
-src/analisis_multivariado_e3.py,131,129,98.47
+src/experimento_factorial_e2.py,186,52,27.96
+src/evaluacion_iso_e2.py,89,85,95.51
+src/analisis_multivariado_e3.py,144,142,98.61
 src/publicar_dataset_e3.py,50,48,96.0
-src/auditoria_sello_tdl_e3.py,38,37,97.37
+src/auditoria_sello_tdl_e3.py,82,79,96.34
 tablero/auth_db.py,139,92,66.19
-tablero/app.py,533,436,81.8
-TOTAL PROYECTO,1924,1441,74.9
+tablero/app.py,539,441,81.82
+TOTAL PROYECTO,2011,1508,74.99

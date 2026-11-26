@@ -1,31 +1,37 @@
-# Especificación de Requerimientos del Sistema y Datos (SRS)
+# Especificación de Requerimientos del Sistema y Datos (SRS v2.0)
 ## Observatorio de Rentabilidad para Repartidores (Gig Economy Colima)
 ### Proyecto Integrador: TRUSTED DATA LAB
 **Norma de Referencia:** IEEE Std 830 / ISO/IEC/IEEE 29148  
-**Fecha:** Noviembre de 2026 | **Versión:** 1.0 (Entrega E1)  
+**Versión:** 2.0 (Consolidada E1–E4) | **Fecha:** Noviembre de 2026
 
 ---
 
 ## 1. Criterios de Calidad de los Requerimientos
-Cada requerimiento ha sido evaluado y validado contra las 4 características fundamentales exigidas por el modelo SQA:
-- **Necesario:** Satisface una necesidad crítica del cliente o una restricción legal/técnica del sistema.
-- **No Ambiguo:** Posee una redacción precisa con una única interpretación cuantificable.
-- **Verificable:** Cuenta con un método de prueba finito, determinístico y reproducible para comprobar su cumplimiento.
-- **Rastreable:** Está indexado con identificador único que vincula el diseño, el código y los casos de prueba.
+Cada requerimiento cumple las cuatro propiedades exigidas por el Plan SQA:
+- **Necesario:** Responde a una regla de negocio, restricción estadística, ética o legal concreta.
+- **No Ambiguo:** Redacción verificable con umbrales cuantitativos exactos.
+- **Verificable:** Comprobado por prueba automatizada (`pytest`), auditoría AST o contrato Pandera.
+- **Rastreable:** Identificador único vinculado a código fuente y suite de verificación.
 
 ---
 
-## 2. Matriz de Requerimientos Verificables
+## 2. Matriz Completa de Requerimientos Verificables (E1–E4)
 
-| ID | Tipo | Descripción del Requerimiento | Criterio de Verificación / Forma de Comprobación | Estado |
+| ID | Área | Descripción del Requerimiento | Método de Comprobación | Estado |
 |---|---|---|---|---|
-| **REQ-ING-01** | Funcional (Datos) | El sistema debe ingerir automáticamente observaciones climáticas horarias desde la API pública de Open-Meteo para las coordenadas metropolitanas $(19.2433, -103.7247)$ almacenándolas en Capa Bronce sin transformación. | Inspección de `data/bronze/clima_colima_raw.json` verificando presencia de campos `temperature_2m`, `rain`, `weathercode` y al menos 36 periodos cronológicos. | Verificado |
-| **REQ-ING-02** | Calidad (Pandera) | Todo registro antes de promoverse a Capa Plata debe validarse contra el esquema estricto de Pandera; cualquier registro con tarifa dinámica fuera de $[1.0, 5.0]$, ganancia $\le 0$, o plataforma no autorizada debe enviarse a cuarentena. | Ejecución de `src/pipeline_e1.py` comprobando que los registros inválidos ingresen a `data/cuarentena/rechazos_calidad.parquet` con motivo documentado y 0 fugas a Plata. | Verificado |
-| **REQ-ING-03** | Calidad (Cuarentena) | El sistema nunca debe borrar registros no conformes en silencio; cada descarte debe registrar identificador, fecha/hora de rechazo, atributo fallido y descripción de regla infringida. | Verificación de columnas `id_registro`, `fecha_rechazo`, `columna_error`, `motivo_rechazo` en `data/cuarentena/rechazos_calidad.csv`. | Verificado |
-| **REQ-ING-04** | Datos (Faltantes) | El sistema debe diagnosticar el mecanismo de pérdida de nulos (MCAR, MAR, MNAR) e imputar distancias por mediana de zona (MCAR), esperas por mediana de turno (MAR) y estimar ganancias por modelo base km (MNAR). | Ejecución del test de nulos en `tests/test_calidad_datos.py` confirmando cero valores `NaN` en `data/plata/gig_observatorio_plata.parquet`. | Verificado |
-| **REQ-ING-05** | Datos (Atípicos) | Los valores atípicos identificados mediante IQR o Z-Score Robusto (MAD) que correspondan a picos reales de demanda o lluvia no deben ser eliminados, sino etiquetados con `flag_atipico_negocio = 1`. | Comprobación de existencia de la columna `flag_atipico_negocio` en Capa Plata y Oro con registros debidamente clasificados. | Verificado |
-| **REQ-EST-01** | Analítico (Modelado) | El observatorio debe ajustar y comparar cuatro familias de modelos de series de tiempo (SES, Holt, Holt-Winters y ARIMA/SARIMA) sobre la serie horaria agregada de Capa Oro. | Inspección de `laboratorio/pronostico_e1.ipynb` verificando cálculo de métricas de error (MAE, RMSE, MAPE) en conjunto de prueba no visto. | Verificado |
-| **REQ-EST-02** | Estadístico (Residuos) | El modelo ganador seleccionado por mínimo error debe someterse a la prueba de Ljung-Box sobre sus residuos, comprobando ausencia de autocorrelación serial ($p\text{-valor} > 0.05$). | Verificación del reporte de prueba de Ljung-Box y gráfico de residuos en el notebook de pronóstico. | Verificado |
-| **REQ-CAL-01** | Fiabilidad | El flujo de captura programada debe registrar cada ciclo de extracción en `calidad/bitacora_captura.csv` manteniendo una disponibilidad $A \ge 95.0\%$. | Cálculo automático mediante `src/generar_bitacora_captura.py`: disponibilidad empírica obtenida $= 99.43\% \ge 95.0\%$. | Verificado |
-| **REQ-CAL-02** | Seguridad | El repositorio no debe exponer secretos, credenciales API ni tokens en el historial de Git, verificado mediante escaneo con `gitleaks`. | Ejecución del workflow de seguridad en `.github/workflows/ci.yml` con 0 hallazgos abiertos. | Verificado |
-| **REQ-CAL-03** | Calidad (PSP) | Cada integrante del equipo debe registrar individualmente sus tiempos y defectos encontrados por fase en archivos CSV según el estándar PSP. | Verificación de bitácoras activas `calidad/defectos-*.csv` y `calidad/tiempo-*.csv` con fases y minutos netos registrados. | Verificado |
+| **REQ-ING-01** | Datos (Bronce) | Ingestión automática Open-Meteo y registros Gig con al menos 36 periodos cronológicos en Capa Bronce. | `tests/test_calidad_datos.py::test_suficiencia_serie_historica_capa_oro` | Verificado |
+| **REQ-ING-02** | Datos (Pandera) | Validación estricta antes de Capa Plata: tarifa $[1.0, 5.0]$, ganancia neta $> 0$, coordenadas válidas y catálogo cerrado. | `tests/test_e3_optimizacion_dataset.py::test_puerta_calidad_v3_endurecida_offline` | Verificado |
+| **REQ-ING-03** | Datos (Cuarentena) | Prohibido borrar silenciosamente; todo rechazo registra ID, fecha, columna y motivo en Parquet/CSV. | `tests/test_calidad_datos.py::test_puerta_calidad_segregacion_cuarentena` | Verificado |
+| **REQ-ING-04** | Datos (Faltantes) | Diagnóstico MCAR/MAR/MNAR con imputación diferenciada asegurando 0 celdas nulas en Capa Oro (ISO 25012). | `tests/test_e3_optimizacion_dataset.py::test_capa_oro_y_dataset_publicado_cero_nulos` | Verificado |
+| **REQ-ING-05** | Datos (Geo & Linaje) | Reproyección métrica UTM 13N (`EPSG:32613`), `cKDTree` sobre 516 POIs OSM reales y hash SHA-256 verificable por fila. | `tests/test_e2_geo_linaje.py::test_verificacion_criptografica_sha256` | Verificado |
+| **REQ-EST-01** | Estadística (E1) | Comparativa de 4 modelos (SES, Holt, Holt-Winters, ARIMA) eligiendo por mínimo error (MAE/RMSE/MAPE) en test no visto. | `src/modelos_pronostico_e1.py` + `calidad/metricas_modelos_e1.csv` | Verificado |
+| **REQ-EST-02** | Estadística (E1) | Verificación de estacionariedad (ADF $p<0.05$) y ruido blanco en residuos ganadores (Ljung-Box $p>0.05$). | `calidad/estadistica_e1_detalle.json` + `tests/test_calidad_datos.py` | Verificado |
+| **REQ-EST-03** | Estadística (E2) | Experimento factorial $2^3$ aleatorizado/bloqueado con corrida de confirmación, ANOVA 2 vías + alternativa robusta (Puerta 3) y matriz $2^{4-1}$. | `src/experimento_factorial_e2.py` + `tests/test_joel_isis_y_plataforma.py` | Verificado |
+| **REQ-EST-04** | Estadística (E3) | Matriz $\\ge 5$ variables, normalidad Henze-Zirkler + Q-Q Mahalanobis, PCA con componentes nombrados ($\ge 80\\%$ var.) y MANOVA (Wilks/Pillai). | `src/analisis_multivariado_e3.py` + `calidad/metricas_multivariado_e3.csv` | Verificado |
+| **REQ-CAL-01** | Calidad (SLA) | Registro continuo en `calidad/bitacora_captura.csv` manteniendo disponibilidad global y últimos 14 días $\\ge 95.0\\%$. | `src/generar_bitacora_captura.py` + `tests/test_calidad_datos.py` | Verificado |
+| **REQ-CAL-02** | Calidad (Seguridad) | 0 secretos/tokens expuestos en repositorio y dependencias auditadas sin exposición de PII (LFPDPPP). | `docs/E1/seguridad.md` + `.github/workflows/ci.yml` | Verificado |
+| **REQ-CAL-03** | Calidad (PSP) | Registro individual por integrante (`tiempo-*.csv` y `defectos-*.csv`) consolidado por entrega E0–E4. | `src/auditoria_sello_tdl_e3.py` + `tests/test_joel_isis_y_plataforma.py` | Verificado |
+| **REQ-CAL-04** | Calidad (ISO) | Evaluación cuantificada de las 8 características ISO/IEC 25010 y dimensiones ISO/IEC 25012 + métricas AST. | `src/evaluacion_iso_e2.py` + `calidad/evaluacion_iso_25010_25012.csv` | Verificado |
+| **REQ-CAL-05** | Calidad (Sello TDL) | Cobertura de pruebas automáticas $\\ge 60.0\\%$, 0 hallazgos críticos abiertos y paquete verificable por SHA256SUMS. | `src/medir_cobertura_stdlib.py` + `tests/test_e3_optimizacion_dataset.py` | Verificado |
+| **REQ-WEB-01** | Plataforma (Auth) | Registro, login y persistencia de bitácora personal en SQLite con hashing PBKDF2-HMAC-SHA256 y tokens JWT HS256. | `tablero/auth_db.py` + `tests/test_joel_isis_y_plataforma.py` | Verificado |
+| **REQ-WEB-02** | Plataforma (Valor) | Observatorio web en vivo con Mapa OSM + Ruta A-B UTM-13N, Simulador 24/7 con cálculo SAT/desgaste y auditoría SHA-256. | `tablero/app.py` + auditoría navegador E2E (0 errores consola) | Verificado |
