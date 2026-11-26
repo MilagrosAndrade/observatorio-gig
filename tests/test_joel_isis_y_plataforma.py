@@ -154,6 +154,23 @@ def test_web_mapa_radar_simulador_y_bitacora(cliente_web_aislado):
     assert len(sim["comparativa_plataformas"]) == 3
     assert len(sim["matriz_semanal_7x24"]) == 7
     assert sim["resumen_turno"]["ganancia_neta_turno_mxn"] > 0
+    assert "ganancia_neta_libre_mxn" in sim["resumen_turno"]
+    assert "comparativa_optima" in sim
+
+    # Ruta A -> B en mapa + Optimizador inverso de meta semanal
+    r_ruta = cliente_web_aislado.post("/api/mapa/ruta-optima", json={
+        "lat_origen": 19.2610, "lon_origen": -103.7120,
+        "lat_destino": 19.2433, "lon_destino": -103.7247,
+        "rendimiento_km_l": 35.0, "precio_gasolina_l": 24.5,
+    })
+    assert r_ruta.status_code == 200
+    assert r_ruta.json()["distancia_vial_km"] > 0
+
+    r_opt = cliente_web_aislado.post("/api/simulador/optimizar-meta", json={
+        "meta_semanal_mxn": 3500.0, "plataforma": "Uber", "zona": "Tercer Anillo Comercial",
+    })
+    assert r_opt.status_code == 200
+    assert r_opt.json()["total_proyectado_mxn"] >= 3500.0
 
     # Login demo y guardado en SQLite + bitácora
     r_log = cliente_web_aislado.post("/api/auth/login", json={"email": "repartidor@colima.gig.mx", "password": "Colima2026!"})
@@ -213,6 +230,24 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert len(ing_data["capas_medallion"]) == 4
     assert len(ing_data["entregas_roman"]) == 5
     assert len(ing_data["comparativa_bronce_oro"]) >= 5
+    assert len(ing_data["esquema_oro"]) == 42
+
+    # Explorador Dashboard filtrado + vacio
+    r_exp = cliente_web_aislado.get("/api/dashboard/explorar?plataforma=Uber&zona=Colima%20Centro&turno=Noche")
+    assert r_exp.status_code == 200 and r_exp.json()["total_filtrado"] > 0
+    r_exp_empty = cliente_web_aislado.get("/api/dashboard/explorar?plataforma=Inexistente")
+    assert r_exp_empty.status_code == 200 and r_exp_empty.json()["total_filtrado"] == 0
+
+    # Trazador Medallion registro a registro (Oro, Cuarentena y 404) + Visor Docs
+    r_tr_oro = cliente_web_aislado.get("/api/ingenieria/registro/REG-GIG-0001")
+    assert r_tr_oro.status_code == 200 and r_tr_oro.json()["estado"] == "oro"
+    r_tr_cua = cliente_web_aislado.get("/api/ingenieria/registro/REG-GIG-0003")
+    assert r_tr_cua.status_code == 200 and r_tr_cua.json()["estado"] == "cuarentena"
+    assert cliente_web_aislado.get("/api/ingenieria/registro/NO-EXISTE").status_code == 404
+
+    for dkey in ["datasheet", "etica", "auditoria", "datapackage"]:
+        assert cliente_web_aislado.get(f"/api/docs/ver/{dkey}").status_code == 200
+    assert cliente_web_aislado.get("/api/docs/ver/invalido").status_code == 404
 
     r_lin = cliente_web_aislado.get("/api/linaje/REG-GIG-0001")
     assert r_lin.status_code == 200
@@ -304,3 +339,37 @@ def test_extractores_eticos_y_pipelines_aislados(tmp_path, monkeypatch):
     # 5. Extractor geo en cwd temporal
     monkeypatch.chdir(tmp_path)
     assert len(extraer_puntos_interes_comerciales()["features"]) == 120
+
+
+def test_unidades_web_y_db_directas(tmp_path):
+    """Valida directamente la capa de datos ObservatorioDB y las funciones del backend en hilo principal."""
+    from tablero import app as web_app
+    from tablero.auth_db import ObservatorioDB, hash_password, verificar_password
+
+    db_tmp = ObservatorioDB(db_path=str(tmp_path / "unit.db"))
+    assert db_tmp.contar_usuarios() >= 3
+    h = hash_password("Secreta123!")
+    assert verificar_password("Secreta123!", h) is True
+    assert verificar_password("Incorrecta", h) is False
+
+    u = db_tmp.crear_usuario("Ana Tester", "ana.unit@colima.mx", "ClaveUnit99")
+    assert db_tmp.autenticar("ana.unit@colima.mx", "ClaveUnit99")["id"] == u["id"]
+    upd = db_tmp.actualizar_perfil(u["id"], {"meta_semanal_mxn": 4800.0})
+    assert upd["meta_semanal_mxn"] == 4800.0
+
+    # Llamadas directas a lógica analítica de endpoints
+    assert web_app.health()["registros_oro"] == 390
+    assert len(web_app.resumen_ejecutivo()["zonas"]) == 5
+    assert web_app.explorar_dashboard(plataforma="Uber", zona="Colima Centro", turno="Noche")["total_filtrado"] > 0
+    assert web_app.mapa_completo()["total_pois"] == 516
+    assert web_app.recomendar_ubicacion(web_app.UbicacionRequest(lat=19.2610, lon=-103.7120))["proyeccion_mxn_hora"] > 0
+    assert web_app.calcular_ruta_ab(web_app.RutaPuntosRequest(lat_origen=19.261, lon_origen=-103.712, lat_destino=19.2433, lon_destino=-103.7247))["distancia_vial_km"] > 0
+    assert web_app.simular_horarios(web_app.SimulacionRequest())["resumen_turno"]["ganancia_neta_libre_mxn"] != 0
+    assert web_app.optimizar_meta_semanal(web_app.MetaOptimizadorRequest(meta_semanal_mxn=3000.0))["total_proyectado_mxn"] >= 3000.0
+    assert len(web_app.ingenieria_resumen()["esquema_oro"]) == 42
+    assert web_app.inspeccionar_registro_medallion("REG-GIG-0001")["estado"] == "oro"
+    assert web_app.inspeccionar_registro_medallion("REG-GIG-0003")["estado"] == "cuarentena"
+    assert web_app.estadistica_completa()["e3_pca_puntos"]
+    assert web_app.calidad_auditoria()["cuarentena_total"] == 60
+    assert web_app.verificar_linaje_api("REG-GIG-0001")["integridad_valida"] is True
+    assert web_app.leer_documento_observatorio("datasheet")["doc_key"] == "datasheet"
