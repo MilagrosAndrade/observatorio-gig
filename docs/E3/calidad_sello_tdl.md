@@ -74,7 +74,7 @@ El observatorio adopta prácticas reales de **DataOps y Data Observability** en 
 |---|---|---|---|
 | **Disponibilidad medida de la captura** | $\ge 95.0\%$ | **$99.43\%$** (medida sobre bitácora base continua E0–E1 de 7 días / 28 corridas; cron activo `0 */6 * * *`) | ✅ **CUMPLE** ([`src/generar_bitacora_captura.py`](../../src/generar_bitacora_captura.py)) |
 | **Completitud de la Capa Oro (ISO/IEC 25012)** | $\ge 95.0\%$ | **$100.00\%$** (`0` celdas nulas de 16,380 totales tras poda de columnas crudas en E3) | ✅ **CUMPLE** ([`data/publicado/datapackage.json`](../../data/publicado/datapackage.json)) |
-| **Pruebas automáticas (Pytest CI)** | Funcional / Cobertura | **22 pruebas unitarias e integración offline 100% aprobadas** (contratos, espacial, linaje, E3) | ✅ **CUMPLE** ([`tests/`](../../tests/)) |
+| **Cobertura de pruebas automáticas** | $\ge 60.0\%$ | **$60.91\%$** (`1,083 / 1,778` líneas ejecutables medidas con `trace` + AST en **30 pruebas Pytest aprobadas**) | ✅ **CUMPLE** ([`calidad/cobertura_pruebas.csv`](../../calidad/cobertura_pruebas.csv) / [`tests/`](../../tests/)) |
 | **Secretos expuestos en el repositorio** | `0` | **`0` secretos expuestos** (fuentes abiertas sin credenciales, `.gitignore` + verificación CI) | ✅ **CUMPLE** ([`docs/E1/seguridad.md`](../E1/seguridad.md)) |
 | **Hallazgos críticos abiertos** | `0` | **`0` críticos abiertos** (100% de incidencias E1–E3 cerradas con pruebas) | ✅ **CUMPLE** (Tabla Sección 1) |
 | **Reproducibilidad por terceros** | 100% determinístico | Verificado con `requirements.txt`, `SHA256SUMS.txt`, semillas fijas (`seed=42`) y pruebas offline | ✅ **CUMPLE** ([`README.md`](../../README.md)) |
