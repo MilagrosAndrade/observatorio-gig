@@ -10,7 +10,7 @@ src/experimento_factorial_e2.py,169,52,30.77
 src/evaluacion_iso_e2.py,82,78,95.12
 src/analisis_multivariado_e3.py,131,129,98.47
 src/publicar_dataset_e3.py,50,48,96.0
-src/auditoria_sello_tdl_e3.py,38,36,94.74
+src/auditoria_sello_tdl_e3.py,38,37,97.37
 tablero/auth_db.py,139,57,41.01
-tablero/app.py,387,114,29.46
-TOTAL PROYECTO,1778,1083,60.91
+tablero/app.py,414,115,27.78
+TOTAL PROYECTO,1805,1085,60.11
