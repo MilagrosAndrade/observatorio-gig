@@ -44,7 +44,10 @@ jobs:
         run: |
           python -m pytest tests/ -v --junitxml=test-results.xml
 
-      - name: Verificar Tasa de Disponibilidad y Retrospectiva PSP
+      - name: Verificar Tasa de Disponibilidad, ISO y Cobertura PSP
         run: |
           python -m src.generar_bitacora_captura
+          python -m src.experimento_factorial_e2
+          python -m src.evaluacion_iso_e2
           python -m src.auditoria_sello_tdl_e3
+          python -m src.medir_cobertura_stdlib
