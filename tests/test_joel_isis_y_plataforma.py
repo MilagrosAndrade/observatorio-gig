@@ -205,6 +205,15 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert r_cal.status_code == 200
     assert r_cal.json()["cuarentena_total"] == 60
 
+    r_ing = cliente_web_aislado.get("/api/ingenieria/resumen")
+    assert r_ing.status_code == 200
+    ing_data = r_ing.json()
+    assert ing_data["kpis"]["registros_oro"] == 390
+    assert ing_data["kpis"]["pois_osm_reales"] == 516
+    assert len(ing_data["capas_medallion"]) == 4
+    assert len(ing_data["entregas_roman"]) == 5
+    assert len(ing_data["comparativa_bronce_oro"]) >= 5
+
     r_lin = cliente_web_aislado.get("/api/linaje/REG-GIG-0001")
     assert r_lin.status_code == 200
     assert r_lin.json()["integridad_valida"] is True
