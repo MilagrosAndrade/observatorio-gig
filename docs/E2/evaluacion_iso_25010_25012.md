@@ -26,7 +26,7 @@
 | **4. Capacidad de Interacción** | Tablero web comercial + Mapa Folium/Leaflet + Autenticación | `SPA Reactivo + API REST < 50 ms` | Operativo web | **97/100** |
 | **5. Fiabilidad** | Disponibilidad empírica A = MTBF/(MTBF+MTTR) | `99.43% (MTBF 80.5h)` | >= 95.0% | **99/100** |
 | **6. Seguridad** | Secretos expuestos + Hashing PBKDF2/JWT + LFPDPPP | `0 secretos | 0 PII` | 0 hallazgos críticos | **100/100** |
-| **7. Mantenibilidad** | Modularidad AST, Docstrings y Complejidad Ciclomática | `24 módulos | 41.8% docstrings | CC=3.56` | CC <= 10 | **96/100** |
+| **7. Mantenibilidad** | Modularidad AST, Docstrings y Complejidad Ciclomática | `24 módulos | 42.3% docstrings | CC=3.55` | CC <= 10 | **96/100** |
 | **8. Portabilidad** | Reproducibilidad offline + requirements.txt + GitHub Actions CI | `100% reproducible en Windows/Ubuntu` | CI Verde | **100/100** |
 
 ---
@@ -47,7 +47,7 @@
 ## 4. Auditoría Estática de Mantenibilidad (AST en Tiempo Real)
 Análisis automático mediante el módulo `ast` de Python sobre los directorios `src/`, `extractores/` y `tablero/`:
 - **Módulos Python auditados:** `24` archivos fuente
-- **Líneas efectivas de código (SLOC):** `5413` líneas
-- **Funciones y endpoints evaluados:** `122`
-- **Documentación técnica (Docstrings):** `41.8%`
-- **Complejidad Ciclomática Promedio:** `3.56` (Excelente: umbral estándar industrial $\le 10.0$).
+- **Líneas efectivas de código (SLOC):** `5544` líneas
+- **Funciones y endpoints evaluados:** `123`
+- **Documentación técnica (Docstrings):** `42.3%`
+- **Complejidad Ciclomática Promedio:** `3.55` (Excelente: umbral estándar industrial $\le 10.0$).
