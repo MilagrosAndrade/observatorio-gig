@@ -1,0 +1,7 @@
+variable,PC1,PC2,PC3
+ganancia_neta,0.5675,0.2373,-0.1122
+tarifa_dinamica,0.2016,0.6835,-0.2861
+distancia_km,0.569,-0.2446,0.1329
+duracion_min,0.5584,-0.2675,0.1044
+tiempo_espera_min,-0.0201,0.2109,0.9226
+temperatura_c,0.0371,0.5483,0.1605

@@ -126,7 +126,17 @@ print(f'Valores Críticos: {crit}')
 if p_val < 0.05:
     print('CONCLUSIÓN: Se rechaza H0 con 95% de confianza. La serie es ESTACIONARIA.')
 else:
-    print('CONCLUSIÓN: No se rechaza H0. Se requiere diferenciación de primer orden.')""")
+    print('CONCLUSIÓN: No se rechaza H0. Se requiere diferenciación de primer orden.')
+
+from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+plot_acf(serie.dropna(), lags=24, ax=ax1, title='Autocorrelación (ACF · 24h)')
+plot_pacf(serie.dropna(), lags=24, ax=ax2, method='ywm', title='Autocorrelación Parcial (PACF · 24h)')
+plt.tight_layout(); plt.show()
+
+for cand in [(1,0,0), (1,0,1), (2,0,1), (2,0,2)]:
+    m = ARIMA(serie, order=cand).fit()
+    print(f'ARIMA{cand} -> AIC={m.aic:.2f}, BIC={m.bic:.2f}')""")
 
     add_md("""---
 ## 4. Partición Entrenamiento / Prueba y Ajuste de los 4 Modelos

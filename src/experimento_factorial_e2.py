@@ -184,6 +184,25 @@ def ejecutar_experimentos_e2():
     conf_mean = round((t_conf_1 + t_conf_2) / 2.0, 2)
 
     df_23.to_csv("calidad/experimento_factorial_e2.csv", index=False, encoding="utf-8")
+    anova_23.to_csv("calidad/anova_23_factorial_e2.csv", encoding="utf-8")
+
+    # Tabla de efectos principales 2^3 (Factores A, B, C)
+    efectos_23 = []
+    for fac, nombre in [
+        ("A_Vectorizacion", "A: Motor Vectorizado NumPy"),
+        ("B_cKDTree", "B: Índice Espacial cKDTree UTM"),
+        ("C_ZSTD", "C: Parquet ZSTD + Tipado Compacto"),
+    ]:
+        m_lo = round(float(df_23[df_23[fac] == -1]["Tiempo_ms"].mean()), 2)
+        m_hi = round(float(df_23[df_23[fac] == 1]["Tiempo_ms"].mean()), 2)
+        efectos_23.append({
+            "factor": nombre,
+            "nivel_bajo_ms": m_lo,
+            "nivel_alto_ms": m_hi,
+            "efecto_delta_ms": round(m_hi - m_lo, 2),
+            "reduccion_pct": round(((m_lo - m_hi) / max(m_lo, 1.0)) * 100.0, 2),
+        })
+    pd.DataFrame(efectos_23).to_csv("calidad/efectos_principales_23_e2.csv", index=False, encoding="utf-8")
 
     # --------------------------------------------------------------------------
     # 2. ANOVA DE DOS VÍAS CON INTERACCIÓN (3+ NIVELES: Plataforma x Turno Horario)
@@ -207,6 +226,26 @@ def ejecutar_experimentos_e2():
     levene_stat, levene_p = stats.levene(*grupos_levene)
 
     anova_2vias.to_csv("calidad/anova_2vias_e2.csv", encoding="utf-8")
+
+    # Puerta Estadística 3: cuando Levene / Shapiro detectan desviación de homocedasticidad/normalidad en ANOVA 2 vías,
+    # validamos la robustez del hallazgo mediante errores estándar heterocedásticos HC3, ANOVA sobre log(ganancia) y Kruskal-Wallis.
+    modelo_hc3 = ols("ganancia_neta ~ C(plataforma) * C(turno_horario)", data=df_op).fit(cov_type="HC3")
+    anova_hc3 = sm.stats.anova_lm(modelo_hc3, typ=2, robust="hc3")
+    df_op["log_ganancia"] = np.log(df_op["ganancia_neta"].clip(lower=1.0))
+    mod_log = ols("log_ganancia ~ C(plataforma) * C(turno_horario)", data=df_op).fit()
+    anova_log = sm.stats.anova_lm(mod_log, typ=2)
+    _, shap_log_p = stats.shapiro(mod_log.resid)
+    kw_turno_h, kw_turno_p = stats.kruskal(*[g["ganancia_neta"].values for _, g in df_op.groupby("turno_horario")])
+    kw_plat_h, kw_plat_p = stats.kruskal(*[g["ganancia_neta"].values for _, g in df_op.groupby("plataforma")])
+
+    val_np = [
+        {"metodo": "ANOVA Clásico 2 Vías (Turno)", "estadistico": "F", "valor": round(float(anova_2vias.loc["C(turno_horario)", "F"]), 4), "p_valor": float(anova_2vias.loc["C(turno_horario)", "PR(>F)"]), "conclusion": "Significativo; residuos con colas dinámicas"},
+        {"metodo": "ANOVA Robusto HC3 (Turno)", "estadistico": "F_HC3", "valor": round(float(anova_hc3.loc["C(turno_horario)", "F"]), 4), "p_valor": float(anova_hc3.loc["C(turno_horario)", "PR(>F)"]), "conclusion": "Robusto ante heterocedasticidad confirmada"},
+        {"metodo": "ANOVA log(Ganancia) (Turno)", "estadistico": "F_log", "valor": round(float(anova_log.loc["C(turno_horario)", "F"]), 4), "p_valor": float(anova_log.loc["C(turno_horario)", "PR(>F)"]), "conclusion": f"Transformación logaritmo (Shapiro resid p={shap_log_p:.4f})"},
+        {"metodo": "Kruskal-Wallis No Paramétrico (Turno)", "estadistico": "H", "valor": round(float(kw_turno_h), 4), "p_valor": float(kw_turno_p), "conclusion": "Confirma diferencia real sin supuesto normal"},
+        {"metodo": "Kruskal-Wallis No Paramétrico (Plataforma)", "estadistico": "H", "valor": round(float(kw_plat_h), 4), "p_valor": float(kw_plat_p), "conclusion": "Consistente con efecto no significativo entre apps"},
+    ]
+    pd.DataFrame(val_np).to_csv("calidad/validacion_no_parametrica_e2.csv", index=False, encoding="utf-8")
 
     # --------------------------------------------------------------------------
     # 3. MATRIZ 2^4 vs 2^(4-1) FRACCIONADA
@@ -352,8 +391,9 @@ Evaluación operativa sobre los **390 viajes validados en Capa Oro** analizando 
         md += f"| `{idx_row}` | {row_an['sum_sq']:.2f} | {int(row_an['df'])} | {f_txt} | {p_txt} | {sig} |\n"
 
     md += f"""
-- **Supuesto de Homocedasticidad (Levene):** Estadístico $= {levene_stat:.4f}$, **$p = {levene_p:.4f}$** (varianzas homogéneas cuando $p>0.05$ o documentado en gráfica de residuos).
-- **Supuesto de Normalidad de Residuos (Shapiro-Wilk):** $W = {shapiro_2v_w:.4f}$, $p = {shapiro_2v_p:.4e}$ (colas derechas positivas por viajes de tarifa dinámica alta en fines de semana nocturnos).
+- **Supuesto de Homocedasticidad (Levene):** Estadístico $= {levene_stat:.4f}$, **$p = {levene_p:.4e}$** ($< 0.05 \\implies$ varianzas heterogéneas entre turnos de tarifa dinámica alta).
+- **Supuesto de Normalidad de Residuos (Shapiro-Wilk):** $W = {shapiro_2v_w:.4f}$, $p = {shapiro_2v_p:.4e}$ (colas derechas positivas).
+- **Cumplimiento de Puerta Estadística 3 (Alternativas Robustas / No Paramétricas):** Ante la heterogeneidad detectada por Levene, confirmamos el efecto altamente significativo de `turno_horario` mediante **Kruskal-Wallis** ($H = {kw_turno_h:.2f}$, **$p = {kw_turno_p:.4e}$**), **ANOVA Robusto HC3** ($F = {anova_hc3.loc['C(turno_horario)', 'F']:.2f}$, $p = {anova_hc3.loc['C(turno_horario)', 'PR(>F)']:.4e}$) y modelo transformado `log(ganancia_neta)` ($F = {anova_log.loc['C(turno_horario)', 'F']:.2f}$, $p = {anova_log.loc['C(turno_horario)', 'PR(>F)']:.4e}$).
 
 ![Gráficas de Experimentos E2](graficas_experimento_e2.png)
 

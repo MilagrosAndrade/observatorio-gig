@@ -1,0 +1,6 @@
+metodo,estadistico,valor,p_valor,conclusion
+ANOVA Clásico 2 Vías (Turno),F,11.0826,5.472712151052186e-07,Significativo; residuos con colas dinámicas
+ANOVA Robusto HC3 (Turno),F_HC3,11.3878,3.6369200389645823e-07,Robusto ante heterocedasticidad confirmada
+ANOVA log(Ganancia) (Turno),F_log,6.6549,0.0002174070571427871,Transformación logaritmo (Shapiro resid p=0.0003)
+Kruskal-Wallis No Paramétrico (Turno),H,18.1928,0.0004013633931744243,Confirma diferencia real sin supuesto normal
+Kruskal-Wallis No Paramétrico (Plataforma),H,4.6167,0.09942552372007513,Consistente con efecto no significativo entre apps

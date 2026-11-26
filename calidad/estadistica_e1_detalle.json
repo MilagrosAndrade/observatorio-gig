@@ -1,0 +1,378 @@
+{
+  "n_periodos": 337,
+  "train_len": 313,
+  "test_len": 24,
+  "descomposicion": {
+    "tipo_elegido": "Aditiva",
+    "varianza_resid_aditiva": 2174.95,
+    "rango_estacional_aditivo": [
+      -44.1,
+      66.93
+    ],
+    "varianza_resid_multiplicativa": 0.11522
+  },
+  "adf": {
+    "estadistico": -6.4339,
+    "p_valor": 1.670998051687425e-08,
+    "estacionaria": true,
+    "d_usado": 0
+  },
+  "ljung_box": {
+    "p_valor_lag20": 0.9436,
+    "ruido_blanco": true
+  },
+  "correlaciones_cruzadas": [
+    {
+      "variable": "tarifa_dinamica_promedio",
+      "r": 0.6095
+    },
+    {
+      "variable": "lluvia_acumulada_mm",
+      "r": 0.1258
+    },
+    {
+      "variable": "temperatura_promedio_c",
+      "r": 0.1358
+    }
+  ],
+  "arima_seleccion_aic": [
+    {
+      "orden": "ARIMA(1, 0, 0)",
+      "aic": 3391.45,
+      "bic": 3402.69
+    },
+    {
+      "orden": "ARIMA(1, 0, 1)",
+      "aic": 3393.09,
+      "bic": 3408.08
+    },
+    {
+      "orden": "ARIMA(2, 0, 1)",
+      "aic": 3393.39,
+      "bic": 3412.12
+    },
+    {
+      "orden": "ARIMA(2, 0, 2)",
+      "aic": 3386.62,
+      "bic": 3409.1
+    }
+  ],
+  "acf_lags": [
+    {
+      "lag": 1,
+      "acf": 0.2661,
+      "pacf": 0.2661
+    },
+    {
+      "lag": 2,
+      "acf": 0.1224,
+      "pacf": 0.0555
+    },
+    {
+      "lag": 3,
+      "acf": -0.0646,
+      "pacf": -0.1188
+    },
+    {
+      "lag": 4,
+      "acf": -0.1008,
+      "pacf": -0.0689
+    },
+    {
+      "lag": 5,
+      "acf": 0.0275,
+      "pacf": 0.0983
+    },
+    {
+      "lag": 6,
+      "acf": 0.0761,
+      "pacf": 0.0638
+    },
+    {
+      "lag": 7,
+      "acf": 0.1385,
+      "pacf": 0.0811
+    },
+    {
+      "lag": 8,
+      "acf": 0.0776,
+      "pacf": 0.008
+    },
+    {
+      "lag": 9,
+      "acf": -0.0236,
+      "pacf": -0.0542
+    },
+    {
+      "lag": 10,
+      "acf": -0.1188,
+      "pacf": -0.0928
+    },
+    {
+      "lag": 11,
+      "acf": -0.1016,
+      "pacf": -0.0236
+    },
+    {
+      "lag": 12,
+      "acf": -0.1255,
+      "pacf": -0.0925
+    },
+    {
+      "lag": 13,
+      "acf": -0.1115,
+      "pacf": -0.0987
+    },
+    {
+      "lag": 14,
+      "acf": -0.0862,
+      "pacf": -0.0644
+    },
+    {
+      "lag": 15,
+      "acf": 0.0258,
+      "pacf": 0.0729
+    },
+    {
+      "lag": 16,
+      "acf": 0.0465,
+      "pacf": 0.0406
+    },
+    {
+      "lag": 17,
+      "acf": 0.0716,
+      "pacf": 0.064
+    },
+    {
+      "lag": 18,
+      "acf": 0.0298,
+      "pacf": 0.0274
+    },
+    {
+      "lag": 19,
+      "acf": -0.0487,
+      "pacf": -0.0298
+    },
+    {
+      "lag": 20,
+      "acf": -0.1128,
+      "pacf": -0.0796
+    },
+    {
+      "lag": 21,
+      "acf": -0.067,
+      "pacf": -0.0046
+    },
+    {
+      "lag": 22,
+      "acf": 0.0122,
+      "pacf": 0.0082
+    },
+    {
+      "lag": 23,
+      "acf": 0.1006,
+      "pacf": 0.0336
+    },
+    {
+      "lag": 24,
+      "acf": 0.2461,
+      "pacf": 0.176
+    }
+  ],
+  "residuos_ganador": [
+    {
+      "idx": 0,
+      "valor": -23.26
+    },
+    {
+      "idx": 1,
+      "valor": 5.13
+    },
+    {
+      "idx": 2,
+      "valor": -30.7
+    },
+    {
+      "idx": 3,
+      "valor": 21.75
+    },
+    {
+      "idx": 4,
+      "valor": -14.4
+    },
+    {
+      "idx": 5,
+      "valor": 80.62
+    },
+    {
+      "idx": 6,
+      "valor": 124.85
+    },
+    {
+      "idx": 7,
+      "valor": -27.61
+    },
+    {
+      "idx": 8,
+      "valor": 0.68
+    },
+    {
+      "idx": 9,
+      "valor": -74.04
+    },
+    {
+      "idx": 10,
+      "valor": 9.47
+    },
+    {
+      "idx": 11,
+      "valor": 94.49
+    },
+    {
+      "idx": 12,
+      "valor": 44.39
+    },
+    {
+      "idx": 13,
+      "valor": 36.96
+    },
+    {
+      "idx": 14,
+      "valor": 34.47
+    },
+    {
+      "idx": 15,
+      "valor": 32.06
+    },
+    {
+      "idx": 16,
+      "valor": -0.18
+    },
+    {
+      "idx": 17,
+      "valor": 4.68
+    },
+    {
+      "idx": 18,
+      "valor": -17.31
+    },
+    {
+      "idx": 19,
+      "valor": 24.56
+    },
+    {
+      "idx": 20,
+      "valor": -28.42
+    },
+    {
+      "idx": 21,
+      "valor": 27.73
+    },
+    {
+      "idx": 22,
+      "valor": 19.55
+    },
+    {
+      "idx": 23,
+      "valor": -45.09
+    },
+    {
+      "idx": 24,
+      "valor": -75.16
+    },
+    {
+      "idx": 25,
+      "valor": 19.5
+    },
+    {
+      "idx": 26,
+      "valor": -28.97
+    },
+    {
+      "idx": 27,
+      "valor": -61.15
+    },
+    {
+      "idx": 28,
+      "valor": 36.55
+    },
+    {
+      "idx": 29,
+      "valor": 25.6
+    },
+    {
+      "idx": 30,
+      "valor": 51.01
+    },
+    {
+      "idx": 31,
+      "valor": 21.52
+    },
+    {
+      "idx": 32,
+      "valor": 25.65
+    },
+    {
+      "idx": 33,
+      "valor": -72.62
+    },
+    {
+      "idx": 34,
+      "valor": -39.28
+    },
+    {
+      "idx": 35,
+      "valor": 47.09
+    },
+    {
+      "idx": 36,
+      "valor": -53.72
+    },
+    {
+      "idx": 37,
+      "valor": 104.62
+    },
+    {
+      "idx": 38,
+      "valor": -87.78
+    },
+    {
+      "idx": 39,
+      "valor": 58.13
+    },
+    {
+      "idx": 40,
+      "valor": 25.9
+    },
+    {
+      "idx": 41,
+      "valor": -10.06
+    },
+    {
+      "idx": 42,
+      "valor": -36.13
+    },
+    {
+      "idx": 43,
+      "valor": 37.59
+    },
+    {
+      "idx": 44,
+      "valor": 45.05
+    },
+    {
+      "idx": 45,
+      "valor": 1.78
+    },
+    {
+      "idx": 46,
+      "valor": -42.02
+    },
+    {
+      "idx": 47,
+      "valor": 25.02
+    }
+  ],
+  "banda_confianza_acf": 0.1068,
+  "frase_cliente": "Se pronostica un pico de ganancia neta de $241.89 MXN/hora el día 2026-11-09 a las 20:00 horas (intervalo de confianza al 95%: [$143.81, $339.97] MXN). Recomendamos concentrar turnos en Tercer Anillo y Centro de Colima durante esa franja horaria."
+}

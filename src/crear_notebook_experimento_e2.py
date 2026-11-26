@@ -57,7 +57,12 @@ plt.figure(figsize=(9, 5))
 sns.pointplot(data=df_oro, x='turno_horario', y='ganancia_neta', hue='plataforma', order=['Madrugada', 'Mañana', 'Tarde', 'Noche'])
 plt.title('Gráfica de Interacción: Plataforma × Turno Horario')
 plt.ylabel('Ganancia Neta ($ MXN)')
-plt.show()""")
+plt.show()
+
+# Puerta Estadística 3: Validación Robusta HC3 y Kruskal-Wallis No Paramétrico
+val_np = pd.read_csv('../calidad/validacion_no_parametrica_e2.csv')
+print('Validación Puerta Estadística 3 (Sin supuesto normal/homocedástico):')
+display(val_np)""")
 
     add_code("""# Matriz Completa 2^4 vs Fraccionada 2^(4-1) (Resolución IV, I = ABCD)
 df_24 = pd.read_csv('../calidad/matriz_2_4_fraccionado_e2.csv')

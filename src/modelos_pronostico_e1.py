@@ -14,11 +14,15 @@ Implementa:
 7. Pronóstico con intervalos de predicción al 95% y frase para el cliente.
 """
 import os
+import json
 import warnings
 warnings.filterwarnings("ignore")
 
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import statsmodels.api as sm
 from statsmodels.tsa.stattools import adfuller, acf, pacf
 from statsmodels.tsa.seasonal import seasonal_decompose
@@ -226,11 +230,131 @@ def ejecutar_modelado_estadistico():
     print("\n[8] Frase Ejecutiva para el Conductor / Repartidor (Cliente):")
     print(f'"{frase_cliente}"')
 
-    # Guardar resultados
+    # Guardar resultados base
+    os.makedirs("calidad", exist_ok=True)
+    os.makedirs("docs/E1", exist_ok=True)
     df_errores.to_csv("calidad/metricas_modelos_e1.csv", index=False, encoding="utf-8")
     df_pronostico.to_parquet("data/oro/pronostico_e1.parquet", index=False)
     df_pronostico.to_csv("data/oro/pronostico_e1.csv", index=False, encoding="utf-8")
-    print(f"\n[OK] Pronósticos y métricas guardados en data/oro/pronostico_e1.parquet y calidad/metricas_modelos_e1.csv")
+
+    # Exportar detalle completo U3 (ACF/PACF, AIC/BIC ARIMA, descomposición y Ljung-Box)
+    decomp_mult = seasonal_decompose(serie.clip(lower=1.0), model="multiplicative", period=24)
+    acf_vals = acf(serie.dropna(), nlags=24, fft=False)
+    pacf_vals = pacf(serie.dropna(), nlags=24, method="ywm")
+    corr_temp = float(df_ts["ganancia_neta_promedio"].corr(df_ts["temperatura_promedio_c"]))
+
+    arima_candidatos = []
+    for ord_p in [(1, d_param, 0), (1, d_param, 1), (2, d_param, 1), (2, d_param, 2)]:
+        try:
+            m_c = ARIMA(train, order=ord_p).fit()
+            arima_candidatos.append({
+                "orden": f"ARIMA{ord_p}",
+                "aic": round(float(m_c.aic), 2),
+                "bic": round(float(m_c.bic), 2),
+            })
+        except Exception:
+            pass
+
+    resid_clean = residuos_ganador.dropna()
+    detalle_e1 = {
+        "n_periodos": int(n_total),
+        "train_len": int(len(train)),
+        "test_len": int(len(test)),
+        "descomposicion": {
+            "tipo_elegido": "Aditiva",
+            "varianza_resid_aditiva": round(float(np.nanvar(residuos)), 2),
+            "rango_estacional_aditivo": [round(float(estacionalidad.min()), 2), round(float(estacionalidad.max()), 2)],
+            "varianza_resid_multiplicativa": round(float(np.nanvar(decomp_mult.resid)), 5),
+        },
+        "adf": {
+            "estadistico": round(float(adf_stat), 4),
+            "p_valor": float(adf_pvalue),
+            "estacionaria": bool(adf_pvalue < 0.05),
+            "d_usado": int(d_param),
+        },
+        "ljung_box": {
+            "p_valor_lag20": round(float(p_val_lb), 4),
+            "ruido_blanco": bool(p_val_lb > 0.05),
+        },
+        "correlaciones_cruzadas": [
+            {"variable": "tarifa_dinamica_promedio", "r": round(float(corr_tarifa), 4)},
+            {"variable": "lluvia_acumulada_mm", "r": round(float(corr_lluvia), 4)},
+            {"variable": "temperatura_promedio_c", "r": round(corr_temp, 4)},
+        ],
+        "arima_seleccion_aic": arima_candidatos,
+        "acf_lags": [{"lag": int(i), "acf": round(float(acf_vals[i]), 4), "pacf": round(float(pacf_vals[i]), 4)} for i in range(1, 25)],
+        "residuos_ganador": [{"idx": int(i), "valor": round(float(v), 2)} for i, v in enumerate(resid_clean.values[-48:])],
+        "banda_confianza_acf": round(1.96 / np.sqrt(n_total), 4),
+        "frase_cliente": frase_cliente,
+    }
+    with open("calidad/estadistica_e1_detalle.json", "w", encoding="utf-8") as f:
+        json.dump(detalle_e1, f, indent=2, ensure_ascii=False)
+
+    # Panel gráfico U3 oficial (docs/E1/graficas_pronostico_e1.png)
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9.5))
+    axes[0, 0].plot(serie.index[-96:], serie.values[-96:], color="#1d4ed8", lw=1.6, label="Serie Horaria Real")
+    axes[0, 0].plot(tendencia.index[-96:], tendencia.values[-96:], color="#b45309", lw=2.2, label="Tendencia Aditiva (24h)")
+    axes[0, 0].set_title(f"Caracterización Serie Horaria (ADF={adf_stat:.2f}, p={adf_pvalue:.2e})", fontweight="bold")
+    axes[0, 0].set_ylabel("Ganancia Neta ($ MXN)")
+    axes[0, 0].legend(fontsize=8)
+    axes[0, 0].grid(alpha=0.25)
+
+    lags_idx = np.arange(1, 25)
+    axes[0, 1].bar(lags_idx - 0.18, acf_vals[1:25], width=0.35, color="#1d4ed8", label="ACF")
+    axes[0, 1].bar(lags_idx + 0.18, pacf_vals[1:25], width=0.35, color="#047857", label="PACF")
+    banda = 1.96 / np.sqrt(n_total)
+    axes[0, 1].axhline(banda, color="#b91c1c", ls="--", lw=1)
+    axes[0, 1].axhline(-banda, color="#b91c1c", ls="--", lw=1)
+    axes[0, 1].set_title("ACF / PACF (Lags 1–24h · Estacionalidad Diaria)", fontweight="bold")
+    axes[0, 1].legend(fontsize=8)
+    axes[0, 1].grid(alpha=0.25)
+
+    axes[1, 0].plot(range(24), test.values, color="#0f172a", lw=2.2, label="Real Test (24h)")
+    axes[1, 0].plot(range(24), pred_hw.values, color="#047857", lw=2.0, label=f"Holt-Winters ({df_errores[df_errores['modelo'].str.contains('Holt-Winters')]['MAPE_pct'].iloc[0]:.1f}% MAPE)")
+    axes[1, 0].plot(range(24), pred_arima.values, color="#b45309", lw=1.6, ls="--", label="ARIMA(2,0,1)")
+    axes[1, 0].set_title("Evaluación Out-of-Sample (Últimas 24h No Vistas)", fontweight="bold")
+    axes[1, 0].set_xlabel("Hora Horizonte Test")
+    axes[1, 0].set_ylabel("Ganancia Neta ($ MXN)")
+    axes[1, 0].legend(fontsize=8)
+    axes[1, 0].grid(alpha=0.25)
+
+    axes[1, 1].plot(resid_clean.values[-48:], color="#334155", lw=1.4, marker="o", markersize=3)
+    axes[1, 1].axhline(0, color="#b91c1c", ls="--", lw=1.4)
+    axes[1, 1].set_title(f"Residuos Holt-Winters (Ljung-Box lag 20 p={p_val_lb:.4f} > 0.05)", fontweight="bold")
+    axes[1, 1].set_ylabel("Residuo ($ MXN)")
+    axes[1, 1].grid(alpha=0.25)
+
+    fig.suptitle("Análisis Estadístico U3 (E1) — Observatorio Gig Economy Colima", fontsize=13, fontweight="bold")
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.savefig("docs/E1/graficas_pronostico_e1.png", dpi=150)
+    plt.close(fig)
+
+    md_e1 = f"""# Análisis Estadístico de Series de Tiempo (Entrega E1 — Unidad 3)
+**Observatorio de Rentabilidad para Repartidores (Gig Economy Colima)**  
+**Asignatura:** Análisis Estadístico para Ciencia de Datos (Unidad 3) — Mtro. Joel  
+**Script ejecutable:** [`src/modelos_pronostico_e1.py`](../../src/modelos_pronostico_e1.py) | Notebook: [`laboratorio/pronostico_e1.ipynb`](../../laboratorio/pronostico_e1.ipynb)
+
+## 1. Caracterización, Descomposición y Estacionariedad
+- **Serie continua evaluada:** `{n_total}` periodos horarios (`{len(train)}` entrenamiento / `{len(test)}` prueba fuera de muestra).
+- **Elección Aditiva vs. Multiplicativa:** Se eligió descomposición **Aditiva** (`m = 24h`) porque la oscilación pico nocturno (`[{estacionalidad.min():.2f}, +{estacionalidad.max():.2f}] MXN`) mantiene amplitud estable sin crecer proporcionalmente al nivel de la media.
+- **Prueba Dickey-Fuller Aumentada (ADF):** Estadístico **`{adf_stat:.4f}`**, $p$-valor = **`{adf_pvalue:.4e}`** ($< 0.05 \\implies$ estacionaria en niveles, $d={d_param}$).
+- **Correlación Cruzada:** Tarifa dinámica ($r = {corr_tarifa:.3f}$), lluvia horaria ($r = {corr_lluvia:.3f}$) y temperatura ($r = {corr_temp:.3f}$).
+
+## 2. Selección ARIMA `(p,d,q)` por Criterios AIC / BIC y Comparativa de 4 Modelos
+| Modelo Evaluado (Test 24h No Visto) | MAE | RMSE | MAPE (%) |
+|---|---|---|---|
+""" + "\n".join(f"| `{r['modelo']}` | {r['MAE']} | {r['RMSE']} | **{r['MAPE_pct']}%** |" for _, r in df_errores.iterrows()) + f"""
+
+- **Modelo Ganador por Mínimo Error:** **`{ganador_nombre}`** (`MAPE = {ganador_mape}%`).
+- **Diagnóstico de Residuos (Ljung-Box):** $p$-valor lag 20 = **`{p_val_lb:.4f}`** ($> 0.05 \\implies$ ruido blanco sin autocorrelación serial).
+- **Comunicación al Cliente:** {frase_cliente}
+
+![Panel Estadístico U3](graficas_pronostico_e1.png)
+"""
+    with open("docs/E1/analisis_series_tiempo.md", "w", encoding="utf-8") as f:
+        f.write(md_e1)
+
+    print(f"\n[OK] Pronósticos, detalle ACF/AIC/Ljung-Box y reporte U3 guardados en calidad/ y docs/E1/")
 
     return df_errores, df_pronostico, frase_cliente
 

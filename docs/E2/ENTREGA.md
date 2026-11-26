@@ -16,8 +16,8 @@ Se garantizó el 100% de trazabilidad y linaje de datos hacia la Capa Bronce med
 ## Análisis Estadístico (Mtro. Joel · 50% Unidad 4)
 | Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
 |---|---|---|
-| **Diseño y principios factoriales (25 pts)** | [`src/experimento_factorial_e2.py`](../../src/experimento_factorial_e2.py) / [`laboratorio/experimento_e2.ipynb`](../../laboratorio/experimento_e2.ipynb) | Diseño factorial completo $2^3$ aleatorizado con 2 réplicas bloqueadas (16 corridas en entorno local: Base `451.8 ms` $\rightarrow$ Óptimo `137.4 ms`, Shapiro-Wilk residuos $p=0.2704$). |
-| **ANOVA 2 vías, $2^{4-1}$ y confirmación (65 pts)** | [`docs/E2/experimento_factorial.md`](experimento_factorial.md) / [`docs/E2/graficas_experimento_e2.png`](graficas_experimento_e2.png) | ANOVA dos vías con interacción (`Plataforma × Turno Horario`, $F_{\text{turno}}=11.08$, $p=5.47 \times 10^{-7}$), matriz completa $2^4$ vs fraccionada $2^{4-1}$ (ahorro 50%, alias $I=ABCD$) y corrida de confirmación (`114.7 ms`). |
+| **Diseño y principios factoriales (25 pts)** | [`src/experimento_factorial_e2.py`](../../src/experimento_factorial_e2.py) / [`laboratorio/experimento_e2.ipynb`](../../laboratorio/experimento_e2.ipynb) | Diseño factorial completo $2^3$ aleatorizado con 2 réplicas bloqueadas (16 corridas en entorno local: Base `440.63 ms` $\rightarrow$ Óptimo `121.50 ms`, Shapiro-Wilk residuos $p=0.2246$). |
+| **ANOVA 2 vías, $2^{4-1}$ y confirmación (65 pts)** | [`docs/E2/experimento_factorial.md`](experimento_factorial.md) / [`docs/E2/graficas_experimento_e2.png`](graficas_experimento_e2.png) | ANOVA dos vías con interacción (`Plataforma × Turno Horario`, $F_{\text{turno}}=11.08$, $p=5.47 \times 10^{-7}$ + validación robusta HC3/Kruskal-Wallis), matriz $2^4$ vs $2^{4-1}$ (ahorro 50%, alias $I=ABCD$) y confirmación (`119.98 ms`). |
 
 ## Calidad en los Sistemas de Información (Mtra. Isis · 20% Unidad 4)
 | Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |

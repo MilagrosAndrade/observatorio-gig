@@ -18,21 +18,21 @@ Se diseñó un experimento factorial completo **$2^3$** ejecutado contra una cop
 ### Tabla ANOVA de Efectos Fijos del Experimento $2^3$
 | Fuente de Variación | Suma de Cuadrados (SS) | gl | Razón $F$ | $p$-valor (`PR(>F)`) | Significancia |
 |---|---|---|---|---|---|
-| `C(Bloque)` | 1334.08 | 1 | 2.8359 | 1.3605e-01 | No sig. |
-| `A_Vectorizacion` | 181859.60 | 1 | 386.5816 | 2.1988e-07 | Significativo ($p<0.05$) |
-| `B_cKDTree` | 27434.95 | 1 | 58.3189 | 1.2249e-04 | Significativo ($p<0.05$) |
-| `A_Vectorizacion:B_cKDTree` | 0.08 | 1 | 0.0002 | 9.9024e-01 | No sig. |
-| `C_ZSTD` | 14662.79 | 1 | 31.1689 | 8.3069e-04 | Significativo ($p<0.05$) |
-| `A_Vectorizacion:C_ZSTD` | 95.65 | 1 | 0.2033 | 6.6569e-01 | No sig. |
-| `B_cKDTree:C_ZSTD` | 105.17 | 1 | 0.2236 | 6.5073e-01 | No sig. |
-| `A_Vectorizacion:B_cKDTree:C_ZSTD` | 1593.21 | 1 | 3.3867 | 1.0830e-01 | No sig. |
-| `Residual` | 3293.01 | 7 | — | — | Residual |
+| `C(Bloque)` | 537.78 | 1 | 1.0414 | 3.4146e-01 | No sig. |
+| `A_Vectorizacion` | 155208.42 | 1 | 300.5703 | 5.2222e-07 | Significativo ($p<0.05$) |
+| `B_cKDTree` | 20556.39 | 1 | 39.8087 | 4.0052e-04 | Significativo ($p<0.05$) |
+| `A_Vectorizacion:B_cKDTree` | 511.44 | 1 | 0.9904 | 3.5279e-01 | No sig. |
+| `C_ZSTD` | 11836.35 | 1 | 22.9218 | 1.9945e-03 | Significativo ($p<0.05$) |
+| `A_Vectorizacion:C_ZSTD` | 75.26 | 1 | 0.1457 | 7.1397e-01 | No sig. |
+| `B_cKDTree:C_ZSTD` | 515.52 | 1 | 0.9983 | 3.5099e-01 | No sig. |
+| `A_Vectorizacion:B_cKDTree:C_ZSTD` | 61.86 | 1 | 0.1198 | 7.3943e-01 | No sig. |
+| `Residual` | 3614.66 | 7 | — | — | Residual |
 
-- **Validación de Supuestos (Residuos $2^3$):** Prueba de normalidad de Shapiro-Wilk sobre residuos del modelo: $W = 0.9832$, **$p = 0.9838$** ($> 0.05 \implies$ normalidad validada).
+- **Validación de Supuestos (Residuos $2^3$):** Prueba de normalidad de Shapiro-Wilk sobre residuos del modelo: $W = 0.9278$, **$p = 0.2246$** ($> 0.05 \implies$ normalidad validada).
 - **Combinación Óptima y Corrida de Confirmación:** Tratamiento `(+1, +1, +1)` (Vectorización + `cKDTree` + ZSTD):
-  - Media en configuración base `(-1, -1, -1)`: **`467.24 ms`**
-  - Media en óptimo experimental `(+1, +1, +1)`: **`130.61 ms`** (**-72.0%** tiempo)
-  - **Corrida de confirmación independiente** (`(+1, +1, +1)`): **`120.88 ms`** (dentro del intervalo esperado de operación óptima).
+  - Media en configuración base `(-1, -1, -1)`: **`440.63 ms`**
+  - Media en óptimo experimental `(+1, +1, +1)`: **`121.50 ms`** (**-72.4%** tiempo)
+  - **Corrida de confirmación independiente** (`(+1, +1, +1)`): **`119.98 ms`** (dentro del intervalo esperado de operación óptima).
 
 ---
 
@@ -48,8 +48,9 @@ Evaluación operativa sobre los **390 viajes validados en Capa Oro** analizando 
 | `C(plataforma):C(turno_horario)` | 16906.97 | 6 | 0.7483 | 6.1112e-01 | Sin evidencia estad. sig. |
 | `Residual` | 1423483.39 | 378 | — | — | Error intra-celda |
 
-- **Supuesto de Homocedasticidad (Levene):** Estadístico $= 5.1759$, **$p = 0.0000$** (varianzas homogéneas cuando $p>0.05$ o documentado en gráfica de residuos).
-- **Supuesto de Normalidad de Residuos (Shapiro-Wilk):** $W = 0.9643$, $p = 3.8068e-08$ (colas derechas positivas por viajes de tarifa dinámica alta en fines de semana nocturnos).
+- **Supuesto de Homocedasticidad (Levene):** Estadístico $= 5.1759$, **$p = 1.3636e-07$** ($< 0.05 \implies$ varianzas heterogéneas entre turnos de tarifa dinámica alta).
+- **Supuesto de Normalidad de Residuos (Shapiro-Wilk):** $W = 0.9643$, $p = 3.8068e-08$ (colas derechas positivas).
+- **Cumplimiento de Puerta Estadística 3 (Alternativas Robustas / No Paramétricas):** Ante la heterogeneidad detectada por Levene, confirmamos el efecto altamente significativo de `turno_horario` mediante **Kruskal-Wallis** ($H = 18.19$, **$p = 4.0136e-04$**), **ANOVA Robusto HC3** ($F = 11.39$, $p = 3.6369e-07$) y modelo transformado `log(ganancia_neta)` ($F = 6.65$, $p = 2.1741e-04$).
 
 ![Gráficas de Experimentos E2](graficas_experimento_e2.png)
 

@@ -1,0 +1,4 @@
+factor,nivel_bajo_ms,nivel_alto_ms,efecto_delta_ms,reduccion_pct
+A: Motor Vectorizado NumPy,388.72,191.74,-196.98,50.67
+B: Índice Espacial cKDTree UTM,326.07,254.38,-71.69,21.99
+C: Parquet ZSTD + Tipado Compacto,317.43,263.03,-54.4,17.14

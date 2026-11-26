@@ -1,0 +1,7 @@
+,ganancia_neta,tarifa_dinamica,distancia_km,duracion_min,tiempo_espera_min,temperatura_c
+ganancia_neta,4071.7882,15.1415,166.2046,630.3574,-5.9464,18.2619
+tarifa_dinamica,15.1415,0.1589,-0.0084,-0.101,0.0625,0.2292
+distancia_km,166.2046,-0.0084,12.3545,46.3837,-0.1612,-0.3371
+duracion_min,630.3574,-0.101,46.3837,201.1319,-2.9549,-1.6443
+tiempo_espera_min,-5.9464,0.0625,-0.1612,-2.9549,19.9171,1.0742
+temperatura_c,18.2619,0.2292,-0.3371,-1.6443,1.0742,6.3513

@@ -155,6 +155,32 @@ def ejecutar_analisis_multivariado(ruta_oro: str = "data/publicado/gig_economy_c
     df_res_mv = pd.DataFrame(resumen_metricas)
     df_res_mv.to_csv("calidad/metricas_multivariado_e3.csv", index=False, encoding="utf-8")
 
+    # Exportar matrices completas requeridas por la rúbrica U5 (Covarianzas, Correlaciones, Cargas, Scree y Q-Q Mahalanobis)
+    corr_mat = X_raw.corr().round(4)
+    cov_mat = X_raw.cov().round(4)
+    corr_mat.to_csv("calidad/matriz_correlaciones_e3.csv", encoding="utf-8")
+    cov_mat.to_csv("calidad/matriz_covarianzas_e3.csv", encoding="utf-8")
+
+    cargas_exp = loadings[["PC1", "PC2", "PC3"]].round(4).copy()
+    cargas_exp.index.name = "variable"
+    cargas_exp.to_csv("calidad/cargas_pca_e3.csv", encoding="utf-8")
+
+    scree_df = pd.DataFrame({
+        "componente": [f"PC{i+1}" for i in range(len(var_exp))],
+        "eigenvalor": np.round(pca.explained_variance_, 4),
+        "varianza_pct": np.round(var_exp * 100.0, 2),
+        "acumulada_pct": np.round(var_acum * 100.0, 2),
+    })
+    scree_df.to_csv("calidad/scree_pca_e3.csv", index=False, encoding="utf-8")
+
+    d_sorted_qq = np.sort(d_sq)
+    p_quant_qq = (np.arange(1, len(d_sorted_qq) + 1) - 0.5) / len(d_sorted_qq)
+    chi2_teor_qq = stats.chi2.ppf(p_quant_qq, df=len(VARS_MULTIVARIADAS))
+    pd.DataFrame({
+        "chi2_teorico": np.round(chi2_teor_qq, 4),
+        "mahalanobis_obs": np.round(d_sorted_qq, 4),
+    }).to_csv("calidad/mahalanobis_qq_e3.csv", index=False, encoding="utf-8")
+
     # 4. Gráfica 1: Mapa Multivariado (Biplot PCA PC1 vs PC2 coloreado por Turno Operativo)
     fig, ax = plt.subplots(figsize=(10.5, 7))
     grupos_unicos = ["Madrugada", "Mañana", "Tarde", "Noche"]
