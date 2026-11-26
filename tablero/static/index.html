@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RutaOro Colima · Observatorio Inteligente Gig Economy (TDL)</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/static/vendor/MarkerCluster.css" />
+  <link rel="stylesheet" href="/static/vendor/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <div class="brand-name">RutaOro <span class="badge-gold">PRO</span></div>
+          <div class="brand-sub">Colima · Trusted Data Lab</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="landing" onclick="switchView('landing')">
+          <span>🚀</span> Comercial &amp; Planes
+        </button>
+        <button class="nav-item" data-view="dashboard" onclick="switchView('dashboard')">
+          <span>📊</span> Centro de Comando
+        </button>
+        <button class="nav-item" data-view="mapa" onclick="switchView('mapa')">
+          <span>🗺️</span> Mapa Detallado OSM
+        </button>
+        <button class="nav-item" data-view="simulador" onclick="switchView('simulador')">
+          <span>⏱️</span> Simulador de Horarios
+        </button>
+        <button class="nav-item" data-view="bitacora" onclick="switchView('bitacora')">
+          <span>📓</span> Mi Cuenta &amp; Bitácora
+        </button>
+        <div class="nav-divider">LABORATORIO ACADÉMICO</div>
+        <button class="nav-item" data-view="estadistica" onclick="switchView('estadistica')">
+          <span>📐</span> Estadística (Joel E1–E3)
+        </button>
+        <button class="nav-item" data-view="calidad" onclick="switchView('calidad')">
+          <span>🛡️</span> Calidad Sello TDL (Isis)
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="seal-pill">
+          <span class="pulse-dot"></span> Sello TDL Certificado · ISO 25010/25012
+        </div>
+        <div class="sidebar-meta">
+          TecNM Campus Colima · Ing. Datos / Estadística / Calidad
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon mobile-toggle" onclick="toggleSidebar()" title="Menú">☰</button>
+          <div class="live-status-pill">
+            <span class="pulse-dot green"></span>
+            <span id="topbar-weather">Colima · Cargando telemetría Open-Meteo...</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn-ghost btn-sm" onclick="toggleTheme()" id="btn-theme" title="Cambiar tema">🌓 Tema</button>
+          <div id="auth-header-box" class="auth-header-box">
+            <button class="btn-outline btn-sm" onclick="openAuthModal('login')">Iniciar Sesión</button>
+            <button class="btn-primary btn-sm" onclick="openAuthModal('register')">Crear Cuenta</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="view-container">
+        <!-- ================================================================ -->
+        <!-- VISTA 1: LANDING COMERCIAL & PRECIOS                             -->
+        <!-- ================================================================ -->
+        <section id="view-landing" class="view active">
+          <div class="hero-card">
+            <div class="hero-content">
+              <div class="hero-pill">✨ PLATAFORMA DE INTELIGENCIA COMERCIAL · COLIMA &amp; VILLA DE ÁLVAREZ</div>
+              <h1>Deja de quemar gasolina dando vueltas.<br><span class="text-gradient">Conduce solo en las Horas de Oro.</span></h1>
+              <p class="hero-desc">
+                Plataforma predictiva certificada para repartidores de <strong>Uber Eats, DiDi Food y Mercado Libre Extra</strong>.
+                Combinamos pronósticos <strong>Holt-Winters</strong>, más de <strong>500 puntos comerciales reales de OpenStreetMap</strong>,
+                clima en vivo y experimentos estadísticos para maximizar tu ganancia neta libre en el bolsillo.
+              </p>
+              <div class="hero-actions">
+                <button class="btn-primary btn-lg" onclick="switchView('simulador')">⏱️ Probar Simulador 24/7</button>
+                <button class="btn-outline btn-lg" onclick="switchView('mapa')">🗺️ Explorar Mapa Radar Colima</button>
+                <button class="btn-gold btn-lg" onclick="openAuthModal('register')">🚀 Crear Cuenta Gratis</button>
+              </div>
+              <div class="hero-metrics-strip" id="hero-metrics-strip">
+                <div class="metric-chip"><strong id="hm-viajes">390</strong><span>Viajes Auditados</span></div>
+                <div class="metric-chip"><strong id="hm-pois">516</strong><span>Comercios Reales OSM</span></div>
+                <div class="metric-chip"><strong>100%</strong><span>Linaje SHA-256</span></div>
+                <div class="metric-chip"><strong>99.43%</strong><span>Disponibilidad</span></div>
+              </div>
+            </div>
+            <div class="hero-roi-widget">
+              <h3>💰 Calculadora Rápida de Ahorro Mensual</h3>
+              <p class="muted-sm">Descubre cuánto extra ganas reduciendo kilometraje vacío y seleccionando horarios óptimos:</p>
+              <div class="roi-input-group">
+                <label>Horas semanales trabajadas: <strong id="roi-hrs-lbl">35 h</strong></label>
+                <input type="range" id="roi-hrs" min="10" max="65" value="35" oninput="recalcularROI()" />
+              </div>
+              <div class="roi-input-group">
+                <label>Vehículo habitual</label>
+                <select id="roi-veh" onchange="recalcularROI()">
+                  <option value="moto">Motocicleta (35 km/L)</option>
+                  <option value="auto">Auto Compacto (14.5 km/L)</option>
+                  <option value="hibrido">Auto Híbrido (22 km/L)</option>
+                </select>
+              </div>
+              <div class="roi-result-box">
+                <div>
+                  <span class="muted-xs">Ahorro mensual en gasolina</span>
+                  <div class="roi-big" id="roi-gas">$685 MXN</div>
+                </div>
+                <div>
+                  <span class="muted-xs">Incremento estimado por tarifa</span>
+                  <div class="roi-big emerald" id="roi-extra">+$2,140 MXN</div>
+                </div>
+              </div>
+              <div class="roi-foot">Retorno de inversión sobre el Plan Pro: <strong id="roi-x">19x mensual</strong></div>
+            </div>
+          </div>
+
+          <h2 class="section-title">💼 Planes Comerciales para Conductores y Flotillas</h2>
+          <div class="pricing-grid">
+            <div class="pricing-card">
+              <div class="plan-tag">INICIO</div>
+              <h3>Explorador Urbano</h3>
+              <div class="plan-price">$0 <span>MXN / mes</span></div>
+              <ul class="plan-features">
+                <li>✓ Centro de comando y clima en vivo Colima</li>
+                <li>✓ Mapa interactivo con 5 zonas estratégicas</li>
+                <li>✓ Verificación básica de linaje SHA-256</li>
+                <li>✓ Acceso libre al dataset público CC BY-SA 4.0</li>
+              </ul>
+              <button class="btn-outline w-full" onclick="seleccionarPlan('gratis')">Comenzar Gratis</button>
+            </div>
+
+            <div class="pricing-card featured">
+              <div class="plan-tag gold">MÁS POPULAR · AHORRA 18x</div>
+              <h3>Repartidor Pro</h3>
+              <div class="plan-price">$149 <span>MXN / mes</span></div>
+              <div class="muted-xs" style="margin-bottom:10px">($49 MXN pago semanal o convenio grupal)</div>
+              <ul class="plan-features">
+                <li>✓ <strong>Radar UTM-13N</strong>: Clic en mapa y rutas al instante</li>
+                <li>✓ <strong>Simulador 24/7</strong> con desglose de comisiones y gasolina</li>
+                <li>✓ Matriz semanal 168h con alertas de <strong>Horas de Oro</strong></li>
+                <li>✓ Bitácora personal e historial ilimitado de turnos</li>
+              </ul>
+              <button class="btn-gold w-full" onclick="seleccionarPlan('pro_repartidor')">Activar Plan Repartidor Pro</button>
+            </div>
+
+            <div class="pricing-card">
+              <div class="plan-tag">B2B / COOPERATIVA</div>
+              <h3>Flotilla &amp; Analítica</h3>
+              <div class="plan-price">$299 <span>MXN / mes</span></div>
+              <ul class="plan-features">
+                <li>✓ Todo lo del Plan Pro hasta para 15 conductores</li>
+                <li>✓ Laboratorio Estadístico completo (ANOVA, PCA, MANOVA)</li>
+                <li>✓ Auditoría ISO 25010 / 25012 y Cuarentena Pandera</li>
+                <li>✓ Exportación masiva Parquet ZSTD + API REST</li>
+              </ul>
+              <button class="btn-primary w-full" onclick="seleccionarPlan('flotilla_coop')">Solicitar Plan Flotilla</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VISTA 2: CENTRO DE COMANDO (DASHBOARD EJECUTIVO)                 -->
+        <!-- ================================================================ -->
+        <section id="view-dashboard" class="view">
+          <div class="view-header">
+            <div>
+              <h2>📊 Centro de Comando Metropolitano</h2>
+              <p class="muted">Monitoreo operativo en tiempo real de rentabilidad neta, demanda horaria y pronóstico 24h en Colima–Villa de Álvarez.</p>
+            </div>
+            <button class="btn-primary btn-sm" onclick="switchView('simulador')">+ Nueva Simulación de Turno</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Ganancia Neta Media / Viaje</div>
+              <div class="kpi-value" id="kpi-ganancia">--</div>
+              <div class="kpi-sub emerald">Tras descontar combustible ($2.85/km)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Zona Más Rentable</div>
+              <div class="kpi-value sm" id="kpi-mejor-zona">--</div>
+              <div class="kpi-sub gold" id="kpi-mejor-zona-val">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pico Pronosticado Holt-Winters</div>
+              <div class="kpi-value" id="kpi-pico">--</div>
+              <div class="kpi-sub" id="kpi-pico-hora">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Disponibilidad &amp; Completitud</div>
+              <div class="kpi-value" id="kpi-calidad">99.43%</div>
+              <div class="kpi-sub emerald">100.0% Capa Oro sin nulos (ISO 25012)</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>📈 Pronóstico de Ganancia Neta 24h (Holt-Winters + IC 95%)</h3>
+                <span class="badge">Ljung-Box p=0.9435</span>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-dash-forecast"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>🌦️ Clima Open-Meteo Próximas 48h (Catalizador de Tarifa)</h3>
+                <span class="badge emerald" id="dash-clima-badge">En vivo</span>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-dash-clima"></canvas></div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head"><h3>🏆 Desempeño por Subzona Metropolitana</h3></div>
+              <div class="table-wrap">
+                <table class="data-table" id="tbl-dash-zonas">
+                  <thead>
+                    <tr>
+                      <th>Zona</th><th>Viajes</th><th>Ganancia Neta</th><th>Tarifa Dinámica</th><th>Espera (min)</th><th>Dist. Hub</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>🚗 Comparativa de Plataformas Digitales</h3></div>
+              <div class="chart-wrap"><canvas id="chart-dash-plataformas"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VISTA 3: MAPA ULTRA DETALLADO OSM + RADAR UTM-13N                -->
+        <!-- ================================================================ -->
+        <section id="view-mapa" class="view">
+          <div class="view-header">
+            <div>
+              <h2>🗺️ Mapa Cartográfico Ultra Detallado · Colima y Villa de Álvarez</h2>
+              <p class="muted" id="mapa-sub">Cargando comercios reales de OpenStreetMap (Overpass API) y proyección métrica UTM Zona 13N...</p>
+            </div>
+            <div class="map-presets">
+              <button class="btn-outline btn-xs" onclick="consultarRadarPunto(19.2610, -103.7120)">📍 Tercer Anillo</button>
+              <button class="btn-outline btn-xs" onclick="consultarRadarPunto(19.2433, -103.7247)">📍 Colima Centro</button>
+              <button class="btn-outline btn-xs" onclick="consultarRadarPunto(19.2680, -103.7380)">📍 Villa de Álvarez</button>
+              <button class="btn-outline btn-xs" onclick="consultarRadarPunto(19.2630, -103.7420)">📍 Av. Tecnológico</button>
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="map-sidebar panel">
+              <div class="radar-banner">
+                <strong>📡 Radar de Ubicación Óptima (cKDTree UTM-13N)</strong>
+                <p class="muted-xs">Haz clic en cualquier punto del mapa para calcular distancias geodésicas exactas a comercios activos y la gasolinera más cercana.</p>
+              </div>
+
+              <div class="form-group">
+                <label>🔍 Buscar establecimiento por nombre</label>
+                <input type="text" id="map-search" placeholder="Ej. Zentralia, Starbucks, Pemex..." oninput="filtrarMapaPOIs()" />
+              </div>
+
+              <div class="form-group">
+                <label>🏷️ Filtrar Categoría OSM (<span id="map-poi-count">0</span> visibles)</label>
+                <select id="map-cat-filter" onchange="filtrarMapaPOIs()">
+                  <option value="all">Todas las categorías (Mapa Completo)</option>
+                  <option value="restaurant">🍽️ Restaurantes</option>
+                  <option value="fast_food">🍔 Comida Rápida</option>
+                  <option value="cafe">☕ Cafeterías</option>
+                  <option value="fuel">⛽ Gasolineras</option>
+                  <option value="supermarket">🛒 Supermercados</option>
+                  <option value="convenience">🏪 Tiendas Conveniencia / Kiosko / OXXO</option>
+                  <option value="pharmacy">💊 Farmacias</option>
+                  <option value="mall">🏬 Plazas y Centros Comerciales</option>
+                  <option value="hospital">🏥 Hospitales</option>
+                  <option value="university">🎓 Universidades</option>
+                </select>
+              </div>
+
+              <div class="layer-toggles">
+                <label class="chk-row"><input type="checkbox" id="chk-heat" checked onchange="toggleMapLayers()" /> 🔥 Mapa de Calor de Rentabilidad</label>
+                <label class="chk-row"><input type="checkbox" id="chk-pois" checked onchange="toggleMapLayers()" /> 🏪 Clústeres Comerciales OSM</label>
+                <label class="chk-row"><input type="checkbox" id="chk-zonas" checked onchange="toggleMapLayers()" /> 🟣 Corredores Metropolitanos</label>
+              </div>
+
+              <div id="radar-resultado" class="radar-resultado">
+                <div class="muted-xs">Haz clic en el mapa o usa los botones superiores para iniciar análisis UTM 13N.</div>
+              </div>
+            </div>
+
+            <div class="map-canvas-wrap panel">
+              <div id="leaflet-map"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VISTA 4: SIMULADOR DE HORARIOS Y TURNOS 24/7                     -->
+        <!-- ================================================================ -->
+        <section id="view-simulador" class="view">
+          <div class="view-header">
+            <div>
+              <h2>⏱️ Simulador Estratégico de Horarios y Rentabilidad</h2>
+              <p class="muted">Configura tu vehículo, plataforma, horario y condición climática para proyectar ingresos reales netos tras comisiones y gasolina.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn-outline btn-sm" onclick="exportarSimulacionCSV()">⬇ Exportar CSV</button>
+              <button class="btn-gold btn-sm" onclick="guardarSimulacionActual()">💾 Guardar en Mi Cuenta</button>
+            </div>
+          </div>
+
+          <div class="sim-layout">
+            <!-- Panel Controles -->
+            <div class="panel sim-controls">
+              <h3>⚙️ Parámetros del Turno</h3>
+              <div class="form-group">
+                <label>Plataforma</label>
+                <select id="sim-plataforma" onchange="ejecutarSimulador()">
+                  <option value="Uber">Uber / Uber Eats (Comisión 26%)</option>
+                  <option value="DiDi">DiDi / DiDi Food (Comisión 20%)</option>
+                  <option value="Mercado Libre Extra">Mercado Libre Extra (Tarifa ruta fija 0%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Zona de Cobertura</label>
+                <select id="sim-zona" onchange="ejecutarSimulador()">
+                  <option value="Tercer Anillo Comercial">Tercer Anillo Comercial (Zentralia)</option>
+                  <option value="Colima Centro">Colima Centro Histórico</option>
+                  <option value="Plaza Country / San Fernando">Plaza Country / San Fernando</option>
+                  <option value="Villa de Álvarez Norte">Villa de Álvarez Norte</option>
+                  <option value="Avenida Tecnologico">Avenida Tecnológico / Sendera</option>
+                </select>
+              </div>
+              <div class="two-col-mini">
+                <div class="form-group">
+                  <label>Vehículo</label>
+                  <select id="sim-vehiculo" onchange="syncVehiculoRendimiento()">
+                    <option value="motocicleta">Motocicleta (35 km/L)</option>
+                    <option value="auto_compacto">Auto Compacto (14.5 km/L)</option>
+                    <option value="auto_hibrido">Auto Híbrido (22 km/L)</option>
+                    <option value="moto_electrica">Moto Eléctrica (75 km/L eq.)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Rendimiento (km/L)</label>
+                  <input type="number" id="sim-rendimiento" value="35" min="5" max="120" step="0.5" onchange="ejecutarSimulador()" />
+                </div>
+              </div>
+              <div class="two-col-mini">
+                <div class="form-group">
+                  <label>Gasolina ($ MXN/L)</label>
+                  <input type="number" id="sim-gasolina" value="24.50" min="15" max="40" step="0.1" onchange="ejecutarSimulador()" />
+                </div>
+                <div class="form-group">
+                  <label>Clima Simulado</label>
+                  <select id="sim-clima" onchange="ejecutarSimulador()">
+                    <option value="soleado">☀️ Despejado Colima</option>
+                    <option value="nublado">⛅ Nublado (+6% demanda)</option>
+                    <option value="lluvia_ligera">🌧️ Lluvia Moderada (+26% tarifa)</option>
+                    <option value="tormenta">⛈️ Tormenta Fuerte (+52% tarifa)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Estrategia en Campo (Experimento E2)</label>
+                <select id="sim-estrategia" onchange="ejecutarSimulador()">
+                  <option value="punto_fijo_hub">🎯 Punto Fijo en Hub Comercial (-28% espera, -35% km vacíos)</option>
+                  <option value="patrullaje_activo">🔄 Patrullaje Activo Circulando (mayor gasto gasolina)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Presets Rápidos de Horario</label>
+                <div class="preset-chips">
+                  <button type="button" class="chip-btn" onclick="seleccionarPresetHoras([7,8,9,10,11], this)">🌅 Mañana (7–11h)</button>
+                  <button type="button" class="chip-btn" onclick="seleccionarPresetHoras([13,14,15,16], this)">☀️ Comida (13–16h)</button>
+                  <button type="button" class="chip-btn active-preset" onclick="seleccionarPresetHoras([19,20,21,22,23], this)">🌙 Pico Nocturno (19–23h)</button>
+                  <button type="button" class="chip-btn" onclick="seleccionarPresetHoras([13,14,15,19,20,21,22], this)">⚡ Turno Partido Oro</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Horas Seleccionadas (<span id="sim-horas-count">5</span> h): <span class="muted-xs">clic para activar/desactivar</span></label>
+                <div id="sim-hours-grid" class="hours-grid"></div>
+              </div>
+
+              <div class="form-group">
+                <label>Días Laborados por Semana</label>
+                <div id="sim-days-grid" class="days-grid"></div>
+              </div>
+            </div>
+
+            <!-- Panel Resultados -->
+            <div class="sim-results">
+              <div class="kpi-grid four">
+                <div class="kpi-card highlight">
+                  <div class="kpi-label">Ganancia Neta / Turno</div>
+                  <div class="kpi-value emerald" id="sim-neta-turno">--</div>
+                  <div class="kpi-sub" id="sim-viajes-turno">--</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Rendimiento por Hora</div>
+                  <div class="kpi-value gold" id="sim-mxn-hora">--</div>
+                  <div class="kpi-sub" id="sim-km-turno">--</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Gasto de Gasolina</div>
+                  <div class="kpi-value danger" id="sim-gas-turno">--</div>
+                  <div class="kpi-sub" id="sim-comision-turno">--</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Proyección Semanal / Mes</div>
+                  <div class="kpi-value" id="sim-semanal">--</div>
+                  <div class="kpi-sub emerald" id="sim-mensual">--</div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>📉 Curva de Ganancia Neta vs Costo de Gasolina (24 Horas)</h3>
+                  <span class="badge gold" id="sim-badge-opt">Resaltando horas seleccionadas</span>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-sim-24h"></canvas></div>
+              </div>
+
+              <div class="two-col-grid">
+                <div class="panel">
+                  <div class="panel-head"><h3>⚖️ Comparativa de Plataformas en Tu Turno</h3></div>
+                  <div class="table-wrap">
+                    <table class="data-table" id="tbl-sim-plataformas">
+                      <thead><tr><th>Plataforma</th><th>Neto Turno</th><th>MXN / Hora</th><th>Gasolina</th><th>Comisión</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel-head"><h3>🔥 Top 5 "Horas de Oro" de la Semana</h3></div>
+                  <div id="top-horas-oro" class="top-oro-list"></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>🗓️ Matriz Semanal Completa (7 Días × 24 Horas) — MXN Netos / Hora</h3>
+                  <span class="muted-xs">Verde intenso = máxima rentabilidad</span>
+                </div>
+                <div id="heatmap-7x24" class="heatmap-7x24-wrap"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VISTA 5: MI CUENTA, BITÁCORA PERSONAL & SIMULACIONES             -->
+        <!-- ================================================================ -->
+        <section id="view-bitacora" class="view">
+          <div id="bitacora-guest-wall" class="panel guest-wall" style="display:none;">
+            <div class="guest-icon">🔐</div>
+            <h2>Inicia Sesión o Crea tu Cuenta Gratuita</h2>
+            <p class="muted">Guarda tus simulaciones de horarios, registra tus ganancias reales diarias, configura tu vehículo y haz seguimiento a tu meta semanal.</p>
+            <div class="hero-actions" style="justify-content:center; margin-top:18px;">
+              <button class="btn-primary btn-lg" onclick="openAuthModal('login')">Iniciar Sesión</button>
+              <button class="btn-gold btn-lg" onclick="openAuthModal('register')">Crear Usuario Nuevo</button>
+            </div>
+          </div>
+
+          <div id="bitacora-auth-content">
+            <div class="view-header">
+              <div>
+                <h2>📓 Mi Espacio Operativo y Bitácora Personal</h2>
+                <p class="muted" id="perfil-bienvenida">--</p>
+              </div>
+              <span class="badge gold" id="perfil-plan-badge">PLAN</span>
+            </div>
+
+            <div class="two-col-grid">
+              <div class="panel">
+                <div class="panel-head"><h3>🎯 Progreso hacia Meta Semanal</h3></div>
+                <div class="meta-bar-labels">
+                  <span id="bit-acumulado">$0 MXN acumulados</span>
+                  <span id="bit-meta-objetivo">Meta: $3,500 MXN</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="bit-progress" style="width:0%"></div></div>
+                <div class="kpi-grid three-mini" style="margin-top:16px;">
+                  <div><span class="muted-xs">Turnos registrados</span><strong id="bit-count" class="d-block">0</strong></div>
+                  <div><span class="muted-xs">Horas trabajadas</span><strong id="bit-hrs" class="d-block">0 h</strong></div>
+                  <div><span class="muted-xs">Tu promedio real</span><strong id="bit-prom" class="d-block emerald">$0/h</strong></div>
+                </div>
+
+                <hr class="sep" />
+                <h4>➕ Registrar Turno Real Trabajado</h4>
+                <form onsubmit="submitBitacora(event)" class="mini-form">
+                  <div class="two-col-mini">
+                    <input type="date" id="bit-fecha" required />
+                    <select id="bit-plat">
+                      <option value="Uber">Uber</option>
+                      <option value="DiDi">DiDi</option>
+                      <option value="Mercado Libre Extra">Mercado Libre Extra</option>
+                    </select>
+                  </div>
+                  <div class="two-col-mini">
+                    <select id="bit-zona">
+                      <option value="Tercer Anillo Comercial">Tercer Anillo Comercial</option>
+                      <option value="Colima Centro">Colima Centro</option>
+                      <option value="Plaza Country / San Fernando">Plaza Country / San Fernando</option>
+                      <option value="Villa de Álvarez Norte">Villa de Álvarez Norte</option>
+                      <option value="Avenida Tecnologico">Avenida Tecnológico</option>
+                    </select>
+                    <input type="number" id="bit-horas-in" placeholder="Horas (ej. 4.5)" step="0.5" min="0.5" max="24" required />
+                  </div>
+                  <div class="three-col-mini">
+                    <input type="number" id="bit-km" placeholder="Km recorridos" step="1" min="1" required />
+                    <input type="number" id="bit-bruto" placeholder="Ingresos MXN" step="1" min="1" required />
+                    <input type="number" id="bit-gas" placeholder="Gasolina MXN" step="1" min="0" required />
+                  </div>
+                  <input type="text" id="bit-notas" placeholder="Notas del turno (ej. lluvia en Colima, buena tarifa)" />
+                  <button type="submit" class="btn-primary w-full">Registrar Turno en SQLite</button>
+                </form>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h3>👤 Perfil de Vehículo y Suscripción</h3></div>
+                <form onsubmit="submitPerfilUpdate(event)" class="mini-form">
+                  <div class="form-group"><label>Nombre Completo</label><input type="text" id="prof-nombre" required /></div>
+                  <div class="two-col-mini">
+                    <div class="form-group">
+                      <label>Vehículo</label>
+                      <select id="prof-vehiculo">
+                        <option value="motocicleta">Motocicleta</option>
+                        <option value="auto_compacto">Auto Compacto</option>
+                        <option value="auto_hibrido">Auto Híbrido</option>
+                        <option value="moto_electrica">Moto Eléctrica</option>
+                      </select>
+                    </div>
+                    <div class="form-group"><label>Rendimiento (km/L)</label><input type="number" id="prof-rend" step="0.5" min="5" required /></div>
+                  </div>
+                  <div class="two-col-mini">
+                    <div class="form-group"><label>Meta Semanal (MXN)</label><input type="number" id="prof-meta" step="100" min="500" required /></div>
+                    <div class="form-group">
+                      <label>Plan Comercial</label>
+                      <select id="prof-plan">
+                        <option value="gratis">Explorador ($0)</option>
+                        <option value="pro_repartidor">Repartidor Pro ($149)</option>
+                        <option value="flotilla_coop">Flotilla &amp; Analítica ($299)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-gold w-full">Guardar Cambios de Perfil</button>
+                </form>
+
+                <hr class="sep" />
+                <h4>💾 Mis Simulaciones Guardadas</h4>
+                <div id="lista-simulaciones-guardadas" class="saved-list"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>📋 Historial de Turnos Reales</h3></div>
+              <div class="table-wrap">
+                <table class="data-table" id="tbl-bitacora">
+                  <thead><tr><th>Fecha</th><th>Plataforma</th><th>Zona</th><th>Horas</th><th>Km</th><th>Bruto</th><th>Gasolina</th><th>Neta Real</th><th>Notas</th><th></th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VISTA 6: LABORATORIO ESTADÍSTICO (MTRO. JOEL: E1, E2, E3)        -->
+        <!-- ================================================================ -->
+        <section id="view-estadistica" class="view">
+          <div class="view-header">
+            <div>
+              <h2>📐 Laboratorio Estadístico (Mtro. Joel · Unidades 3, 4 y 5)</h2>
+              <p class="muted">Evidencia interactiva verificable de Series de Tiempo (E1), Diseño Factorial 2³ / ANOVA (E2) y Análisis Multivariado PCA / MANOVA (E3).</p>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab active" onclick="switchStatTab('stat-e1', this)">📈 U3 · Series de Tiempo (E1)</button>
+            <button class="subtab" onclick="switchStatTab('stat-e2', this)">🧪 U4 · Factorial 2³ &amp; ANOVA (E2)</button>
+            <button class="subtab" onclick="switchStatTab('stat-e3', this)">🧭 U5 · PCA &amp; MANOVA (E3)</button>
+          </div>
+
+          <!-- U3 E1 -->
+          <div id="stat-e1" class="stat-pane active">
+            <div class="two-col-grid">
+              <div class="panel">
+                <div class="panel-head"><h3>Comparación de 4 Modelos de Pronóstico (Test 24h)</h3><span class="badge emerald">Ganador: Holt-Winters</span></div>
+                <table class="data-table" id="tbl-e1-modelos">
+                  <thead><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>MAPE (%)</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+                <div class="stat-callouts">
+                  <div><strong>Estacionariedad (Dickey-Fuller):</strong> ADF = <code>-6.4339</code> (<i>p</i> = 1.67 × 10<sup>-8</sup>)</div>
+                  <div><strong>Independencia Residuos (Ljung-Box):</strong> <i>p</i> = <strong>0.9435</strong> &gt; 0.05 (Ruido blanco verificado)</div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Curva Holt-Winters e Intervalos al 95%</h3></div>
+                <div class="chart-wrap"><canvas id="chart-stat-e1"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- U4 E2 -->
+          <div id="stat-e2" class="stat-pane">
+            <div class="two-col-grid">
+              <div class="panel">
+                <div class="panel-head"><h3>Gráfica de Interacción: Plataforma × Turno Horario</h3><span class="badge gold">ANOVA 2 Vías</span></div>
+                <div class="chart-wrap"><canvas id="chart-stat-interaccion"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Tabla ANOVA de Dos Vías con Interacción</h3></div>
+                <div class="table-wrap">
+                  <table class="data-table" id="tbl-e2-anova">
+                    <thead><tr><th>Fuente</th><th>Suma Cuadrados</th><th>gl</th><th>F</th><th>p-valor</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="stat-callouts">
+                  <div><strong>Factorial 2³ (16 corridas aleatorizadas + bloques):</strong> Base <code>467.2 ms</code> &rarr; Óptimo (+1,+1,+1) <code>130.6 ms</code> (Confirmación <code>120.9 ms</code>, Shapiro-Wilk <i>p</i> = 0.2704).</div>
+                  <div><strong>Diseño 2⁴ vs Fraccionado 2⁴⁻¹ (I = ABCD):</strong> Ahorro del <strong>50% (8 de 16 corridas)</strong> con alias <code>AB=CD</code>, <code>AC=BD</code>, <code>AD=BC</code>.</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Matriz de Corridas Experimentales 2³ (Aleatorizadas y Bloqueadas)</h3></div>
+              <div class="table-wrap"><table class="data-table" id="tbl-e2-corridas"><thead><tr><th>Orden</th><th>Bloque</th><th>A: Vectorización</th><th>B: cKDTree</th><th>C: ZSTD</th><th>Tiempo (ms)</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- U5 E3 -->
+          <div id="stat-e3" class="stat-pane">
+            <div class="two-col-grid">
+              <div class="panel">
+                <div class="panel-head"><h3>🧭 Biplot Interactivo PCA (PC1 vs PC2 por Turno Horario)</h3><span class="badge emerald">84.32% Varianza (3 PCs)</span></div>
+                <div class="chart-wrap"><canvas id="chart-stat-pca"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Resultados MANOVA &amp; Normalidad Multivariada</h3></div>
+                <div class="table-wrap">
+                  <table class="data-table" id="tbl-e3-mv">
+                    <thead><tr><th>Técnica</th><th>Estadístico</th><th>Valor</th><th>p-valor</th><th>Interpretación</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="stat-callouts">
+                  <div><strong>¿Por qué MANOVA y no 6 ANOVAs separados?</strong> Evita inflar el Error Tipo I familiar hasta <strong>26.49%</strong> y modela la covarianza conjunta entre tarifa, espera, distancia, temperatura y ganancia.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VISTA 7: CALIDAD SELLO TDL, LINAJE SHA-256 & DATOS ABIERTOS      -->
+        <!-- ================================================================ -->
+        <section id="view-calidad" class="view">
+          <div class="view-header">
+            <div>
+              <h2>🛡️ Centro de Calidad (Mtra. Isis), Linaje SHA-256 y Datos Abiertos (Mtro. Román)</h2>
+              <p class="muted">Auditoría en tiempo real ISO/IEC 25010 &amp; 25012, cumplimiento del Sello TDL, Benchmark E3, Cuarentena Pandera y descarga pública.</p>
+            </div>
+          </div>
+
+          <!-- Sello TDL Cards -->
+          <div class="sello-banner">
+            <div class="sello-medal">🏅 SELLO TDL LISTO</div>
+            <div class="sello-criteria">
+              <span>✅ Disponibilidad: <strong>99.43%</strong> (&ge;95%)</span>
+              <span>✅ Completitud Oro: <strong>100.0%</strong> (&ge;95%)</span>
+              <span id="sello-cov-txt">✅ Cobertura Tests: <strong>Calculando...</strong></span>
+              <span>✅ Secretos Git: <strong>0</strong></span>
+              <span>✅ Críticos Abiertos: <strong>0</strong></span>
+              <span>✅ Reproducibilidad: <strong>100%</strong></span>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head"><h3>⚡ Benchmark E3: Antes (E1+E2) vs Después (E3)</h3><span class="badge emerald">5.29x Speedup</span></div>
+              <div class="chart-wrap"><canvas id="chart-cal-bench"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>📉 Retrospectiva PSP E0 &rarr; E3 (Densidad de Defectos)</h3><span class="badge gold">-60.6% Defectos/h</span></div>
+              <div class="chart-wrap"><canvas id="chart-cal-psp"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Verificador Criptográfico SHA-256 + Descargas Abiertas -->
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head"><h3>🔗 Verificador Criptográfico de Linaje (Oro &rarr; Bronce)</h3></div>
+              <div class="lineage-bar">
+                <select id="linaje-select" onchange="verificarLinajeSeleccionado(this.value)"></select>
+                <input type="text" id="linaje-input" placeholder="Ej. REG-GIG-0001" />
+                <button class="btn-primary btn-sm" onclick="verificarLinajeSeleccionado(document.getElementById('linaje-input').value)">Auditar SHA-256</button>
+              </div>
+              <div id="linaje-resultado" class="lineage-box">Selecciona un registro para verificar su huella digital...</div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>📦 Publicación de Dataset Curado (Licencia CC BY-SA 4.0 / ODbL)</h3></div>
+              <p class="muted-sm">Descarga verificada del paquete limpio (390 registros × 42 columnas, 0 nulos) y metadatos para terceros:</p>
+              <div class="downloads-grid">
+                <a class="dl-btn" href="/api/dataset/descargar/parquet">⬇ Parquet Curado (ZSTD · 72 KB)</a>
+                <a class="dl-btn" href="/api/dataset/descargar/csv">⬇ CSV Curado (UTF-8)</a>
+                <a class="dl-btn" href="/api/dataset/descargar/series_csv">⬇ Series Horarias (CSV)</a>
+                <a class="dl-btn" href="/api/dataset/descargar/datasheet">📄 Datasheet for Datasets (.md)</a>
+                <a class="dl-btn" href="/api/dataset/descargar/datapackage">🧩 Frictionless datapackage.json</a>
+                <a class="dl-btn" href="/api/dataset/descargar/sha256sums">🔐 Checksums SHA256SUMS.txt</a>
+                <a class="dl-btn" href="/api/dataset/descargar/license">⚖️ Licencia CC BY-SA 4.0 / ODbL</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel">
+              <div class="panel-head"><h3>📏 Evaluación ISO/IEC 25010 &amp; ISO/IEC 25012</h3></div>
+              <div class="table-wrap"><table class="data-table" id="tbl-iso"><thead><tr><th>Norma</th><th>Característica</th><th>Resultado Medido</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>🚧 Puerta de Calidad Pandera: Registros en Cuarentena (<span id="cuarentena-tot">60</span>)</h3></div>
+              <div class="table-wrap"><table class="data-table" id="tbl-cuarentena"><thead><tr><th>ID</th><th>Plataforma</th><th>Error</th><th>Motivo Documentado de Rechazo</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- MODAL AUTENTICACIÓN (LOGIN + CREAR USUARIO NUEVO)                -->
+  <!-- ================================================================ -->
+  <div id="auth-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <div class="modal-tabs">
+        <button id="tab-btn-login" class="modal-tab active" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+        <button id="tab-btn-register" class="modal-tab" onclick="switchAuthTab('register')">Crear Cuenta Nueva</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <form id="form-login" onsubmit="submitLogin(event)">
+        <div class="form-group"><label>Correo Electrónico</label><input type="email" id="login-email" required placeholder="tu@correo.com" /></div>
+        <div class="form-group"><label>Contraseña</label><input type="password" id="login-pass" required placeholder="••••••••" /></div>
+        <div id="login-error" class="form-error"></div>
+        <button type="submit" class="btn-primary w-full btn-lg">Entrar a la Plataforma</button>
+        <div class="demo-creds">
+          <div class="muted-xs" style="margin-bottom:6px;">⚡ Acceso Rápido Demo (1 clic):</div>
+          <div class="btn-row">
+            <button type="button" class="btn-outline btn-xs" onclick="fillDemoLogin('repartidor@colima.gig.mx','Colima2026!')">🛵 Repartidor Pro</button>
+            <button type="button" class="btn-outline btn-xs" onclick="fillDemoLogin('docente@colima.tecnm.mx','TrustedLab2026!')">🎓 Docente / Analista</button>
+            <button type="button" class="btn-outline btn-xs" onclick="fillDemoLogin('admin@rutaoro.mx','AdminRutaOro2026!')">🛡️ Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- FORM REGISTRO -->
+      <form id="form-register" onsubmit="submitRegister(event)" style="display:none;">
+        <div class="form-group"><label>Nombre Completo</label><input type="text" id="reg-nombre" required minlength="3" placeholder="Ej. Carlos Mendoza" /></div>
+        <div class="two-col-mini">
+          <div class="form-group"><label>Correo Electrónico</label><input type="email" id="reg-email" required placeholder="correo@ejemplo.com" /></div>
+          <div class="form-group"><label>Contraseña (min. 6)</label><input type="password" id="reg-pass" required minlength="6" placeholder="••••••••" /></div>
+        </div>
+        <div class="two-col-mini">
+          <div class="form-group">
+            <label>Vehículo</label>
+            <select id="reg-vehiculo" onchange="document.getElementById('reg-rend').value = {motocicleta:35, auto_compacto:14.5, auto_hibrido:22, moto_electrica:75}[this.value] || 35">
+              <option value="motocicleta">Motocicleta (35 km/L)</option>
+              <option value="auto_compacto">Auto Compacto (14.5 km/L)</option>
+              <option value="auto_hibrido">Auto Híbrido (22 km/L)</option>
+              <option value="moto_electrica">Moto Eléctrica (75 km/L eq)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Rendimiento (km/L)</label><input type="number" id="reg-rend" value="35" step="0.5" min="5" required /></div>
+        </div>
+        <div class="two-col-mini">
+          <div class="form-group">
+            <label>Plataforma Principal</label>
+            <select id="reg-plat">
+              <option value="Uber">Uber / Uber Eats</option>
+              <option value="DiDi">DiDi / DiDi Food</option>
+              <option value="Mercado Libre Extra">Mercado Libre Extra</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Plan Elegido</label>
+            <select id="reg-plan">
+              <option value="gratis">Explorador ($0/mes)</option>
+              <option value="pro_repartidor" selected>Repartidor Pro ($149/mes)</option>
+              <option value="flotilla_coop">Flotilla ($299/mes)</option>
+            </select>
+          </div>
+        </div>
+        <div id="register-error" class="form-error"></div>
+        <button type="submit" class="btn-gold w-full btn-lg">Crear Usuario y Entrar 🚀</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/vendor/leaflet.js"></script>
+  <script src="/static/vendor/leaflet-heat.js"></script>
+  <script src="/static/vendor/leaflet.markercluster.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
