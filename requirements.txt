@@ -27,6 +27,13 @@ pytest>=8.0.0
 # Extracción y Comunicación de APIs
 requests>=2.31.0
 
+# Plataforma Web Comercial, Autenticación JWT y APIs REST
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.6.0
+PyJWT>=2.8.0
+pyproj>=3.6.0
+
 # Visualización de Datos y Diagnóstico
 matplotlib>=3.8.0
 seaborn>=0.13.0
