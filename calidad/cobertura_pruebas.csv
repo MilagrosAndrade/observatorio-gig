@@ -11,6 +11,6 @@ src/evaluacion_iso_e2.py,82,78,95.12
 src/analisis_multivariado_e3.py,131,129,98.47
 src/publicar_dataset_e3.py,50,48,96.0
 src/auditoria_sello_tdl_e3.py,38,37,97.37
-tablero/auth_db.py,139,57,41.01
-tablero/app.py,414,115,27.78
-TOTAL PROYECTO,1805,1085,60.11
+tablero/auth_db.py,139,92,66.19
+tablero/app.py,533,436,81.8
+TOTAL PROYECTO,1924,1441,74.9
