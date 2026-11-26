@@ -1,36 +1,41 @@
 /* ============================================================================
-   RutaOro Colima · Observatorio Gig Economy (Frontend Completo SaaS)
+   RutaOro Colima · Frontend Aplicación Completa
    ============================================================================ */
 
 const STATE = {
   token: localStorage.getItem("rutaoro_token") || null,
   usuario: null,
   resumenData: null,
+  dashExploreData: null,
   mapaData: null,
-  ingenieriaData: null,
-  estadisticaData: null,
-  calidadData: null,
-  simResult: null,
-  selectedHours: new Set([19, 20, 21, 22, 23]),
-  selectedDays: new Set(["Vie", "Sab", "Dom"]),
-  charts: {},
   map: null,
-  layers: { heat: null, pois: null, zonas: null, radarMarker: null, radarCircle: null },
+  layers: { heat: null, pois: null, zonas: null, radarMarker: null, radarCircle: null, rutaGroup: null },
+  simResult: null,
+  estadisticaData: null,
+  ingenieriaData: null,
+  calidadData: null,
+  bitacoraData: null,
+  optCache: null,
+  charts: {},
+  selectedHours: new Set([19, 20, 21, 22, 23]),
+  selectedDays: new Set(["Jue", "Vie", "Sab", "Dom"]),
 };
 
 const ALL_DAYS = ["Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"];
-
 const VIEW_TITLES = {
   landing: "Producto & Planes",
   dashboard: "Centro de Comando",
-  mapa: "Mapa Geoespacial OSM",
-  simulador: "Simulador de Horarios 24/7",
+  mapa: "Mapa OSM & Rutas UTM-13N",
+  simulador: "Simulador Fiscal 24/7",
   bitacora: "Mi Cuenta & Bitácora",
   ingenieria: "Ingeniería de Datos · Mtro. Román",
   estadistica: "Análisis Estadístico · Mtro. Joel",
   calidad: "Calidad Sello TDL · Mtra. Isis",
 };
 
+// ----------------------------------------------------------------------------
+// UTILIDADES
+// ----------------------------------------------------------------------------
 function toast(msg, isError = false) {
   const c = document.getElementById("toast-container");
   const el = document.createElement("div");
@@ -77,12 +82,14 @@ function makeChart(canvasId, config) {
 }
 
 // ----------------------------------------------------------------------------
-// NAVEGACIÓN Y TEMA
+// NAVEGACIÓN, NOTIFICACIONES, MODALES Y TEMA
 // ----------------------------------------------------------------------------
 function switchView(viewName) {
   if (viewName !== "mapa" && STATE.map && STATE.layers.heat && STATE.map.hasLayer(STATE.layers.heat)) {
     STATE.map.removeLayer(STATE.layers.heat);
   }
+  const pop = document.getElementById("notif-popover");
+  if (pop) pop.style.display = "none";
 
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
@@ -95,7 +102,9 @@ function switchView(viewName) {
   if (document.getElementById("sidebar").classList.contains("open")) {
     document.getElementById("sidebar").classList.remove("open");
   }
+  window.scrollTo(0, 0);
 
+  if (viewName === "landing" && STATE.resumenData) renderLanding24hChart();
   if (viewName === "dashboard") cargarDashboard();
   if (viewName === "mapa") {
     cargarMapa().then(() => {
@@ -123,6 +132,11 @@ function toggleSidebar() {
   document.getElementById("sidebar").classList.toggle("open");
 }
 
+function toggleNotifPopover() {
+  const pop = document.getElementById("notif-popover");
+  pop.style.display = pop.style.display === "none" ? "block" : "none";
+}
+
 function toggleTheme() {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -131,47 +145,228 @@ function toggleTheme() {
   const lbl = document.getElementById("theme-label");
   if (lbl) lbl.textContent = next === "dark" ? "Modo Claro" : "Modo Oscuro";
 
+  if (STATE.resumenData && document.getElementById("view-landing").classList.contains("active")) renderLanding24hChart();
   if (STATE.resumenData && document.getElementById("view-dashboard").classList.contains("active")) renderDashboardCharts();
   if (STATE.simResult && document.getElementById("view-simulador").classList.contains("active")) renderSimuladorResultados(STATE.simResult);
+  if (STATE.bitacoraData && document.getElementById("view-bitacora").classList.contains("active")) renderBitacoraChart();
   if (STATE.ingenieriaData && document.getElementById("view-ingenieria").classList.contains("active")) cargarIngenieria();
   if (STATE.estadisticaData && document.getElementById("view-estadistica").classList.contains("active")) cargarEstadistica();
   if (STATE.calidadData && document.getElementById("view-calidad").classList.contains("active")) cargarCalidad();
 }
 
+async function verDocumentoModal(docKey) {
+  const modal = document.getElementById("doc-modal");
+  document.getElementById("doc-modal-title").textContent = "Cargando documento...";
+  document.getElementById("doc-modal-meta").textContent = "Repositorio TDL";
+  document.getElementById("doc-modal-body").textContent = "Consultando artefacto oficial...";
+  modal.style.display = "flex";
+  try {
+    const res = await apiFetch(`/api/docs/ver/${encodeURIComponent(docKey)}`);
+    document.getElementById("doc-modal-title").textContent = res.titulo;
+    document.getElementById("doc-modal-meta").textContent = res.ruta;
+    document.getElementById("doc-modal-body").textContent = res.contenido;
+  } catch (e) {
+    document.getElementById("doc-modal-body").textContent = e.message;
+  }
+}
+
+async function inspeccionarLinajeModal(idReg) {
+  const modal = document.getElementById("doc-modal");
+  document.getElementById("doc-modal-title").textContent = `Auditoría SHA-256 · ${idReg}`;
+  document.getElementById("doc-modal-meta").textContent = "Linaje Oro -> Bronce";
+  document.getElementById("doc-modal-body").textContent = "Verificando huella criptográfica...";
+  modal.style.display = "flex";
+  try {
+    const r = await apiFetch(`/api/linaje/${encodeURIComponent(idReg)}`);
+    document.getElementById("doc-modal-meta").textContent = r.integridad_valida ? "SHA-256 Válido" : "Discrepancia";
+    document.getElementById("doc-modal-body").textContent = [
+      `ESTADO CRIPTOGRÁFICO : ${r.integridad_valida ? "VERIFICADO 100% (Hash Idéntico)" : "INVÁLIDO"}`,
+      `ID REGISTRO          : ${r.id_registro}`,
+      `PLATAFORMA / ZONA    : ${r.plataforma} · ${cleanZoneName(r.zona)} (${r.municipio})`,
+      `MÉTRICAS CURADAS     : Ganancia Neta ${fmtMXN(r.ganancia_neta)} · Tarifa ${r.tarifa_dinamica}x`,
+      `HUB COMERCIAL (UTM)  : ${r.hub_comercial} (${r.distancia_hub_km} km)`,
+      `ORIGEN CAPA BRONCE   : ${r.linaje_fuente_bronce}`,
+      `FECHA DE INGESTA     : ${r.linaje_fecha_ingesta}`,
+      `PIPELINE VERSION     : ${r.linaje_pipeline_version}`,
+      `SHA-256 GUARDADO     : ${r.checksum_guardado}`,
+      `SHA-256 RECALCULADO  : ${r.checksum_recalculado}`,
+    ].join("\n");
+  } catch (e) {
+    document.getElementById("doc-modal-body").textContent = e.message;
+  }
+}
+
+function closeDocModal() {
+  document.getElementById("doc-modal").style.display = "none";
+}
+
 // ----------------------------------------------------------------------------
-// LANDING & ROI
+// LANDING, TELEMETRÍA EN VIVO, META EXPRESS Y PLANES
 // ----------------------------------------------------------------------------
+function poblarLandingEnVivo(r) {
+  const k = r.kpis;
+  const zTop = r.zonas[0];
+  document.getElementById("tick-corredor").textContent = `${cleanZoneName(zTop.zona)} (${fmtMXN(zTop.ganancia_neta_media)}/viaje)`;
+  document.getElementById("tick-pico").textContent = `${fmtMXN(k.pico_pronostico_mxn)} a las ${k.pico_pronostico_hora.slice(11, 16)} h`;
+  document.getElementById("tick-tarifa").textContent = `${k.tarifa_dinamica_promedio}x · ${zTop.espera_media_min} min espera`;
+
+  const maxGan = Math.max(...r.zonas.map(z => z.ganancia_neta_media), 1);
+  document.getElementById("landing-top-corridors").innerHTML = r.zonas.map((z, idx) => {
+    const pct = Math.round((z.ganancia_neta_media / maxGan) * 100);
+    return `
+      <div class="corridor-row">
+        <div class="corridor-top">
+          <span><strong>#${idx + 1} · ${cleanZoneName(z.zona)}</strong> <span class="muted-xs">(${z.viajes} viajes · ${z.espera_media_min} min)</span></span>
+          <strong class="num text-emerald">${fmtMXN(z.ganancia_neta_media)} / viaje</strong>
+        </div>
+        <div class="corridor-bar"><div class="corridor-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join("");
+
+  renderLanding24hChart();
+  recalcularMetaExpress();
+  poblarAlertasEnVivo(r);
+}
+
+function renderLanding24hChart() {
+  const r = STATE.resumenData;
+  if (!r || !r.perfil_horario) return;
+  makeChart("chart-landing-24h", {
+    type: "bar",
+    data: {
+      labels: r.perfil_horario.map(p => `${String(p.hora).padStart(2, "0")}h`),
+      datasets: [
+        {
+          label: "Ganancia Neta Media / Viaje ($ MXN)",
+          data: r.perfil_horario.map(p => p.ganancia_neta_media),
+          backgroundColor: r.perfil_horario.map(p => p.ganancia_neta_media >= 145 ? "#047857" : "rgba(29, 78, 216, 0.55)"),
+          borderRadius: 4,
+        },
+      ],
+    },
+    options: { responsive: true, maintainAspectRatio: false },
+  });
+}
+
+function poblarAlertasEnVivo(r) {
+  const zTop = r.zonas[0];
+  const clima = r.clima_actual;
+  const maxLluvia = Math.max(...r.pronostico_clima_48h.slice(-24).map(c => c.prob_lluvia || 0), 0);
+  const alertas = [
+    {
+      titulo: `Pico Holt-Winters: ${r.kpis.pico_pronostico_hora.slice(11, 16)} h`,
+      tag: "Pronóstico",
+      cls: "tag-cobalt",
+      texto: `Ganancia esperada por viaje de ${fmtMXN(r.kpis.pico_pronostico_mxn)} en horarios nocturnos.`,
+      accion: "switchView('simulador')",
+      btnTxt: "Simular horario",
+    },
+    {
+      titulo: `Corredor Líder: ${cleanZoneName(zTop.zona)}`,
+      tag: "+Rentable",
+      cls: "tag-emerald",
+      texto: `Promedio ${fmtMXN(zTop.ganancia_neta_media)}/viaje con tarifa ${zTop.tarifa_media}x y hub a ${zTop.dist_hub_km} km.`,
+      accion: "switchView('mapa')",
+      btnTxt: "Ver mapa UTM",
+    },
+    {
+      titulo: `Clima Colima: ${clima.temperatura_c}°C`,
+      tag: `Lluvia máx ${maxLluvia}%`,
+      cls: "tag-amber",
+      texto: `${clima.descripcion} · Viento ${clima.viento_kmh} km/h. Lluvia moderada eleva tarifa +26%.`,
+      accion: "switchView('dashboard')",
+      btnTxt: "Ver clima 48h",
+    },
+    {
+      titulo: "Sello TDL Certificado (ISO 25012)",
+      tag: "SHA-256 OK",
+      cls: "tag-emerald",
+      texto: "390 viajes Oro sin nulos + 60 anomalías Pandera auditadas en cuarentena.",
+      accion: "switchView('calidad')",
+      btnTxt: "Auditar Sello",
+    },
+  ];
+  document.getElementById("notif-badge").textContent = String(alertas.length);
+  document.getElementById("notif-list").innerHTML = alertas.map(a => `
+    <div class="notif-item">
+      <div class="notif-item-head"><span>${a.titulo}</span><span class="tag ${a.cls}">${a.tag}</span></div>
+      <div class="muted-xs">${a.texto}</div>
+      <button type="button" class="btn-outline btn-xs" style="align-self:flex-start;" onclick="${a.accion}">${a.btnTxt} &rarr;</button>
+    </div>
+  `).join("");
+}
+
+function switchHeroCalc(mode) {
+  document.getElementById("tab-calc-roi").classList.toggle("active", mode === "roi");
+  document.getElementById("tab-calc-meta").classList.toggle("active", mode === "meta");
+  document.getElementById("hero-calc-roi").style.display = mode === "roi" ? "block" : "none";
+  document.getElementById("hero-calc-meta").style.display = mode === "meta" ? "block" : "none";
+}
+
 function recalcularROI() {
   const hrs = Number(document.getElementById("roi-hrs").value || 35);
   document.getElementById("roi-hrs-lbl").textContent = `${hrs} h`;
   const veh = document.getElementById("roi-veh").value;
   const factorGas = veh === "auto" ? 1.75 : (veh === "hibrido" ? 1.25 : 1.0);
   const ahorroGas = Math.round(hrs * 18.5 * factorGas);
-  const extraTarifa = Math.round(hrs * 61.0);
-  const roi = Math.max(4, Math.round((ahorroGas + extraTarifa) / 149));
+  const extraPico = Math.round(hrs * 61.0);
   document.getElementById("roi-gas").textContent = `$${ahorroGas.toLocaleString("es-MX")} MXN`;
-  document.getElementById("roi-extra").textContent = `+$${extraTarifa.toLocaleString("es-MX")} MXN`;
-  document.getElementById("roi-x").textContent = `${roi}x mensual`;
+  document.getElementById("roi-extra").textContent = `+$${extraPico.toLocaleString("es-MX")} MXN`;
+  document.getElementById("roi-x").textContent = `${Math.max(1, Math.round((ahorroGas + extraPico) / 149))}x mensual`;
 }
 
-async function seleccionarPlan(plan) {
+function recalcularMetaExpress() {
+  const meta = Number(document.getElementById("meta-obj")?.value || 3500);
+  const lbl = document.getElementById("meta-obj-lbl");
+  if (lbl) lbl.textContent = `$${meta.toLocaleString("es-MX")} MXN`;
+  const plat = document.getElementById("meta-plat-exp")?.value || "Uber";
+  const tasaHora = plat === "DiDi" ? 195 : (plat === "Mercado Libre Extra" ? 175 : 210);
+  const hrsEst = Math.max(4, Math.ceil(meta / tasaHora));
+  const hrsEl = document.getElementById("meta-hrs-req");
+  const zonaEl = document.getElementById("meta-mejor-zona");
+  if (hrsEl) hrsEl.textContent = `~${hrsEst} h óptimas`;
+  if (zonaEl) zonaEl.textContent = STATE.resumenData?.zonas?.[0] ? cleanZoneName(STATE.resumenData.zonas[0].zona) : "Tercer Anillo Comercial";
+}
+
+function aplicarMetaDesdeLanding() {
+  const meta = Number(document.getElementById("meta-obj")?.value || 3500);
+  const plat = document.getElementById("meta-plat-exp")?.value || "Uber";
+  document.getElementById("sim-plataforma").value = plat;
+  document.getElementById("opt-meta-mxn").value = meta;
+  switchView("simulador");
+  setTimeout(() => ejecutarOptimizadorMeta(), 160);
+}
+
+function cambiarCicloPrecio(ciclo, btnEl) {
+  btnEl.parentElement.querySelectorAll(".bill-btn").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  const conf = {
+    mensual: { pro: "$149", flo: "$299", unit: "MXN / mes" },
+    semestral: { pro: "$119", flo: "$239", unit: "MXN / mes (-20%)" },
+    semanal: { pro: "$49", flo: "$89", unit: "MXN / semana" },
+  }[ciclo];
+  document.getElementById("price-pro").textContent = conf.pro;
+  document.getElementById("price-flotilla").textContent = conf.flo;
+  document.getElementById("unit-base").textContent = conf.unit;
+  document.getElementById("unit-pro").textContent = conf.unit;
+  document.getElementById("unit-flotilla").textContent = conf.unit;
+}
+
+function seleccionarPlan(plan) {
   if (!STATE.usuario) {
     openAuthModal("register");
     document.getElementById("reg-plan").value = plan;
     return;
   }
-  try {
-    const res = await apiFetch("/api/auth/profile", {
-      method: "PUT",
-      body: JSON.stringify({ plan_suscripcion: plan }),
-    });
-    STATE.usuario = res.usuario;
-    renderAuthHeader();
-    toast(`Plan actualizado a ${plan.replace("_", " ").toUpperCase()}`);
-    switchView("bitacora");
-  } catch (e) {
-    toast(e.message, true);
-  }
+  apiFetch("/api/auth/profile", { method: "PUT", body: JSON.stringify({ plan_suscripcion: plan }) })
+    .then(r => {
+      STATE.usuario = r.usuario;
+      renderAuthHeader();
+      toast(`Plan actualizado a ${plan.toUpperCase()}`);
+      switchView("bitacora");
+    })
+    .catch(e => toast(e.message, true));
 }
 
 // ----------------------------------------------------------------------------
@@ -199,8 +394,8 @@ function fillDemoLogin(email, pass) {
 
 async function submitLogin(ev) {
   ev.preventDefault();
-  const errEl = document.getElementById("login-error");
-  errEl.textContent = "";
+  const err = document.getElementById("login-error");
+  err.textContent = "";
   try {
     const res = await apiFetch("/api/auth/login", {
       method: "POST",
@@ -212,19 +407,19 @@ async function submitLogin(ev) {
     STATE.token = res.access_token;
     STATE.usuario = res.usuario;
     localStorage.setItem("rutaoro_token", STATE.token);
-    closeAuthModal();
     renderAuthHeader();
-    toast(`Sesión iniciada: ${STATE.usuario.nombre_completo}`);
-    if (document.getElementById("view-bitacora").classList.contains("active")) cargarVistaBitacora();
+    closeAuthModal();
+    toast(`Bienvenido, ${STATE.usuario.nombre_completo}`);
+    switchView("bitacora");
   } catch (e) {
-    errEl.textContent = e.message;
+    err.textContent = e.message;
   }
 }
 
 async function submitRegister(ev) {
   ev.preventDefault();
-  const errEl = document.getElementById("register-error");
-  errEl.textContent = "";
+  const err = document.getElementById("register-error");
+  err.textContent = "";
   try {
     const res = await apiFetch("/api/auth/register", {
       method: "POST",
@@ -233,7 +428,7 @@ async function submitRegister(ev) {
         email: document.getElementById("reg-email").value,
         password: document.getElementById("reg-pass").value,
         vehiculo: document.getElementById("reg-vehiculo").value,
-        rendimiento_km_l: Number(document.getElementById("reg-rend").value),
+        rendimiento_km_l: Number(document.getElementById("reg-rend").value || 35),
         plataforma_preferida: document.getElementById("reg-plat").value,
         plan_suscripcion: document.getElementById("reg-plan").value,
       }),
@@ -241,12 +436,12 @@ async function submitRegister(ev) {
     STATE.token = res.access_token;
     STATE.usuario = res.usuario;
     localStorage.setItem("rutaoro_token", STATE.token);
-    closeAuthModal();
     renderAuthHeader();
-    toast(`Cuenta creada con éxito: ${STATE.usuario.nombre_completo}`);
+    closeAuthModal();
+    toast(`Cuenta creada: ${STATE.usuario.nombre_completo}`);
     switchView("bitacora");
   } catch (e) {
-    errEl.textContent = e.message;
+    err.textContent = e.message;
   }
 }
 
@@ -292,35 +487,93 @@ async function restoreSession() {
 }
 
 // ----------------------------------------------------------------------------
-// CENTRO DE COMANDO
+// CENTRO DE COMANDO & EXPLORADOR INTERACTIVO
 // ----------------------------------------------------------------------------
 async function cargarDashboard() {
   if (!STATE.resumenData) STATE.resumenData = await apiFetch("/api/resumen-ejecutivo");
-  const d = STATE.resumenData;
-  document.getElementById("kpi-ganancia").textContent = fmtMXN(d.kpis.ganancia_neta_promedio);
-  document.getElementById("kpi-mejor-zona").textContent = cleanZoneName(d.kpis.mejor_zona_nombre);
-  document.getElementById("kpi-mejor-zona-val").textContent = `${fmtMXN(d.kpis.mejor_zona_ganancia)} neto/viaje`;
-  document.getElementById("kpi-pico").textContent = fmtMXN(d.kpis.pico_pronostico_mxn);
-  document.getElementById("kpi-pico-hora").textContent = `Hora pico: ${d.kpis.pico_pronostico_hora.slice(11, 16)} h`;
-  document.getElementById("dash-clima-badge").textContent = `${d.clima_actual.temperatura_c} °C · ${d.clima_actual.descripcion}`;
+  await aplicarFiltrosDashboard();
+}
 
-  const tbody = document.querySelector("#tbl-dash-zonas tbody");
-  tbody.innerHTML = d.zonas.map(z => `
+async function aplicarFiltrosDashboard() {
+  if (!STATE.resumenData) STATE.resumenData = await apiFetch("/api/resumen-ejecutivo");
+  const plat = document.getElementById("dash-flt-plat").value;
+  const zona = document.getElementById("dash-flt-zona").value;
+  const turno = document.getElementById("dash-flt-turno").value;
+
+  const ex = await apiFetch(
+    `/api/dashboard/explorar?plataforma=${encodeURIComponent(plat)}&zona=${encodeURIComponent(zona)}&turno=${encodeURIComponent(turno)}&limit=45`
+  );
+  STATE.dashExploreData = ex;
+
+  const r = STATE.resumenData;
+  document.getElementById("dash-flt-count").textContent = `${ex.total_filtrado} registros activos`;
+  document.getElementById("kpi-ganancia").textContent = fmtMXN(ex.kpis.ganancia_media);
+  document.getElementById("kpi-viajes-flt").textContent = `${ex.total_filtrado} viajes filtrados · Dist. ${ex.kpis.distancia_media} km`;
+
+  const topZ = ex.zonas[0];
+  document.getElementById("kpi-mejor-zona").textContent = topZ ? cleanZoneName(topZ.zona) : "Sin datos";
+  document.getElementById("kpi-mejor-zona-val").textContent = topZ ? `${fmtMXN(topZ.ganancia)} neto/viaje (${topZ.tarifa}x)` : "--";
+
+  document.getElementById("kpi-pico").textContent = fmtMXN(r.kpis.pico_pronostico_mxn);
+  document.getElementById("kpi-pico-hora").textContent = `Hora pico: ${r.kpis.pico_pronostico_hora.slice(11, 16)} h`;
+  document.getElementById("kpi-calidad").textContent = `${ex.kpis.espera_media} min`;
+  document.getElementById("dash-clima-badge").textContent = `${r.clima_actual.temperatura_c} °C · ${r.clima_actual.descripcion}`;
+
+  // Tabla Subzonas (unifica métrica de comercios del resumen global)
+  const poisMap = Object.fromEntries(r.zonas.map(z => [z.zona, z]));
+  document.querySelector("#tbl-dash-zonas tbody").innerHTML = ex.zonas.map(z => {
+    const meta = poisMap[z.zona] || {};
+    return `
+      <tr>
+        <td><strong>${cleanZoneName(z.zona)}</strong></td>
+        <td class="num">${z.viajes}</td>
+        <td class="num text-emerald"><strong>${fmtMXN(z.ganancia)}</strong></td>
+        <td class="num">${z.tarifa}x</td>
+        <td class="num nowrap">${z.espera} min</td>
+        <td class="num">${meta.densidad_comercios || "--"}</td>
+        <td class="num nowrap">${meta.dist_hub_km ? meta.dist_hub_km + " km" : "--"}</td>
+      </tr>
+    `;
+  }).join("");
+
+  filtrarTablaViajesDash();
+  renderDashboardCharts();
+}
+
+function resetFiltrosDashboard() {
+  document.getElementById("dash-flt-plat").value = "todas";
+  document.getElementById("dash-flt-zona").value = "todas";
+  document.getElementById("dash-flt-turno").value = "todos";
+  document.getElementById("dash-viaje-search").value = "";
+  aplicarFiltrosDashboard();
+}
+
+function filtrarTablaViajesDash() {
+  if (!STATE.dashExploreData) return;
+  const q = (document.getElementById("dash-viaje-search").value || "").trim().toLowerCase();
+  const rows = STATE.dashExploreData.registros.filter(r =>
+    !q || r.id_registro.toLowerCase().includes(q) || r.hub.toLowerCase().includes(q) || r.zona.toLowerCase().includes(q)
+  );
+  document.querySelector("#tbl-dash-viajes tbody").innerHTML = rows.map(r => `
     <tr>
-      <td><strong>${cleanZoneName(z.zona)}</strong></td>
-      <td class="num">${z.viajes}</td>
-      <td class="num text-emerald"><strong>${fmtMXN(z.ganancia_neta_media)}</strong></td>
-      <td class="num">${z.tarifa_media}x</td>
-      <td class="num nowrap">${z.espera_media_min} min</td>
-      <td class="num nowrap">${z.dist_hub_km} km</td>
+      <td class="nowrap"><code>${r.id_registro}</code></td>
+      <td class="muted-xs nowrap">${r.fecha_hora}</td>
+      <td>${r.plataforma}</td>
+      <td>${cleanZoneName(r.zona)}</td>
+      <td><span class="tag">${r.turno}</span></td>
+      <td class="num nowrap">${r.distancia_km} km</td>
+      <td class="num nowrap">${r.tiempo_espera_min} m</td>
+      <td class="num">${r.tarifa_dinamica}x</td>
+      <td class="num text-emerald"><strong>${fmtMXN(r.ganancia_neta)}</strong></td>
+      <td class="muted-xs">${r.hub}</td>
+      <td class="nowrap"><button type="button" class="btn-outline btn-xs" onclick="inspeccionarLinajeModal('${r.id_registro}')">SHA-256</button></td>
     </tr>
   `).join("");
-
-  renderDashboardCharts();
 }
 
 function renderDashboardCharts() {
   const d = STATE.resumenData;
+  const ex = STATE.dashExploreData;
   if (!d) return;
 
   makeChart("chart-dash-forecast", {
@@ -333,23 +586,17 @@ function renderDashboardCharts() {
           data: d.pronostico_ganancia_24h.map(x => x.pronostico),
           borderColor: "#1d4ed8",
           backgroundColor: "rgba(29, 78, 216, 0.10)",
-          fill: true,
-          tension: 0.35,
-          borderWidth: 2,
+          fill: true, tension: 0.35, borderWidth: 2,
         },
         {
           label: "Límite Superior 95%",
           data: d.pronostico_ganancia_24h.map(x => x.lim_sup),
-          borderColor: "rgba(4, 120, 87, 0.5)",
-          borderDash: [5, 5],
-          pointRadius: 0,
+          borderColor: "rgba(4, 120, 87, 0.55)", borderDash: [5, 5], pointRadius: 0,
         },
         {
           label: "Límite Inferior 95%",
           data: d.pronostico_ganancia_24h.map(x => x.lim_inf),
-          borderColor: "rgba(100, 116, 139, 0.45)",
-          borderDash: [5, 5],
-          pointRadius: 0,
+          borderColor: "rgba(100, 116, 139, 0.45)", borderDash: [5, 5], pointRadius: 0,
         },
       ],
     },
@@ -363,27 +610,17 @@ function renderDashboardCharts() {
       labels: climaSlice.map(x => x.hora.slice(11, 16)),
       datasets: [
         {
-          type: "line",
-          label: "Temperatura (°C)",
-          data: climaSlice.map(x => x.temp_c),
-          borderColor: "#b45309",
-          yAxisID: "y",
-          tension: 0.3,
-          borderWidth: 2,
+          type: "line", label: "Temperatura (°C)", data: climaSlice.map(x => x.temp_c),
+          borderColor: "#b45309", yAxisID: "y", tension: 0.3, borderWidth: 2,
         },
         {
-          type: "bar",
-          label: "Probabilidad Lluvia (%)",
-          data: climaSlice.map(x => x.prob_lluvia),
-          backgroundColor: "rgba(29, 78, 216, 0.45)",
-          yAxisID: "y1",
-          borderRadius: 4,
+          type: "bar", label: "Probabilidad Lluvia (%)", data: climaSlice.map(x => x.prob_lluvia),
+          backgroundColor: "rgba(29, 78, 216, 0.45)", yAxisID: "y1", borderRadius: 4,
         },
       ],
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       scales: {
         y: { position: "left", title: { display: true, text: "°C" } },
         y1: { position: "right", min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: "% Lluvia" } },
@@ -391,13 +628,30 @@ function renderDashboardCharts() {
     },
   });
 
+  if (ex && ex.perfil_horario.length) {
+    makeChart("chart-dash-horas", {
+      type: "bar",
+      data: {
+        labels: ex.perfil_horario.map(h => `${String(h.hora).padStart(2, "0")}h`),
+        datasets: [{
+          label: "Ganancia Neta Media / Viaje ($ MXN)",
+          data: ex.perfil_horario.map(h => h.ganancia),
+          backgroundColor: ex.perfil_horario.map(h => h.ganancia >= ex.kpis.ganancia_media ? "#047857" : "rgba(29, 78, 216, 0.52)"),
+          borderRadius: 4,
+        }],
+      },
+      options: { responsive: true, maintainAspectRatio: false },
+    });
+  }
+
+  const plats = (ex && ex.plataformas.length) ? ex.plataformas : d.plataformas.map(p => ({ plataforma: p.plataforma, ganancia: p.ganancia_neta_media }));
   makeChart("chart-dash-plataformas", {
     type: "bar",
     data: {
-      labels: d.plataformas.map(p => p.plataforma),
+      labels: plats.map(p => p.plataforma),
       datasets: [{
         label: "Ganancia Neta Media ($ MXN)",
-        data: d.plataformas.map(p => p.ganancia_neta_media),
+        data: plats.map(p => p.ganancia),
         backgroundColor: ["#1d4ed8", "#047857", "#475569"],
         borderRadius: 6,
       }],
@@ -407,8 +661,15 @@ function renderDashboardCharts() {
 }
 
 // ----------------------------------------------------------------------------
-// MAPA GEOESPACIAL OSM + RADAR UTM-13N
+// MAPA GEOESPACIAL OSM + RADAR + RUTA A -> B
 // ----------------------------------------------------------------------------
+function switchMapTab(tab) {
+  document.getElementById("tab-map-radar").classList.toggle("active", tab === "radar");
+  document.getElementById("tab-map-ruta").classList.toggle("active", tab === "ruta");
+  document.getElementById("map-pane-radar").classList.toggle("active", tab === "radar");
+  document.getElementById("map-pane-ruta").classList.toggle("active", tab === "ruta");
+}
+
 async function cargarMapa() {
   if (!STATE.mapaData) STATE.mapaData = await apiFetch("/api/mapa/completo");
   const m = STATE.mapaData;
@@ -416,25 +677,12 @@ async function cargarMapa() {
     `${m.fuente_osm} · ${m.zonas.length} corredores estratégicos · Proyección métrica EPSG:32613 (UTM Zona 13N)`;
 
   if (!STATE.map && typeof L !== "undefined") {
-    const lightTiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19,
-    });
-    const osmTiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors", maxZoom: 19,
-    });
-    const darkTiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19,
-    });
-    const satTiles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Tiles &copy; Esri", maxZoom: 19,
-    });
+    const lightTiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19 });
+    const osmTiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 19 });
+    const darkTiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 19 });
+    const satTiles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Tiles &copy; Esri", maxZoom: 19 });
 
-    STATE.map = L.map("leaflet-map", {
-      center: [19.2550, -103.7250],
-      zoom: 13,
-      layers: [osmTiles],
-    });
-
+    STATE.map = L.map("leaflet-map", { center: [19.2550, -103.7250], zoom: 13, layers: [osmTiles] });
     L.control.layers({
       "OpenStreetMap (Calles)": osmTiles,
       "CartoDB Claro": lightTiles,
@@ -458,21 +706,14 @@ async function cargarMapa() {
 
     STATE.layers.zonas = L.layerGroup().addTo(STATE.map);
     m.zonas.forEach(z => {
-      L.circle([z.lat, z.lon], {
-        radius: z.radio_m, color: z.color, weight: 2, fillOpacity: 0.12,
-      }).bindPopup(`
-        <div style="font-size:13px; color:#0f172a;">
-          <b>${cleanZoneName(z.zona)}</b><br>
-          Ganancia media: <b>${fmtMXN(z.ganancia_neta_media)}</b><br>
-          Tarifa dinámica: ${z.tarifa_media}x<br>
-          Espera media: ${z.espera_media} min<br>
-          Comercios OSM: ${z.pois_reales_osm}
-        </div>
-      `).addTo(STATE.layers.zonas);
+      L.circle([z.lat, z.lon], { radius: z.radio_m, color: z.color, weight: 2, fillOpacity: 0.12 })
+        .on("click", ev => consultarRadarPunto(ev.latlng.lat, ev.latlng.lng))
+        .addTo(STATE.layers.zonas);
     });
 
     STATE.layers.pois = L.markerClusterGroup ? L.markerClusterGroup({ chunkedLoading: true }) : L.layerGroup();
     STATE.layers.pois.addTo(STATE.map);
+    STATE.layers.rutaGroup = L.layerGroup().addTo(STATE.map);
     filtrarMapaPOIs();
 
     STATE.map.on("click", e => consultarRadarPunto(e.latlng.lat, e.latlng.lng));
@@ -480,12 +721,11 @@ async function cargarMapa() {
 }
 
 function _colorCatOSM(cat) {
-  const mapa = {
+  return {
     restaurant: "#ea580c", fast_food: "#dc2626", cafe: "#059669",
     fuel: "#d97706", supermarket: "#2563eb", convenience: "#0891b2",
     pharmacy: "#16a34a", mall: "#7c3aed", hospital: "#e11d48", university: "#4f46e5",
-  };
-  return mapa[cat] || "#64748b";
+  }[cat] || "#64748b";
 }
 
 function filtrarMapaPOIs() {
@@ -501,17 +741,15 @@ function filtrarMapaPOIs() {
     if (q && !p.nombre.toLowerCase().includes(q) && !p.calle.toLowerCase().includes(q)) return;
     visibles++;
     const color = _colorCatOSM(p.categoria);
-    const marker = L.circleMarker([p.lat, p.lon], {
-      radius: 6, color: "#fff", weight: 1.5, fillColor: color, fillOpacity: 0.92,
-    });
+    const marker = L.circleMarker([p.lat, p.lon], { radius: 6, color: "#fff", weight: 1.5, fillColor: color, fillOpacity: 0.92 });
     marker.bindPopup(`
-      <div style="color:#0f172a; font-size:12.5px; min-width:190px;">
+      <div style="color:#0f172a; font-size:12.5px; min-width:195px;">
         <b>${p.nombre}</b><br>
         Categoría: <b>${p.categoria}</b><br>
         Zona: ${cleanZoneName(p.zona)}<br>
         Vialidad: ${p.calle}<br>
         Horario: ${p.horario}<br>
-        <small style="color:#64748b;">Fuente: ${p.fuente}</small>
+        <button type="button" style="margin-top:6px; padding:4px 8px; border-radius:5px; border:none; background:#1d4ed8; color:#fff; cursor:pointer; font-size:11px;" onclick="consultarRadarPunto(${p.lat}, ${p.lon})">Fijar Radar aquí</button>
       </div>
     `);
     STATE.layers.pois.addLayer(marker);
@@ -565,7 +803,7 @@ async function consultarRadarPunto(lat, lon) {
         <span class="tag tag-cobalt">${cleanZoneName(res.zona_asignada)}</span>
         <span class="tag tag-emerald num">${fmtMXN(res.proyeccion_mxn_hora)}/h est.</span>
       </div>
-      <div class="radar-item">Tarifa dinámica esperada: <strong class="num">${res.tarifa_dinamica_esperada}x</strong> · ${fmtMXN(res.ganancia_por_viaje_est)}/viaje</div>
+      <div class="radar-item">Tarifa dinámica: <strong class="num">${res.tarifa_dinamica_esperada}x</strong> · ${fmtMXN(res.ganancia_por_viaje_est)}/viaje</div>
       ${gasHtml}
       <div style="margin-top:8px; font-weight:700;">Top 5 Hubs Comerciales (UTM-13N):</div>
       ${res.top_5_cercanos.map((c, idx) => `
@@ -580,8 +818,42 @@ async function consultarRadarPunto(lat, lon) {
   }
 }
 
+async function calcularRutaMapaAB() {
+  const [lat1, lon1] = document.getElementById("ruta-origen").value.split(",").map(Number);
+  const [lat2, lon2] = document.getElementById("ruta-destino").value.split(",").map(Number);
+  const rend = Number(document.getElementById("ruta-vehiculo").value || 35);
+  try {
+    const r = await apiFetch("/api/mapa/ruta-optima", {
+      method: "POST",
+      body: JSON.stringify({ lat_origen: lat1, lon_origen: lon1, lat_destino: lat2, lon_destino: lon2, rendimiento_km_l: rend, precio_gasolina_l: 24.5 }),
+    });
+    if (STATE.map && STATE.layers.rutaGroup && typeof L !== "undefined") {
+      STATE.layers.rutaGroup.clearLayers();
+      L.polyline([[lat1, lon1], [lat2, lon2]], { color: "#047857", weight: 4, dashArray: "8,6" }).addTo(STATE.layers.rutaGroup);
+      L.circleMarker([lat1, lon1], { radius: 8, color: "#fff", weight: 2, fillColor: "#1d4ed8", fillOpacity: 1 })
+        .bindPopup(`<b>Origen A:</b> ${r.hub_origen}`).addTo(STATE.layers.rutaGroup);
+      L.circleMarker([lat2, lon2], { radius: 8, color: "#fff", weight: 2, fillColor: "#047857", fillOpacity: 1 })
+        .bindPopup(`<b>Destino B:</b> ${r.hub_destino}`).addTo(STATE.layers.rutaGroup);
+      STATE.map.fitBounds([[lat1, lon1], [lat2, lon2]], { padding: [50, 50] });
+    }
+    document.getElementById("ruta-resultado").innerHTML = `
+      <div class="radar-item"><strong>Trayecto A &rarr; B:</strong> ${r.hub_origen} &rarr; ${r.hub_destino}</div>
+      <div class="radar-item">Distancia Vial Urbana: <strong class="num">${r.distancia_vial_km} km</strong> (Lineal UTM: ${r.distancia_lineal_km} km)</div>
+      <div class="radar-item">Tiempo Estimado: <strong class="num">${r.tiempo_estimado_min} min</strong> · Gasolina: <strong class="num text-danger">-${fmtMXN(r.costo_gasolina_mxn)}</strong></div>
+      <div class="radar-item">Tarifa Sugerida: <strong class="num">${fmtMXN(r.tarifa_estimada_mxn)}</strong> · <span class="text-emerald"><strong>Neta: ${fmtMXN(r.ganancia_neta_viaje_mxn)}</strong></span></div>
+    `;
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function limpiarRutaMapa() {
+  if (STATE.layers.rutaGroup) STATE.layers.rutaGroup.clearLayers();
+  document.getElementById("ruta-resultado").innerHTML = `<div class="muted-xs">Elige origen y destino para dibujar el trayecto geodésico y su costo neto en el mapa.</div>`;
+}
+
 // ----------------------------------------------------------------------------
-// SIMULADOR 24/7
+// SIMULADOR FISCAL 24/7 + OPTIMIZADOR INVERSO
 // ----------------------------------------------------------------------------
 function initSimuladorUI() {
   const hGrid = document.getElementById("sim-hours-grid");
@@ -648,8 +920,9 @@ function seleccionarPresetHoras(arr, btnEl = null) {
 }
 
 function syncVehiculoRendimiento() {
-  const mapRend = { motocicleta: 35, auto_compacto: 14.5, auto_hibrido: 22, moto_electrica: 75 };
-  document.getElementById("sim-rendimiento").value = mapRend[document.getElementById("sim-vehiculo").value] || 35;
+  const veh = document.getElementById("sim-vehiculo").value;
+  document.getElementById("sim-rendimiento").value = { motocicleta: 35, auto_compacto: 14.5, auto_hibrido: 22, moto_electrica: 75 }[veh] || 35;
+  document.getElementById("sim-mantenimiento").value = { motocicleta: 0.45, auto_compacto: 1.15, auto_hibrido: 0.90, moto_electrica: 0.22 }[veh] || 0.45;
   ejecutarSimulador();
 }
 
@@ -661,6 +934,8 @@ async function ejecutarSimulador() {
       vehiculo: document.getElementById("sim-vehiculo").value,
       rendimiento_km_l: Number(document.getElementById("sim-rendimiento").value || 35),
       precio_gasolina_l: Number(document.getElementById("sim-gasolina").value || 24.5),
+      costo_mantenimiento_km: Number(document.getElementById("sim-mantenimiento").value || 0.45),
+      regimen_fiscal: document.getElementById("sim-regimen").value,
       horas_seleccionadas: Array.from(STATE.selectedHours),
       dias_semana: Array.from(STATE.selectedDays),
       clima_simulado: document.getElementById("sim-clima").value,
@@ -676,14 +951,35 @@ async function ejecutarSimulador() {
 
 function renderSimuladorResultados(res) {
   const rt = res.resumen_turno;
-  document.getElementById("sim-neta-turno").textContent = fmtMXN(rt.ganancia_neta_turno_mxn);
-  document.getElementById("sim-viajes-turno").textContent = `${rt.viajes_estimados_turno} entregas en ${rt.horas_totales} h`;
+  const deducciones = rt.costo_gasolina_mxn + rt.costo_mantenimiento_mxn + rt.retencion_sat_mxn;
+
+  document.getElementById("sim-neta-turno").textContent = fmtMXN(rt.ganancia_neta_libre_mxn);
+  document.getElementById("sim-viajes-turno").textContent = `${rt.viajes_estimados_turno} entregas en ${rt.horas_totales} h (Operativa: ${fmtMXN(rt.ganancia_neta_turno_mxn)})`;
   document.getElementById("sim-mxn-hora").textContent = `${fmtMXN(rt.mxn_por_hora)}/h`;
   document.getElementById("sim-km-turno").textContent = `Recorrido est.: ${rt.km_totales_turno} km`;
-  document.getElementById("sim-gas-turno").textContent = `-${fmtMXN(rt.costo_gasolina_mxn)}`;
-  document.getElementById("sim-comision-turno").textContent = `Comisión plataforma: ${fmtMXN(rt.comision_app_mxn)}`;
+  document.getElementById("sim-gas-turno").textContent = `-${fmtMXN(deducciones)}`;
+  document.getElementById("sim-comision-turno").textContent = `Comisión app: ${fmtMXN(rt.comision_app_mxn)}`;
   document.getElementById("sim-semanal").textContent = fmtMXN(rt.proyeccion_semanal_mxn);
   document.getElementById("sim-mensual").textContent = `Mes (${rt.dias_por_semana}d/sem): ${fmtMXN(rt.proyeccion_mensual_mxn)}`;
+
+  document.getElementById("sim-waterfall").innerHTML = `
+    <div class="wf-row"><span>1. Facturación Cliente Bruta</span><strong class="num">${fmtMXN(rt.facturacion_cliente_mxn)}</strong></div>
+    <div class="wf-row"><span>2. Comisión Plataforma</span><strong class="num text-danger">-${fmtMXN(rt.comision_app_mxn)}</strong></div>
+    <div class="wf-row"><span>3. Combustible Estimado</span><strong class="num text-danger">-${fmtMXN(rt.costo_gasolina_mxn)}</strong></div>
+    <div class="wf-row"><span>4. Desgaste / Mantenimiento Km</span><strong class="num text-danger">-${fmtMXN(rt.costo_mantenimiento_mxn)}</strong></div>
+    <div class="wf-row"><span>5. Retención Fiscal SAT</span><strong class="num text-amber">-${fmtMXN(rt.retencion_sat_mxn)}</strong></div>
+    <div class="wf-row total"><span>Ganancia Libre en Bolsillo / Turno</span><strong class="num text-emerald">${fmtMXN(rt.ganancia_neta_libre_mxn)}</strong></div>
+  `;
+
+  const co = res.comparativa_optima;
+  const signDelta = co.delta_semanal_mxn >= 0 ? "+" : "";
+  document.getElementById("sim-escenario-b").innerHTML = `
+    <div class="wf-row"><span>Referencia Óptima</span><strong>${co.zona_referencia}</strong></div>
+    <div class="wf-row"><span>Ganancia Operativa Escenario Actual</span><strong class="num">${fmtMXN(rt.ganancia_neta_turno_mxn)}</strong></div>
+    <div class="wf-row"><span>Ganancia Operativa Corredor Líder Hub</span><strong class="num text-cobalt">${fmtMXN(co.ganancia_neta_turno_mxn)}</strong></div>
+    <div class="wf-row"><span>Combustible en Estrategia Hub</span><strong class="num">-${fmtMXN(co.costo_gasolina_mxn)}</strong></div>
+    <div class="wf-row total"><span>Diferencial Potencial Semanal (${rt.dias_por_semana} días)</span><strong class="num ${co.delta_semanal_mxn > 0 ? "text-emerald" : "text-cobalt"}">${signDelta}${fmtMXN(co.delta_semanal_mxn)}</strong></div>
+  `;
 
   const horasSel = new Set(res.parametros.horas_seleccionadas);
   makeChart("chart-sim-24h", {
@@ -733,17 +1029,56 @@ function renderSimuladorResultados(res) {
   html += `</tr></thead><tbody>`;
   res.matriz_semanal_7x24.forEach(fila => {
     html += `<tr><td><strong>${fila.dia}</strong></td>`;
-    fila.valores.forEach(val => {
+    fila.valores.forEach((val, hIdx) => {
       const ratio = (val - vMin) / Math.max(vMax - vMin, 1);
       const rCol = Math.round(51 - ratio * 45);
       const gCol = Math.round(65 + ratio * 110);
       const bCol = Math.round(85 + ratio * 15);
-      html += `<td class="hm-cell" style="background:rgb(${rCol},${gCol},${bCol})" title="${fila.dia}: $${val} MXN/h">${Math.round(val)}</td>`;
+      html += `<td class="hm-cell" style="background:rgb(${rCol},${gCol},${bCol})" title="${fila.dia} ${String(hIdx).padStart(2,"0")}:00 — ${fmtMXN(val)}/h" onclick="toast('${fila.dia} ${String(hIdx).padStart(2,"0")}:00 · Proyección ${fmtMXN(val)}/hora')">${Math.round(val)}</td>`;
     });
     html += `</tr>`;
   });
   html += `</tbody></table>`;
   document.getElementById("heatmap-7x24").innerHTML = html;
+}
+
+async function ejecutarOptimizadorMeta() {
+  const meta = Number(document.getElementById("opt-meta-mxn").value || 3500);
+  try {
+    const res = await apiFetch("/api/simulador/optimizar-meta", {
+      method: "POST",
+      body: JSON.stringify({
+        meta_semanal_mxn: meta,
+        plataforma: document.getElementById("sim-plataforma").value,
+        zona: document.getElementById("sim-zona").value,
+        rendimiento_km_l: Number(document.getElementById("sim-rendimiento").value || 35),
+        precio_gasolina_l: Number(document.getElementById("sim-gasolina").value || 24.5),
+        clima_simulado: document.getElementById("sim-clima").value,
+        regimen_fiscal: document.getElementById("sim-regimen").value,
+      }),
+    });
+    STATE.optCache = res;
+    document.getElementById("opt-resultado").innerHTML = `
+      <div class="callout-box" style="margin-top:8px;">
+        <div><strong>Meta ${fmtMXN(res.meta_solicitada_mxn)} alcanzada:</strong> <span class="text-emerald num"><b>${res.horas_totales_requeridas} h</b></span> (${res.dias_recomendados.join(", ")})</div>
+        <div>Total proyectado: <strong class="num">${fmtMXN(res.total_proyectado_mxn)}</strong> · Gasolina: <span class="num">${fmtMXN(res.gasolina_estimada_mxn)}</span></div>
+        <button type="button" class="btn-primary btn-xs" onclick="aplicarHorarioOptimo()">Aplicar Horario Óptimo al Simulador</button>
+      </div>
+    `;
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function aplicarHorarioOptimo() {
+  if (!STATE.optCache) return;
+  STATE.selectedHours = new Set(STATE.optCache.horas_recomendadas);
+  STATE.selectedDays = new Set(STATE.optCache.dias_recomendados);
+  document.querySelectorAll("#sim-hours-grid .hr-btn").forEach((b, h) => b.classList.toggle("on", STATE.selectedHours.has(h)));
+  document.querySelectorAll("#sim-days-grid .day-btn").forEach((b, idx) => b.classList.toggle("on", STATE.selectedDays.has(ALL_DAYS[idx])));
+  document.getElementById("sim-horas-count").textContent = STATE.selectedHours.size;
+  ejecutarSimulador();
+  toast("Horario mínimo óptimo aplicado al simulador.");
 }
 
 async function guardarSimulacionActual() {
@@ -760,19 +1095,11 @@ async function guardarSimulacionActual() {
       method: "POST",
       body: JSON.stringify({
         titulo: `${p.plataforma} · ${p.zona.split(" ")[0]} (${rt.horas_totales}h · ${p.clima_simulado})`,
-        plataforma: p.plataforma,
-        zona: p.zona,
-        vehiculo: p.vehiculo,
-        precio_gasolina: p.precio_gasolina_l,
-        horas_seleccionadas: p.horas_seleccionadas.join(","),
-        dias_semana: p.dias_semana.join(","),
-        clima_simulado: p.clima_simulado,
-        estrategia: p.estrategia_espera,
-        ganancia_bruta_est: rt.ingreso_antes_gasolina_mxn,
-        comision_est: rt.comision_app_mxn,
-        costo_gasolina_est: rt.costo_gasolina_mxn,
-        ganancia_neta_est: rt.ganancia_neta_turno_mxn,
-        mxn_por_hora: rt.mxn_por_hora,
+        plataforma: p.plataforma, zona: p.zona, vehiculo: p.vehiculo,
+        precio_gasolina: p.precio_gasolina_l, horas_seleccionadas: p.horas_seleccionadas.join(","),
+        dias_semana: p.dias_semana.join(","), clima_simulado: p.clima_simulado, estrategia: p.estrategia_espera,
+        ganancia_bruta_est: rt.ingreso_antes_gasolina_mxn, comision_est: rt.comision_app_mxn,
+        costo_gasolina_est: rt.costo_gasolina_mxn, ganancia_neta_est: rt.ganancia_neta_turno_mxn, mxn_por_hora: rt.mxn_por_hora,
       }),
     });
     toast("Simulación guardada en Mi Bitácora.");
@@ -796,7 +1123,7 @@ function exportarSimulacionCSV() {
 }
 
 // ----------------------------------------------------------------------------
-// MI CUENTA Y BITÁCORA
+// MI CUENTA & BITÁCORA PERSONAL
 // ----------------------------------------------------------------------------
 async function cargarVistaBitacora() {
   const wall = document.getElementById("bitacora-guest-wall");
@@ -816,14 +1143,16 @@ async function cargarVistaBitacora() {
   document.getElementById("bit-fecha").value = new Date().toISOString().slice(0, 10);
 
   const [bitRes, simRes] = await Promise.all([apiFetch("/api/bitacora"), apiFetch("/api/simulador/historial")]);
+  STATE.bitacoraData = bitRes;
 
   const acum = bitRes.resumen.ganancia_neta_acumulada;
   const pct = Math.min(100, Math.round((acum / Math.max(u.meta_semanal_mxn, 1)) * 100));
+  const totKm = bitRes.registros.reduce((s, x) => s + Number(x.km_recorridos || 0), 0);
   document.getElementById("bit-acumulado").textContent = `${fmtMXN(acum)} acumulados (${pct}%)`;
   document.getElementById("bit-meta-objetivo").textContent = `Meta: ${fmtMXN(u.meta_semanal_mxn)}`;
   document.getElementById("bit-progress").style.width = `${pct}%`;
   document.getElementById("bit-count").textContent = bitRes.resumen.total_turnos;
-  document.getElementById("bit-hrs").textContent = `${bitRes.resumen.horas_acumuladas} h`;
+  document.getElementById("bit-hrs").textContent = `${bitRes.resumen.horas_acumuladas} h / ${totKm.toFixed(1)} km`;
   document.getElementById("bit-prom").textContent = `${fmtMXN(bitRes.resumen.promedio_mxn_hora)}/h`;
 
   document.querySelector("#tbl-bitacora tbody").innerHTML = bitRes.registros.map(r => `
@@ -836,6 +1165,8 @@ async function cargarVistaBitacora() {
       <td><button class="btn-ghost btn-xs" onclick="eliminarBitacora(${r.id})">Eliminar</button></td>
     </tr>
   `).join("");
+
+  renderBitacoraChart();
 
   const simBox = document.getElementById("lista-simulaciones-guardadas");
   if (!simRes.simulaciones.length) {
@@ -854,6 +1185,46 @@ async function cargarVistaBitacora() {
       </div>
     `).join("");
   }
+}
+
+function renderBitacoraChart() {
+  const b = STATE.bitacoraData;
+  if (!b) return;
+  const ordenados = [...b.registros].reverse();
+  makeChart("chart-bitacora-evolucion", {
+    type: "bar",
+    data: {
+      labels: ordenados.map(r => `${r.fecha} (${r.plataforma})`),
+      datasets: [
+        { label: "Ganancia Neta ($ MXN)", data: ordenados.map(r => r.ganancia_neta), backgroundColor: "#047857", yAxisID: "y", borderRadius: 5 },
+        { label: "MXN / Hora", type: "line", data: ordenados.map(r => Math.round(r.ganancia_neta / Math.max(r.horas_trabajadas, 0.5))), borderColor: "#1d4ed8", yAxisID: "y1", tension: 0.25, borderWidth: 2 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { position: "left", title: { display: true, text: "$ MXN Turno" } },
+        y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "$/Hora" } },
+      },
+    },
+  });
+}
+
+function exportarBitacoraCSV() {
+  if (!STATE.bitacoraData || !STATE.bitacoraData.registros.length) {
+    toast("No hay turnos para exportar.", true);
+    return;
+  }
+  const rows = ["Fecha,Plataforma,Zona,Horas,Km,Bruto_MXN,Gasolina_MXN,Neta_Real_MXN,Notas"];
+  STATE.bitacoraData.registros.forEach(r => {
+    rows.push(`${r.fecha},"${r.plataforma}","${r.zona}",${r.horas_trabajadas},${r.km_recorridos},${r.ingresos_brutos},${r.gasto_gasolina},${r.ganancia_neta},"${(r.notas || "").replace(/"/g, "'")}"`);
+  });
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "bitacora_turnos_rutaoro.csv";
+  link.click();
+  toast("Bitácora exportada en CSV.");
 }
 
 function cargarSimDesdeHistorial(plat, zona, veh, gas, hrsStr, clima, est) {
@@ -948,15 +1319,6 @@ async function cargarIngenieria() {
     </div>
   `).join("");
 
-  document.querySelector("#tbl-roman-roadmap tbody").innerHTML = ing.entregas_roman.map(e => `
-    <tr>
-      <td><strong>${e.entrega}</strong></td>
-      <td class="nowrap"><span class="tag">${e.ponderacion}</span></td>
-      <td><span class="tag ${e.estado.includes("Completado") ? "tag-emerald" : "tag-cobalt"}">${e.estado}</span></td>
-      <td class="muted-xs">${e.logros}</td>
-    </tr>
-  `).join("");
-
   const td = ing.tratamiento_datos;
   document.getElementById("ing-tratamiento-box").innerHTML = `
     <div class="treat-box"><span class="muted-xs">MCAR (distancia_km)</span><strong class="num">${td.mcar_distancia_nulos} imputados</strong><span class="muted-xs">Mediana condicionada por zona</span></div>
@@ -974,12 +1336,26 @@ async function cargarIngenieria() {
         { label: "Después E3 (ms)", data: ing.benchmark_e3.map(b => Math.round(b.tiempo_despues_s * 1000)), backgroundColor: "#047857", borderRadius: 4 },
       ],
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { y: { title: { display: true, text: "Milisegundos (ms)" } } },
-    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { title: { display: true, text: "Milisegundos (ms)" } } } },
   });
+
+  document.querySelector("#tbl-roman-roadmap tbody").innerHTML = ing.entregas_roman.map(e => `
+    <tr>
+      <td class="nowrap"><strong>${e.entrega}</strong></td>
+      <td class="nowrap"><span class="tag">${e.ponderacion}</span></td>
+      <td class="nowrap"><span class="tag ${e.estado.includes("Completado") ? "tag-emerald" : "tag-cobalt"}">${e.estado}</span></td>
+      <td class="muted-xs">${e.logros}</td>
+    </tr>
+  `).join("");
+
+  const traceSel = document.getElementById("ing-trace-select");
+  if (traceSel.children.length === 0) {
+    const opts = ["REG-GIG-0001", "REG-GIG-0002", "REG-GIG-0003", ...(ing.ids_trazables || []).filter(x => !["REG-GIG-0001","REG-GIG-0002"].includes(x))];
+    traceSel.innerHTML = opts.slice(0, 15).map(id => `<option value="${id}">${id}${id === "REG-GIG-0003" ? " (Cuarentena)" : ""}</option>`).join("");
+    inspeccionarRegistroIng("REG-GIG-0001");
+  }
+
+  filtrarEsquemaOro();
 
   document.querySelector("#tbl-bronce-vs-oro tbody").innerHTML = ing.comparativa_bronce_oro.map(r => `
     <tr>
@@ -989,7 +1365,7 @@ async function cargarIngenieria() {
       <td class="num">${r.bronce_ganancia} &rarr; <strong class="text-emerald">${fmtMXN(r.oro_ganancia_neta)}</strong></td>
       <td class="num">${r.bronce_distancia} &rarr; <strong>${r.oro_distancia_km} km</strong></td>
       <td class="muted-xs">${r.hub_utm13n}</td>
-      <td><code>${r.sha256_corto}</code></td>
+      <td class="nowrap"><code>${r.sha256_corto}</code></td>
     </tr>
   `).join("");
 
@@ -1000,6 +1376,91 @@ async function cargarIngenieria() {
       <td class="num text-emerald"><strong>${er.errores_despues_e3}</strong></td>
       <td class="num"><strong>${er.reduccion_pct}%</strong></td>
       <td class="muted-xs">${er.detalle}</td>
+    </tr>
+  `).join("");
+}
+
+async function inspeccionarRegistroIng(idReg) {
+  const rid = (idReg || "").trim();
+  if (!rid) return;
+  document.getElementById("ing-trace-input").value = rid;
+  const box = document.getElementById("ing-trace-result");
+  try {
+    const r = await apiFetch(`/api/ingenieria/registro/${encodeURIComponent(rid)}`);
+    const b = r.bronce;
+    if (r.estado === "cuarentena") {
+      const c = r.cuarentena;
+      box.innerHTML = `
+        <div class="trace-grid">
+          <div class="trace-card">
+            <h4>1. Capa Bronce Cruda (CSV)</h4>
+            <div><b>ID:</b> <code>${b.id_registro}</code></div>
+            <div><b>Plataforma Raw:</b> ${b.plataforma}</div>
+            <div><b>Fecha Raw:</b> ${b.fecha_hora_captura}</div>
+            <div><b>Ganancia Raw:</b> ${b.ganancia_raw}</div>
+            <div><b>Distancia Raw:</b> ${b.distancia_raw}</div>
+          </div>
+          <div class="trace-card" style="border-top:3px solid var(--amber);">
+            <h4>2. Puerta Pandera (BLOQUEADO)</h4>
+            <div><span class="tag tag-danger">ENVIADO A CUARENTENA</span></div>
+            <div><b>Columna Fallo:</b> <code>${c.columna_error}</code></div>
+            <div class="text-danger"><b>Motivo Documentado:</b> ${c.motivo_rechazo}</div>
+          </div>
+          <div class="trace-card" style="opacity:0.7;">
+            <h4>3. Capa Oro Curada</h4>
+            <div class="muted-xs">Registro excluido limpiamente antes de Plata/Oro (0 borrados silenciosos; auditado en <code>rechazos_calidad.parquet</code>).</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const o = r.oro;
+      box.innerHTML = `
+        <div class="trace-grid">
+          <div class="trace-card">
+            <h4>1. Capa Bronce Cruda (CSV)</h4>
+            <div><b>ID:</b> <code>${b.id_registro}</code></div>
+            <div><b>Plataforma Raw:</b> ${b.plataforma}</div>
+            <div><b>Fecha Raw:</b> ${b.fecha_hora_captura}</div>
+            <div><b>Ganancia Raw:</b> ${b.ganancia_raw}</div>
+            <div><b>Distancia Raw:</b> ${b.distancia_raw}</div>
+          </div>
+          <div class="trace-card" style="border-top:3px solid var(--cobalt);">
+            <h4>2. Limpieza E1 + Espacial E2</h4>
+            <div><span class="tag tag-emerald">APROBADO PANDERA</span></div>
+            <div><b>ISO 8601:</b> ${o.fecha_hora}</div>
+            <div><b>Homologada:</b> ${o.plataforma} · ${cleanZoneName(o.zona)}</div>
+            <div><b>Hub UTM-13N:</b> ${o.hub_comercial} (${o.distancia_hub_km} km)</div>
+            <div><b>Espera / Dist:</b> ${o.tiempo_espera_min} min · ${o.distancia_km} km</div>
+          </div>
+          <div class="trace-card" style="border-top:3px solid var(--emerald);">
+            <h4>3. Capa Oro Curada + SHA-256</h4>
+            <div><b>Ganancia Neta:</b> <strong class="text-emerald num">${fmtMXN(o.ganancia_neta)}</strong></div>
+            <div><b>Min-Max Dist. / Z-Score Neta:</b> <span class="num">${o.distancia_minmax}</span> / <span class="num">${o.ganancia_zscore}</span></div>
+            <div style="word-break:break-all;"><b>SHA-256:</b> <code>${o.sha256.slice(0, 32)}...</code></div>
+          </div>
+        </div>
+      `;
+    }
+  } catch (e) {
+    box.innerHTML = `<div class="text-danger muted-sm">${e.message}</div>`;
+  }
+}
+
+function filtrarEsquemaOro() {
+  if (!STATE.ingenieriaData || !STATE.ingenieriaData.esquema_oro) return;
+  const grp = document.getElementById("ing-schema-filter").value;
+  const q = (document.getElementById("ing-schema-search").value || "").trim().toLowerCase();
+  const rows = STATE.ingenieriaData.esquema_oro.filter(c =>
+    (grp === "todas" || c.grupo === grp) && (!q || c.columna.toLowerCase().includes(q))
+  );
+  document.getElementById("ing-schema-count").textContent = rows.length;
+  document.querySelector("#tbl-ing-schema tbody").innerHTML = rows.map(c => `
+    <tr>
+      <td class="nowrap"><code>${c.columna}</code></td>
+      <td class="nowrap"><span class="tag">${c.tipo}</span></td>
+      <td>${c.grupo}</td>
+      <td class="num text-emerald"><strong>${c.nulos}</strong></td>
+      <td class="muted-xs">${c.ejemplo}</td>
     </tr>
   `).join("");
 }
@@ -1032,33 +1493,34 @@ async function cargarEstadistica() {
     </tr>
   `).join("");
 
+  const p24 = STATE.resumenData.pronostico_ganancia_24h;
   makeChart("chart-stat-e1", {
     type: "line",
     data: {
-      labels: STATE.resumenData.pronostico_ganancia_24h.map(x => x.fecha_hora.slice(11, 16)),
+      labels: p24.map(x => x.fecha_hora.slice(11, 16)),
       datasets: [
-        { label: "Pronóstico Holt-Winters", data: STATE.resumenData.pronostico_ganancia_24h.map(x => x.pronostico), borderColor: "#047857", tension: 0.35, borderWidth: 2 },
-        { label: "IC 95% Sup", data: STATE.resumenData.pronostico_ganancia_24h.map(x => x.lim_sup), borderColor: "rgba(180,83,9,0.5)", borderDash: [4,4], pointRadius: 0 },
+        { label: "Holt-Winters ($ MXN)", data: p24.map(x => x.pronostico), borderColor: "#b45309", tension: 0.35, borderWidth: 2 },
+        { label: "IC 95% Superior", data: p24.map(x => x.lim_sup), borderColor: "rgba(4, 120, 87, 0.45)", borderDash: [4, 4], pointRadius: 0 },
+        { label: "IC 95% Inferior", data: p24.map(x => x.lim_inf), borderColor: "rgba(100, 116, 139, 0.45)", borderDash: [4, 4], pointRadius: 0 },
       ],
     },
     options: { responsive: true, maintainAspectRatio: false },
   });
 
-  const turnos = ["Madrugada", "Mañana", "Tarde", "Noche"];
-  const plats = ["Uber", "DiDi", "Mercado Libre Extra"];
-  const colsPlat = { "Uber": "#1d4ed8", "DiDi": "#b45309", "Mercado Libre Extra": "#047857" };
+  const turnosOrden = ["Mañana", "Tarde", "Noche", "Madrugada"];
+  const platsUnicas = ["Uber", "DiDi", "Mercado Libre Extra"];
+  const coloresPlat = { "Uber": "#1d4ed8", "DiDi": "#b45309", "Mercado Libre Extra": "#047857" };
   makeChart("chart-stat-interaccion", {
     type: "line",
     data: {
-      labels: turnos,
-      datasets: plats.map(pl => ({
+      labels: turnosOrden,
+      datasets: platsUnicas.map(pl => ({
         label: pl,
-        borderColor: colsPlat[pl],
-        backgroundColor: colsPlat[pl],
-        tension: 0.2,
+        borderColor: coloresPlat[pl],
         borderWidth: 2,
-        data: turnos.map(t => {
-          const hit = s.e2_interaccion_medias.find(r => r.plataforma === pl && r.turno_horario === t);
+        tension: 0.2,
+        data: turnosOrden.map(tu => {
+          const hit = s.e2_interaccion_medias.find(x => x.plataforma === pl && x.turno_horario === tu);
           return hit ? hit.mean : null;
         }),
       })),
@@ -1066,51 +1528,31 @@ async function cargarEstadistica() {
     options: { responsive: true, maintainAspectRatio: false },
   });
 
-  document.querySelector("#tbl-e2-anova tbody").innerHTML = s.e2_anova_2vias.map(a => `
-    <tr>
-      <td><code>${a[""] || a.Unnamed_0 || Object.values(a)[0]}</code></td>
-      <td class="num nowrap">${Number(a.sum_sq || 0).toFixed(1)}</td>
-      <td class="num nowrap">${a.df}</td>
-      <td class="num nowrap">${a.F !== "" ? Number(a.F).toFixed(3) : "—"}</td>
-      <td class="num nowrap">${a["PR(>F)"] !== "" ? Number(a["PR(>F)"]).toExponential(2) : "—"}</td>
-    </tr>
-  `).join("");
+  document.querySelector("#tbl-e2-anova tbody").innerHTML = s.e2_anova_2vias.map(r => {
+    const fte = r["Unnamed: 0"] ?? r.Fuente ?? "—";
+    const fVal = (r.F === "" || r.F == null || Number.isNaN(Number(r.F))) ? "—" : Number(r.F).toFixed(2);
+    const pv = r["PR(>F)"];
+    const pTxt = (pv === "" || pv == null || Number.isNaN(Number(pv))) ? "—" : Number(pv).toExponential(2);
+    return `
+      <tr>
+        <td><strong>${fte}</strong></td>
+        <td class="num">${Number(r.sum_sq).toFixed(1)}</td>
+        <td class="num">${Number(r.df).toFixed(0)}</td>
+        <td class="num">${fVal}</td>
+        <td class="num">${pTxt}</td>
+      </tr>
+    `;
+  }).join("");
 
   document.querySelector("#tbl-e2-corridas tbody").innerHTML = s.e2_factorial_2_3.map(c => `
     <tr>
-      <td class="num">#${c.Orden_Aleatorizado}</td><td>Bloque ${c.Bloque}</td>
+      <td class="num">${c.Orden_Aleatorizado}</td><td>${c.Bloque}</td>
       <td class="num">${c.A_Vectorizacion}</td><td class="num">${c.B_cKDTree}</td><td class="num">${c.C_ZSTD}</td>
-      <td class="num"><strong>${c.Tiempo_ms} ms</strong></td>
+      <td class="num ${c.Tiempo_ms < 140 ? "text-emerald" : ""}"><strong>${c.Tiempo_ms} ms</strong></td>
     </tr>
   `).join("");
 
-  const colorTurno = { Madrugada: "#64748b", "Mañana": "#d97706", Tarde: "#dc2626", Noche: "#1d4ed8" };
-  makeChart("chart-stat-pca", {
-    type: "scatter",
-    data: {
-      datasets: turnos.map(t => ({
-        label: `Turno ${t}`,
-        backgroundColor: colorTurno[t],
-        pointRadius: 4,
-        data: s.e3_pca_puntos.filter(p => p.turno === t).map(p => ({ x: p.pc1, y: p.pc2, id: p.id, gn: p.ganancia_neta })),
-      })),
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: { title: { display: true, text: "PC1: Índice Operativo (44.1%)" } },
-        y: { title: { display: true, text: "PC2: Ambiente Térmico, Tarifa y Espera (23.5%)" } },
-      },
-      plugins: {
-        tooltip: {
-          callbacks: {
-            label: (ctx) => `${ctx.dataset.label} (${ctx.raw.id}): PC1=${ctx.raw.x}, PC2=${ctx.raw.y} ($${ctx.raw.gn})`,
-          },
-        },
-      },
-    },
-  });
+  renderPCAInteractivo();
 
   document.querySelector("#tbl-e3-mv tbody").innerHTML = s.e3_multivariado_resumen.map(m => {
     const pv = (!m.p_valor || m.p_valor === "N/A") ? "—" : m.p_valor;
@@ -1118,8 +1560,42 @@ async function cargarEstadistica() {
   }).join("");
 }
 
+function renderPCAInteractivo() {
+  const s = STATE.estadisticaData;
+  if (!s) return;
+  const fPlat = document.getElementById("pca-flt-plat")?.value || "todas";
+  const fZona = document.getElementById("pca-flt-zona")?.value || "todas";
+  const pts = s.e3_pca_puntos.filter(p =>
+    (fPlat === "todas" || p.plataforma === fPlat) && (fZona === "todas" || p.zona === fZona)
+  );
+  const cntEl = document.getElementById("pca-flt-count");
+  if (cntEl) cntEl.textContent = `${pts.length} puntos proyectados`;
+
+  const gruposTurno = ["Noche", "Tarde", "Mañana", "Madrugada"];
+  const cTurno = { "Noche": "#b45309", "Tarde": "#047857", "Mañana": "#1d4ed8", "Madrugada": "#7c3aed" };
+  makeChart("chart-stat-pca", {
+    type: "scatter",
+    data: {
+      datasets: gruposTurno.map(tu => ({
+        label: tu,
+        backgroundColor: cTurno[tu],
+        pointRadius: 4,
+        data: pts.filter(p => p.turno === tu).map(p => ({ x: p.pc1, y: p.pc2, id: p.id, gn: p.ganancia_neta })),
+      })),
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: "PC1 · Intensidad Operativa y Recorrido (44.1%)" } },
+        y: { title: { display: true, text: "PC2 · Ambiente Térmico y Espera (23.5%)" } },
+      },
+      plugins: { tooltip: { callbacks: { label: ctx => `${ctx.dataset.label} (${ctx.raw.id}): PC1=${ctx.raw.x}, PC2=${ctx.raw.y} (${fmtMXN(ctx.raw.gn)})` } } },
+    },
+  });
+}
+
 // ----------------------------------------------------------------------------
-// CALIDAD SELLO TDL, LINAJE SHA-256 & DESCARGAS (ISÍS)
+// CALIDAD SELLO TDL, COBERTURA, LINAJE SHA-256 & DESCARGAS (Mtra. Isis)
 // ----------------------------------------------------------------------------
 async function cargarCalidad() {
   if (!STATE.calidadData) STATE.calidadData = await apiFetch("/api/calidad/auditoria");
@@ -1132,6 +1608,15 @@ async function cargarCalidad() {
     const badgeEl = document.querySelector(".sello-badge-main");
     if (badgeEl) badgeEl.textContent = covOk ? "SELLO TDL VERIFICADO" : "SELLO EN REVISIÓN";
   }
+
+  document.querySelector("#tbl-cobertura tbody").innerHTML = c.cobertura_pruebas.map(row => `
+    <tr style="${row.modulo === "TOTAL PROYECTO" ? "font-weight:800; background:var(--surface-2);" : ""}">
+      <td><code>${row.modulo}</code></td>
+      <td class="num">${row.lineas_ejecutables}</td>
+      <td class="num">${row.lineas_cubiertas}</td>
+      <td class="num ${Number(row.cobertura_pct) >= 60 ? "text-emerald" : "text-amber"}"><strong>${row.cobertura_pct}%</strong></td>
+    </tr>
+  `).join("");
 
   makeChart("chart-cal-bench", {
     type: "bar",
@@ -1155,8 +1640,7 @@ async function cargarCalidad() {
       ],
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       scales: {
         y: { position: "left", title: { display: true, text: "Def / hora" } },
         y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "% Retrabajo" } },
@@ -1174,9 +1658,17 @@ async function cargarCalidad() {
   `).join("");
 
   document.getElementById("cuarentena-tot").textContent = c.cuarentena_total;
-  document.querySelector("#tbl-cuarentena tbody").innerHTML = c.cuarentena_muestra.map(q => `
-    <tr><td class="nowrap"><code>${q.id_registro}</code></td><td class="nowrap">${q.plataforma}</td><td>${q.columna_error}</td><td class="text-danger">${q.motivo_rechazo}</td></tr>
-  `).join("");
+  const fltMot = document.getElementById("cua-flt-motivo");
+  if (fltMot.children.length === 1) {
+    const colsUniq = Array.from(new Set(c.cuarentena_muestra.map(q => q.columna_error)));
+    colsUniq.forEach(col => {
+      const opt = document.createElement("option");
+      opt.value = col;
+      opt.textContent = `Columna: ${col}`;
+      fltMot.appendChild(opt);
+    });
+  }
+  filtrarCuarentena();
 
   const sel = document.getElementById("linaje-select");
   if (sel.children.length === 0) {
@@ -1184,6 +1676,15 @@ async function cargarCalidad() {
     document.getElementById("linaje-input").value = c.ids_muestra_linaje[0] || "REG-GIG-0001";
     verificarLinajeSeleccionado(document.getElementById("linaje-input").value);
   }
+}
+
+function filtrarCuarentena() {
+  if (!STATE.calidadData) return;
+  const colFlt = document.getElementById("cua-flt-motivo")?.value || "todos";
+  const rows = STATE.calidadData.cuarentena_muestra.filter(q => colFlt === "todos" || q.columna_error === colFlt);
+  document.querySelector("#tbl-cuarentena tbody").innerHTML = rows.map(q => `
+    <tr><td class="nowrap"><code>${q.id_registro}</code></td><td class="nowrap">${q.plataforma}</td><td class="nowrap">${q.columna_error}</td><td class="text-danger">${q.motivo_rechazo}</td></tr>
+  `).join("");
 }
 
 async function verificarLinajeSeleccionado(idReg) {
@@ -1223,9 +1724,16 @@ async function bootstrap() {
     STATE.resumenData = resumen;
     document.getElementById("hm-viajes").textContent = health.registros_oro;
     document.getElementById("hm-pois").textContent = health.pois_mapa;
+    const pOro = document.getElementById("nav-pill-oro");
+    const pPois = document.getElementById("nav-pill-pois");
+    if (pOro) pOro.textContent = health.registros_oro;
+    if (pPois) pPois.textContent = health.pois_mapa;
+
     const ca = resumen.clima_actual;
     document.getElementById("topbar-weather").textContent =
       `Colima: ${ca.temperatura_c}°C (${ca.descripcion}) · ${health.pois_mapa} POIs OSM`;
+
+    poblarLandingEnVivo(resumen);
   } catch (e) {
     console.error(e);
     document.getElementById("topbar-weather").textContent = "Colima En Línea";
