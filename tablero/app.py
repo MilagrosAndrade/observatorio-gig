@@ -89,10 +89,32 @@ class SimulacionRequest(BaseModel):
     vehiculo: str = "motocicleta"
     rendimiento_km_l: float = Field(default=35.0, ge=5.0, le=120.0)
     precio_gasolina_l: float = Field(default=24.50, ge=15.0, le=40.0)
+    costo_mantenimiento_km: float = Field(default=0.45, ge=0.0, le=10.0)
+    regimen_fiscal: str = "con_rfc"
     horas_seleccionadas: list[int] = Field(default_factory=lambda: [13, 14, 19, 20, 21, 22])
     dias_semana: list[str] = Field(default_factory=lambda: ["Vie", "Sab", "Dom"])
     clima_simulado: str = "soleado"
     estrategia_espera: str = "punto_fijo_hub"
+
+
+class RutaPuntosRequest(BaseModel):
+    lat_origen: float = Field(..., ge=19.0, le=19.5)
+    lon_origen: float = Field(..., ge=-104.0, le=-103.5)
+    lat_destino: float = Field(..., ge=19.0, le=19.5)
+    lon_destino: float = Field(..., ge=-104.0, le=-103.5)
+    vehiculo: str = "motocicleta"
+    rendimiento_km_l: float = Field(default=35.0, ge=5.0, le=120.0)
+    precio_gasolina_l: float = Field(default=24.50, ge=15.0, le=40.0)
+
+
+class MetaOptimizadorRequest(BaseModel):
+    meta_semanal_mxn: float = Field(default=3500.0, ge=500.0, le=30000.0)
+    plataforma: str = "Uber"
+    zona: str = "Tercer Anillo Comercial"
+    rendimiento_km_l: float = Field(default=35.0, ge=5.0, le=120.0)
+    precio_gasolina_l: float = Field(default=24.50, ge=15.0, le=40.0)
+    clima_simulado: str = "soleado"
+    regimen_fiscal: str = "con_rfc"
 
 
 class SimulacionGuardarRequest(BaseModel):
@@ -567,6 +589,112 @@ def recomendar_ubicacion(req: UbicacionRequest):
     }
 
 
+@app.get("/api/dashboard/explorar")
+def explorar_dashboard(
+    plataforma: str = "todas",
+    zona: str = "todas",
+    turno: str = "todos",
+    limit: int = 30,
+):
+    """Filtra en vivo los 390 viajes curados de la Capa Oro para el Centro de Comando."""
+    df = _cargar_oro().copy()
+    sub = df
+    if plataforma != "todas":
+        sub = sub[sub["plataforma"].astype(str) == plataforma]
+    if zona != "todas":
+        sub = sub[sub["zona"].astype(str) == zona]
+    if turno != "todos":
+        sub = sub[sub["turno_horario"].astype(str) == turno]
+
+    if sub.empty:
+        return {
+            "total_filtrado": 0,
+            "kpis": {"ganancia_media": 0.0, "tarifa_media": 0.0, "espera_media": 0.0, "distancia_media": 0.0},
+            "zonas": [],
+            "plataformas": [],
+            "perfil_horario": [],
+            "registros": [],
+        }
+
+    z_agg = (
+        sub.groupby("zona", observed=True)
+        .agg(viajes=("id_registro", "count"), ganancia=("ganancia_neta", "mean"), tarifa=("tarifa_dinamica", "mean"), espera=("tiempo_espera_min", "mean"))
+        .reset_index()
+        .sort_values("ganancia", ascending=False)
+    )
+    p_agg = (
+        sub.groupby("plataforma", observed=True)
+        .agg(viajes=("id_registro", "count"), ganancia=("ganancia_neta", "mean"), tarifa=("tarifa_dinamica", "mean"))
+        .reset_index()
+        .sort_values("ganancia", ascending=False)
+    )
+    h_agg = (
+        sub.groupby("hora", observed=True)
+        .agg(viajes=("id_registro", "count"), ganancia=("ganancia_neta", "mean"))
+        .reset_index()
+        .sort_values("hora")
+    )
+    muestra = sub.head(max(1, min(limit, 80)))
+    registros = [
+        {
+            "id_registro": str(r["id_registro"]),
+            "fecha_hora": str(r["fecha_hora"]),
+            "plataforma": str(r["plataforma"]),
+            "zona": str(r["zona"]),
+            "turno": str(r["turno_horario"]),
+            "distancia_km": round(float(r["distancia_km"]), 2),
+            "tiempo_espera_min": round(float(r["tiempo_espera_min"]), 1),
+            "tarifa_dinamica": round(float(r["tarifa_dinamica"]), 2),
+            "ganancia_neta": round(float(r["ganancia_neta"]), 2),
+            "hub": str(r["hub_comercial_referencia"]),
+        }
+        for _, r in muestra.iterrows()
+    ]
+    return {
+        "total_filtrado": int(len(sub)),
+        "kpis": {
+            "ganancia_media": round(float(sub["ganancia_neta"].mean()), 2),
+            "tarifa_media": round(float(sub["tarifa_dinamica"].mean()), 2),
+            "espera_media": round(float(sub["tiempo_espera_min"].mean()), 1),
+            "distancia_media": round(float(sub["distancia_km"].mean()), 2),
+        },
+        "zonas": [{"zona": str(r["zona"]), "viajes": int(r["viajes"]), "ganancia": round(float(r["ganancia"]), 2), "tarifa": round(float(r["tarifa"]), 2), "espera": round(float(r["espera"]), 1)} for _, r in z_agg.iterrows()],
+        "plataformas": [{"plataforma": str(r["plataforma"]), "viajes": int(r["viajes"]), "ganancia": round(float(r["ganancia"]), 2), "tarifa": round(float(r["tarifa"]), 2)} for _, r in p_agg.iterrows()],
+        "perfil_horario": [{"hora": int(r["hora"]), "viajes": int(r["viajes"]), "ganancia": round(float(r["ganancia"]), 2)} for _, r in h_agg.iterrows()],
+        "registros": registros,
+    }
+
+
+@app.post("/api/mapa/ruta-optima")
+def calcular_ruta_ab(req: RutaPuntosRequest):
+    """Calcula distancia métrica UTM-13N real A -> B, factor vial urbano, gasolina y ganancia sugerida."""
+    pois_info = _cargar_pois_reales()
+    x1, y1 = _TRANSFORMER_UTM13N.transform(req.lon_origen, req.lat_origen)
+    x2, y2 = _TRANSFORMER_UTM13N.transform(req.lon_destino, req.lat_destino)
+    dist_lineal_km = float(np.hypot(x2 - x1, y2 - y1)) / 1000.0
+    dist_vial_km = max(0.3, round(dist_lineal_km * 1.28, 2))
+    tiempo_min = max(3, round((dist_vial_km / 26.0) * 60.0 + 4.0))
+    costo_gas = round((dist_vial_km / req.rendimiento_km_l) * req.precio_gasolina_l, 2)
+    tarifa_base_est = round(38.0 + dist_vial_km * 12.8, 2)
+    neto_est = round(tarifa_base_est - costo_gas, 2)
+
+    _, idx_ori = pois_info["tree_all"].query([[x1, y1]], k=1)
+    _, idx_des = pois_info["tree_all"].query([[x2, y2]], k=1)
+    hub_ori = pois_info["pois"][int(np.atleast_1d(idx_ori)[0])]
+    hub_des = pois_info["pois"][int(np.atleast_1d(idx_des)[0])]
+    return {
+        "distancia_lineal_km": round(dist_lineal_km, 2),
+        "distancia_vial_km": dist_vial_km,
+        "tiempo_estimado_min": tiempo_min,
+        "costo_gasolina_mxn": costo_gas,
+        "tarifa_estimada_mxn": tarifa_base_est,
+        "ganancia_neta_viaje_mxn": neto_est,
+        "hub_origen": hub_ori["nombre"],
+        "hub_destino": hub_des["nombre"],
+        "zona_destino": hub_des["zona"],
+    }
+
+
 # ==============================================================================
 # ENDPOINTS SIMULADOR AVANZADO DE HORARIOS 24/7 + HISTORIAL SQLITE
 # ==============================================================================
@@ -679,6 +807,18 @@ def simular_horarios(req: SimulacionRequest):
     proyeccion_semanal = round(tot_neto_turno * n_dias, 2)
     proyeccion_mensual = round(proyeccion_semanal * 4.3, 2)
 
+    costo_mantenimiento_turno = round(tot_km_turno * req.costo_mantenimiento_km, 2)
+    tasa_sat = {"con_rfc": 0.101, "sin_rfc": 0.36, "exento": 0.0}.get(req.regimen_fiscal, 0.101)
+    retencion_sat_turno = round(tot_conductor_bruto * tasa_sat, 2)
+    ganancia_neta_libre_turno = round(tot_neto_turno - costo_mantenimiento_turno - retencion_sat_turno, 2)
+
+    # Escenario B comparativo: estrategia óptima Punto Fijo Hub en el corredor más rentable
+    curva_opt = _simular_core(df, req.plataforma, "Tercer Anillo Comercial", req.rendimiento_km_l, req.precio_gasolina_l, req.clima_simulado, "punto_fijo_hub")
+    sel_opt = [x for x in curva_opt if x["hora"] in horas]
+    neto_opt_turno = round(sum(x["ganancia_neta_hora_mxn"] for x in sel_opt), 2)
+    gas_opt_turno = round(sum(x["costo_gasolina_mxn"] for x in sel_opt), 2)
+    delta_semanal_opt = round((neto_opt_turno - tot_neto_turno) * n_dias, 2)
+
     # Comparativa cruzada de las 3 plataformas en exactamente el mismo turno
     comparativa_plataformas = []
     for plat in ["Uber", "DiDi", "Mercado Libre Extra"]:
@@ -724,14 +864,60 @@ def simular_horarios(req: SimulacionRequest):
             "ingreso_antes_gasolina_mxn": round(tot_conductor_bruto, 2),
             "costo_gasolina_mxn": round(tot_gas_turno, 2),
             "ganancia_neta_turno_mxn": round(tot_neto_turno, 2),
+            "costo_mantenimiento_mxn": costo_mantenimiento_turno,
+            "retencion_sat_mxn": retencion_sat_turno,
+            "ganancia_neta_libre_mxn": ganancia_neta_libre_turno,
             "mxn_por_hora": round(mxn_hora, 2),
             "proyeccion_semanal_mxn": proyeccion_semanal,
             "proyeccion_mensual_mxn": proyeccion_mensual,
+        },
+        "comparativa_optima": {
+            "zona_referencia": "Tercer Anillo Comercial (Punto Fijo Hub)",
+            "ganancia_neta_turno_mxn": neto_opt_turno,
+            "costo_gasolina_mxn": gas_opt_turno,
+            "delta_semanal_mxn": delta_semanal_opt,
         },
         "curva_24h": curva_24h,
         "comparativa_plataformas": comparativa_plataformas,
         "matriz_semanal_7x24": matriz_semanal,
         "top_5_horas_oro": top_slots[:5],
+    }
+
+
+@app.post("/api/simulador/optimizar-meta")
+def optimizar_meta_semanal(req: MetaOptimizadorRequest):
+    """Optimizador inverso: calcula qué horas y días mínimos elegir para alcanzar una meta semanal."""
+    df = _cargar_oro()
+    curva = _simular_core(df, req.plataforma, req.zona, req.rendimiento_km_l, req.precio_gasolina_l, req.clima_simulado, "punto_fijo_hub")
+    mult_dia = {"Lun": 0.90, "Mar": 0.88, "Mie": 0.93, "Jue": 1.00, "Vie": 1.24, "Sab": 1.31, "Dom": 1.18}
+    slots = []
+    for dia, m_d in mult_dia.items():
+        for c in curva:
+            slots.append({
+                "dia": dia,
+                "hora": c["hora"],
+                "etiqueta": c["etiqueta"],
+                "neto_slot": round(c["ganancia_neta_hora_mxn"] * m_d, 2),
+                "gas_slot": round(c["costo_gasolina_mxn"], 2),
+            })
+    slots.sort(key=lambda s: s["neto_slot"], reverse=True)
+    acum = 0.0
+    elegidos = []
+    for s in slots:
+        if acum >= req.meta_semanal_mxn:
+            break
+        elegidos.append(s)
+        acum += s["neto_slot"]
+    horas_rec = sorted(set(s["hora"] for s in elegidos))[:8] or [13, 14, 19, 20, 21, 22]
+    dias_rec = sorted(set(s["dia"] for s in elegidos), key=lambda d: list(mult_dia.keys()).index(d))
+    return {
+        "meta_solicitada_mxn": req.meta_semanal_mxn,
+        "total_proyectado_mxn": round(acum, 2),
+        "horas_totales_requeridas": len(elegidos),
+        "gasolina_estimada_mxn": round(sum(s["gas_slot"] for s in elegidos), 2),
+        "horas_recomendadas": horas_rec,
+        "dias_recomendados": dias_rec,
+        "top_bloques": elegidos[:10],
     }
 
 
@@ -947,6 +1133,27 @@ def ingenieria_resumen():
         },
     ]
 
+    esquema_oro = []
+    for col in df_oro.columns:
+        dtype_str = str(df_oro[col].dtype)
+        if col.startswith(("distancia_hub", "lat", "lon", "hub_", "densidad_comercios", "indice_accesibilidad")):
+            grupo = "Geoespacial UTM-13N (E2)"
+        elif col.endswith(("_minmax", "_zscore")) or col.startswith(("es_atipico", "flag_atipico", "z_score")):
+            grupo = "Ingeniería & Normalización (E1/E3)"
+        elif col.startswith("linaje_"):
+            grupo = "Trazabilidad & SHA-256 (E2/E3)"
+        elif col in {"categoria_tarifa", "turno_horario", "estado", "region_geografica"}:
+            grupo = "Discretización & Contexto"
+        else:
+            grupo = "Métrica Base Operativa"
+        esquema_oro.append({
+            "columna": col,
+            "tipo": dtype_str,
+            "grupo": grupo,
+            "nulos": int(df_oro[col].isna().sum()),
+            "ejemplo": str(df_oro[col].iloc[0])[:32],
+        })
+
     return {
         "kpis": {
             "registros_bronce": int(len(df_bronce_gig)),
@@ -970,9 +1177,72 @@ def ingenieria_resumen():
         "capas_medallion": capas_medallion,
         "entregas_roman": entregas_roman,
         "comparativa_bronce_oro": comparativa_bronce_oro,
+        "esquema_oro": esquema_oro,
+        "ids_trazables": df_oro["id_registro"].head(30).tolist(),
         "benchmark_e3": _leer_csv_seguro("calidad/benchmark_e3.csv"),
         "reduccion_errores_e3": _leer_csv_seguro("calidad/errores_antes_despues_e3.csv"),
     }
+
+
+@app.get("/api/ingenieria/registro/{id_registro}")
+def inspeccionar_registro_medallion(id_registro: str):
+    """Muestra la transformación paso a paso Bronce -> Plata -> Oro (o Cuarentena) de cualquier ID."""
+    rid = id_registro.strip()
+    df_bronce = pd.read_csv(_ruta("data/bronze/gig_viajes_raw.csv"))
+    b_sub = df_bronce[df_bronce["id_registro"] == rid]
+    if b_sub.empty:
+        raise HTTPException(status_code=404, detail=f"ID '{rid}' no encontrado en Capa Bronce.")
+    b = b_sub.iloc[0].fillna("NULL").to_dict()
+
+    df_cua = pd.read_parquet(_ruta("data/cuarentena/rechazos_calidad.parquet"))
+    c_sub = df_cua[df_cua["id_registro"] == rid]
+    if not c_sub.empty:
+        return {"id_registro": rid, "estado": "cuarentena", "bronce": b, "cuarentena": c_sub.iloc[0].fillna("").to_dict(), "oro": None}
+
+    df_oro = _cargar_oro()
+    o_sub = df_oro[df_oro["id_registro"] == rid]
+    if o_sub.empty:
+        raise HTTPException(status_code=404, detail=f"ID '{rid}' no localizado en Capa Oro ni Cuarentena.")
+    row = o_sub.iloc[0]
+    return {
+        "id_registro": rid,
+        "estado": "oro",
+        "bronce": {k: str(v) for k, v in b.items()},
+        "cuarentena": None,
+        "oro": {
+            "fecha_hora": str(row["fecha_hora"]),
+            "plataforma": str(row["plataforma"]),
+            "zona": str(row["zona"]),
+            "ganancia_neta": round(float(row["ganancia_neta"]), 2),
+            "distancia_km": round(float(row["distancia_km"]), 2),
+            "tiempo_espera_min": round(float(row["tiempo_espera_min"]), 1),
+            "hub_comercial": str(row["hub_comercial_referencia"]),
+            "distancia_hub_km": round(float(row["distancia_hub_cercano_km"]), 3),
+            "distancia_minmax": round(float(row["distancia_km_minmax"]), 4),
+            "ganancia_zscore": round(float(row["ganancia_neta_zscore"]), 4),
+            "sha256": str(row["linaje_checksum_sha256"]),
+        },
+    }
+
+
+@app.get("/api/docs/ver/{doc_key}")
+def leer_documento_observatorio(doc_key: str):
+    """Entrega vista previa de documentación técnica dentro de la app sin descargar archivo."""
+    rutas = {
+        "datasheet": ("Datasheet for Datasets (E3)", "docs/E3/datasheet.md"),
+        "etica": ("Declaración de Ética y Legalidad (E2)", "docs/etica-datos.md"),
+        "auditoria": ("Auditoría Cruzada U4 (ISO 25010/25012)", "docs/E2/auditoria_cruzada.md"),
+        "datapackage": ("Metadata Frictionless datapackage.json", "data/publicado/datapackage.json"),
+    }
+    if doc_key not in rutas:
+        raise HTTPException(status_code=404, detail="Documento no catalogado")
+    titulo, rel = rutas[doc_key]
+    p = _ruta(rel)
+    if not os.path.exists(p):
+        raise HTTPException(status_code=404, detail="Archivo no disponible")
+    with open(p, "r", encoding="utf-8") as f:
+        contenido = f.read()
+    return {"doc_key": doc_key, "titulo": titulo, "ruta": rel, "contenido": contenido[:12000]}
 
 
 # ==============================================================================
