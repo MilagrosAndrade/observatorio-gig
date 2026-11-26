@@ -9,3 +9,5 @@ ID,Fecha,FaseInyeccion,FaseRemocion,TipoDefecto,TiempoReparacion,Descripcion
 8,2026-11-20,E2_Pruebas,E2_Pruebas,Datos,10,"Aislamiento de directorio de cuarentena durante ejecucion de pruebas de linaje para evitar sobreescritura de datos historicos" 
 9,2026-11-23,E3_Codigo,E3_Pruebas,Interfaz,15,"Downcasting directo de ganancia_neta a float32 modificaba representacion decimal al calcular SHA-256 rompiendo verificar_linaje.py; resuelto preservando float64 en ganancia_neta" 
 10,2026-11-23,E3_Codigo,E3_Pruebas,Datos,10,"Coordenadas latitud con valor NaN en lote de prueba evadian desigualdad Python (< 19.10) detonando SchemaError; corregido con mascaras vectorizadas NaN-safe" 
+11,2026-11-26,E4_Plataforma,E4_Pruebas,Interfaz,15,"IndexSizeError en leaflet-heat.js al cambiar de pestana dejando canvas con ancho 0px; solucionado pausando heatmap y validando getSize()>0"
+12,2026-11-26,E4_Plataforma,E4_Pruebas,Interfaz,15,"Desbordamiento horizontal en CSS Grid del simulador/calidad y flotantes float32 sin redondear en JSON; resuelto con min-width:0 y casting round(float)"

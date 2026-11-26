@@ -8,3 +8,4 @@ ID,Fecha,FaseInyeccion,FaseRemocion,TipoDefecto,TiempoReparacion,Descripcion
 7,2026-11-20,E2_Documentacion,E2_Revision,Documentacion,10,"Ajuste de enlaces de lineas en declaracion de etica y legalidad segun terminos de servicio de OpenStreetMap y Open-Meteo" 
 8,2026-11-23,E3_Diseno,E3_Revision,Datos,10,"Columnas crudas distancia_raw y ganancia_raw filtraban 19 celdas nulas a Capa Oro; corregido podando columnas crudas en Oro logrando 100.0% completitud" 
 9,2026-11-24,E3_Pruebas,E3_Revision,Verificacion,15,"Desviacion en normalidad multivariada Henze-Zirkler por colas pesadas en tarifa dinamica pico; mitigado reportando Traza de Pillai robusta junto a Lambda de Wilks en MANOVA" 
+10,2026-11-26,E4_Calidad,E4_Revision,Verificacion,20,"Cobertura medida inicial de 33.05% inferior al umbral 60% del Sello TDL; ampliada suite Pytest con mocks offline e integracion FastAPI alcanzando 60.91%"

@@ -1,0 +1,16 @@
+modulo,lineas_ejecutables,lineas_cubiertas,cobertura_pct
+extractores/base.py,51,38,74.51
+extractores/geo_extractor.py,37,36,97.3
+extractores/osm_colima_live.py,93,68,73.12
+src/pipeline_e1.py,179,110,61.45
+src/pipeline_e2_geo.py,134,48,35.82
+src/pipeline_e3_optimizado.py,231,217,93.94
+src/verificar_linaje.py,57,52,91.23
+src/experimento_factorial_e2.py,169,52,30.77
+src/evaluacion_iso_e2.py,82,78,95.12
+src/analisis_multivariado_e3.py,131,129,98.47
+src/publicar_dataset_e3.py,50,48,96.0
+src/auditoria_sello_tdl_e3.py,38,36,94.74
+tablero/auth_db.py,139,57,41.01
+tablero/app.py,387,114,29.46
+TOTAL PROYECTO,1778,1083,60.91

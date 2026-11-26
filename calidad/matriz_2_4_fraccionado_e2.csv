@@ -1,0 +1,17 @@
+corrida_2_4,A_Vectorizacion,B_cKDTree_Espacial,C_Compresion_ZSTD,D_Cache_Batch,ABC_producto,En_Fraccion_2_4_1,Etiqueta_Tratamiento
+1,-1,-1,-1,-1,-1,True,(1)
+2,-1,-1,-1,1,-1,False,d
+3,-1,-1,1,-1,1,False,c
+4,-1,-1,1,1,1,True,cd
+5,-1,1,-1,-1,1,False,b
+6,-1,1,-1,1,1,True,bd
+7,-1,1,1,-1,-1,True,bc
+8,-1,1,1,1,-1,False,bcd
+9,1,-1,-1,-1,1,False,a
+10,1,-1,-1,1,1,True,ad
+11,1,-1,1,-1,-1,True,ac
+12,1,-1,1,1,-1,False,acd
+13,1,1,-1,-1,-1,True,ab
+14,1,1,-1,1,-1,False,abd
+15,1,1,1,-1,1,False,abc
+16,1,1,1,1,1,True,abcd

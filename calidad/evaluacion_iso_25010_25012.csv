@@ -1,0 +1,14 @@
+norma,caracteristica,metrica,valor_medido,umbral,calificacion,estado
+ISO/IEC 25010,1. Adecuación Funcional,Cobertura de Requerimientos SRS (docs/requerimientos.md),10/10 (100.0%),>= 90%,100,Excelente
+ISO/IEC 25010,2. Eficiencia de Desempeño,Tiempo ETL y ahorro RAM (Experimento E2 / Benchmark E3),0.619 s (2.48x; estr. 50x: 5.29x) | -47.89% RAM,< 2.0 s lote prod.,98,Excelente
+ISO/IEC 25010,3. Compatibilidad,"Interoperabilidad multi-formato (JSON, CSV, Parquet ZSTD, GeoJSON)",5 formatos abiertos + datapackage.json,>= 2 formatos,100,Excelente
+ISO/IEC 25010,4. Capacidad de Interacción,Tablero web comercial + Mapa Folium/Leaflet + Autenticación,SPA Reactivo + API REST < 50 ms,Operativo web,97,Excelente
+ISO/IEC 25010,5. Fiabilidad,Disponibilidad empírica A = MTBF/(MTBF+MTTR),99.43% (MTBF 80.5h),>= 95.0%,99,Excelente
+ISO/IEC 25010,6. Seguridad,Secretos expuestos + Hashing PBKDF2/JWT + LFPDPPP,0 secretos | 0 PII,0 hallazgos críticos,100,Excelente
+ISO/IEC 25010,7. Mantenibilidad,"Modularidad AST, Docstrings y Complejidad Ciclomática",24 módulos | 41.8% docstrings | CC=3.56,CC <= 10,96,Excelente
+ISO/IEC 25010,8. Portabilidad,Reproducibilidad offline + requirements.txt + GitHub Actions CI,100% reproducible en Windows/Ubuntu,CI Verde,100,Excelente
+ISO/IEC 25012,Exactitud Sintáctica y Semántica,"Conformidad Pandera (tipos, rangos geográficos, tarifas [1,5])",100.0% (0 anomalías en Oro),>= 99.0%,100,Excelente
+ISO/IEC 25012,Completitud,Porcentaje de celdas no nulas en Capa Oro Curada,100.0% (0 nulos / 16380 celdas),>= 95.0%,100,Excelente
+ISO/IEC 25012,Consistencia,Unicidad de id_registro + Coherencia aritmética ganancia_neta,Unicidad 100.0% | Aritmética 100.0%,100%,100,Excelente
+ISO/IEC 25012,Credibilidad y Trazabilidad,Registros con linaje URI Bronce + Firma SHA-256 verificable,100.0% (390/390),100%,100,Excelente
+ISO/IEC 25012,Actualidad y Disponibilidad,Frecuencia cron Open-Meteo (6h) + Cache Offline,Cron 0 */6 * * * + Open-Meteo 7d Live,<= 24h desfase,98,Excelente
