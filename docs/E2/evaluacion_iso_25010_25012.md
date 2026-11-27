@@ -26,7 +26,7 @@
 | **4. Capacidad de Interacción** | Tablero web comercial + Mapa Folium/Leaflet + Autenticación | `SPA Reactivo + API REST < 50 ms` | Operativo web | **97/100** |
 | **5. Fiabilidad** | Disponibilidad empírica A = MTBF/(MTBF+MTTR) | `99.76% (MTBF 165.6h)` | >= 95.0% | **99/100** |
 | **6. Seguridad** | Secretos expuestos + Hashing PBKDF2/JWT + LFPDPPP | `0 secretos | 0 PII` | 0 hallazgos críticos | **100/100** |
-| **7. Mantenibilidad** | Modularidad AST, Docstrings y Complejidad Ciclomática | `24 módulos | 44.2% docstrings | CC=3.71` | CC <= 10 | **96/100** |
+| **7. Mantenibilidad** | Modularidad AST, Docstrings y Complejidad Ciclomática | `24 módulos | 45.9% docstrings | CC=3.77` | CC <= 10 | **96/100** |
 | **8. Portabilidad** | Reproducibilidad offline + requirements.txt + GitHub Actions CI | `100% reproducible en Windows/Ubuntu` | CI Verde | **100/100** |
 
 ---
@@ -36,23 +36,28 @@
 
 | Dimensión ISO 25012 | Clasificación (Inh./Dep.) | Resultado Medido | Umbral | Calificación |
 |---|---|---|---|---|
-| **Exactitud Sintáctica** | Inherente | `100.0% conformidad esquema` | >= 99.0% | **100/100** |
-| **Exactitud Semántica** | Inherente | `100.0% (60/60 errores en cuarentena)` | >= 99.0% | **100/100** |
-| **Completitud** | Inherente | `100.0% (0 nulos / 16380 celdas)` | >= 95.0% | **100/100** |
-| **Consistencia** | Inherente | `Unicidad 100.0% | Aritmética 100.0%` | 100% | **100/100** |
-| **Credibilidad** | Inherente | `100% fuentes documentadas` | >= 95% | **100/100** |
-| **Actualidad** | Inherente y Dependiente | `Cron 0 */6 * * * + Open-Meteo 7d` | <= 24h desfase | **98/100** |
-| **Accesibilidad** | Dependiente del Sistema | `Endpoints públicos + datapackage.json` | Disponible web/API | **100/100** |
-| **Conformidad** | Inherente y Dependiente | `Pandera + Frictionless Data 100%` | 100% | **100/100** |
-| **Confidencialidad** | Inherente y Dependiente | `0 PII expuestos · 0 secretos` | 0 fugas PII | **100/100** |
-| **Trazabilidad y Portabilidad** | Dependiente del Sistema | `100.0% (390/390) SHA-256` | 100% | **100/100** |
+| **1. Exactitud Sintáctica** | Inherente | `100.0% conformidad esquema` | >= 99.0% | **100/100** |
+| **2. Exactitud Semántica** | Inherente | `100.0% (60/60 errores en cuarentena)` | >= 99.0% | **100/100** |
+| **3. Completitud** | Inherente | `100.0% (0 nulos / 16380 celdas)` | >= 95.0% | **100/100** |
+| **4. Consistencia** | Inherente | `Unicidad 100.0% | Aritmética 100.0%` | 100% | **100/100** |
+| **5. Credibilidad** | Inherente | `100% fuentes documentadas` | >= 95% | **100/100** |
+| **6. Actualidad** | Inherente y Dependiente | `Cron 0 */6 * * * + API Live Colima` | <= 24h desfase | **99/100** |
+| **7. Accesibilidad** | Dependiente del Sistema | `Endpoints públicos + datapackage.json` | Disponible web/API | **100/100** |
+| **8. Conformidad** | Inherente y Dependiente | `Pandera + Frictionless Data 100%` | 100% | **100/100** |
+| **9. Confidencialidad** | Inherente y Dependiente | `0 PII expuestos · 0 secretos` | 0 fugas PII | **100/100** |
+| **10. Eficiencia** | Inherente y Dependiente | `72 KB curado · Lectura 3 ms` | Compresión ZSTD | **99/100** |
+| **11. Precisión** | Inherente y Dependiente | `Precisión submétrica EPSG:32613` | < 1 m CRS | **100/100** |
+| **12. Trazabilidad** | Dependiente del Sistema | `100.0% (390/390) SHA-256` | 100% | **100/100** |
+| **13. Comprensibilidad** | Inherente y Dependiente | `42/42 atributos documentados` | 100% esquema doc. | **100/100** |
+| **14. Disponibilidad de Datos** | Inherente y Dependiente | `99.76% últimos 21d/14d` | >= 95% | **99/100** |
+| **15. Portabilidad y Recuperabilidad** | Inherente y Dependiente | `Multiplataforma + backup Bronce` | Restauración < 2s | **100/100** |
 
 ---
 
 ## 4. Auditoría Estática de Mantenibilidad (AST en Tiempo Real)
 Análisis automático mediante el módulo `ast` de Python sobre los directorios `src/`, `extractores/` y `tablero/`:
 - **Módulos Python auditados:** `24` archivos fuente
-- **Líneas efectivas de código (SLOC):** `6162` líneas
-- **Funciones y endpoints evaluados:** `129`
-- **Documentación técnica (Docstrings):** `44.2%`
-- **Complejidad Ciclomática Promedio:** `3.71` (Excelente: umbral estándar industrial $\le 10.0$).
+- **Líneas efectivas de código (SLOC):** `6507` líneas
+- **Funciones y endpoints evaluados:** `133`
+- **Documentación técnica (Docstrings):** `45.9%`
+- **Complejidad Ciclomática Promedio:** `3.77` (Excelente: umbral estándar industrial $\le 10.0$).

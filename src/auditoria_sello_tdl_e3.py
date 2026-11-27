@@ -44,18 +44,27 @@ def calcular_retrospectiva_psp() -> pd.DataFrame:
         t_sub = t_all[t_all["Etapa"] == etapa]
         d_sub = d_all[d_all["Etapa"] == etapa]
         min_netos = int(t_sub["TiempoNeto"].sum())
+        min_estimados = int(t_sub["TiempoEstimado"].sum()) if "TiempoEstimado" in t_sub.columns else min_netos
         min_interrup = int(t_sub["TiempoInterrupcion"].sum())
         n_def = int(len(d_sub))
+        rem_rev = int(d_sub["FaseRemocion"].astype(str).str.contains("Revision", case=False, na=False).sum())
+        yield_rev = round((rem_rev / max(n_def, 1)) * 100.0, 1) if n_def > 0 else 100.0
+        err_est = round(((min_netos - min_estimados) / max(min_estimados, 1)) * 100.0, 1) if min_estimados > 0 else 0.0
         min_reparacion = int(d_sub["TiempoReparacion"].sum())
         densidad_hora = round(n_def / max(min_netos / 60.0, 0.01), 2) if min_netos > 0 else 0.0
 
         resumen.append({
             "etapa": etapa,
             "sesiones": int(len(t_sub)),
+            "tiempo_estimado_min": min_estimados,
+            "horas_estimadas": round(min_estimados / 60.0, 2),
             "tiempo_neto_min": min_netos,
             "horas_netas": round(min_netos / 60.0, 2),
+            "error_estimacion_pct": err_est,
             "interrupciones_min": min_interrup,
             "defectos_inyectados": n_def,
+            "removidos_revision": rem_rev,
+            "yield_revision_pct": yield_rev,
             "tiempo_reparacion_min": min_reparacion,
             "defectos_por_hora": densidad_hora,
             "pct_tiempo_en_retrabajo": round((min_reparacion / max(min_netos, 1)) * 100.0, 2),
@@ -70,13 +79,19 @@ def calcular_retrospectiva_psp() -> pd.DataFrame:
         ts = t_all[t_all["Ingeniero"] == nom]
         ds = d_all[d_all["Ingeniero"] == nom]
         mn = int(ts["TiempoNeto"].sum())
+        me = int(ts["TiempoEstimado"].sum()) if "TiempoEstimado" in ts.columns else mn
         mr = int(ds["TiempoReparacion"].sum())
+        rev_p = int(ds["FaseRemocion"].astype(str).str.contains("Revision", case=False, na=False).sum())
         por_persona.append({
             "integrante": nom,
             "sesiones": int(len(ts)),
+            "horas_estimadas": round(me / 60.0, 2),
             "horas_netas": round(mn / 60.0, 2),
+            "error_estimacion_pct": round(((mn - me) / max(me, 1)) * 100.0, 1),
             "interrupciones_min": int(ts["TiempoInterrupcion"].sum()),
             "defectos_registrados": int(len(ds)),
+            "removidos_revision": rev_p,
+            "yield_revision_pct": round((rev_p / max(len(ds), 1)) * 100.0, 1),
             "tiempo_reparacion_min": mr,
             "defectos_por_hora": round(len(ds) / max(mn / 60.0, 0.01), 2),
         })
@@ -143,13 +158,13 @@ def calcular_retrospectiva_psp() -> pd.DataFrame:
     prom_ret = round((tot_rep / max(tot_min, 1)) * 100.0, 2)
 
     filas_psp_md = "\n".join(
-        f"| **{r['etapa']}** | {int(r['sesiones'])} | {r['horas_netas']:.2f} h ({int(r['tiempo_neto_min'])} min) | "
-        f"{int(r['interrupciones_min'])} min | {int(r['defectos_inyectados'])} | {int(r['tiempo_reparacion_min'])} min | "
+        f"| **{r['etapa']}** | {int(r['sesiones'])} | {r['horas_estimadas']:.2f} h | {r['horas_netas']:.2f} h ({r['error_estimacion_pct']:+.1f}%) | "
+        f"{int(r['defectos_inyectados'])} | {int(r['removidos_revision'])} ({r['yield_revision_pct']:.1f}%) | "
         f"**{r['defectos_por_hora']:.2f} def/h** | {r['pct_tiempo_en_retrabajo']:.2f}% |"
         for _, r in df_ret.iterrows()
     )
     filas_persona_md = "\n".join(
-        f"| **{p['integrante']}** | {p['sesiones']} | {p['horas_netas']} h | {p['defectos_registrados']} | {p['tiempo_reparacion_min']} min | {p['defectos_por_hora']} def/h |"
+        f"| **{p['integrante']}** | {p['sesiones']} | {p['horas_estimadas']} h / {p['horas_netas']} h ({p['error_estimacion_pct']:+.1f}%) | {p['defectos_registrados']} | {p['yield_revision_pct']}% | {p['defectos_por_hora']} def/h |"
         for p in por_persona
     )
     filas_sello_md = "\n".join(
@@ -181,13 +196,13 @@ def calcular_retrospectiva_psp() -> pd.DataFrame:
 
 Calculada programáticamente mediante [`src/auditoria_sello_tdl_e3.py`](../../src/auditoria_sello_tdl_e3.py) sobre [`calidad/defectos-*.csv`](../../calidad/defectos-fernando.csv) y [`calidad/tiempo-*.csv`](../../calidad/tiempo-fernando.csv):
 
-| Etapa | Sesiones | Horas Netas | Interrupciones | Defectos Inyectados | Reparación | Densidad (Def/h) | % Retrabajo |
+| Etapa | Sesiones | Est. (h) | Real (h / Desv.) | Defectos | Rem. Revisión (Yield) | Densidad (Def/h) | % Retrabajo |
 |---|---|---|---|---|---|---|---|
 {filas_psp_md}
-| **TOTAL E0–E4** | **{int(df_ret['sesiones'].sum())}** | **{tot_hrs:.2f} h ({tot_min} min)** | **{tot_int} min** | **{tot_def}** | **{tot_rep} min** | **{prom_dens:.2f} def/h** | **{prom_ret:.2f}%** |
+| **TOTAL E0–E4** | **{int(df_ret['sesiones'].sum())}** | **{df_ret['horas_estimadas'].sum():.2f} h** | **{tot_hrs:.2f} h ({((tot_hrs - df_ret['horas_estimadas'].sum()) / max(df_ret['horas_estimadas'].sum(), 0.01))*100:+.1f}%)** | **{tot_def}** | **{int(df_ret['removidos_revision'].sum())} ({(df_ret['removidos_revision'].sum()/max(tot_def,1))*100:.1f}%)** | **{prom_dens:.2f} def/h** | **{prom_ret:.2f}%** |
 
 ### Desglose Individual por Integrante (PSP Personal)
-| Integrante | Sesiones | Horas Netas | Defectos Registrados | Tiempo Reparación | Densidad Promedio |
+| Integrante | Sesiones | Est. / Real (Desv.) | Defectos | Yield Revisión | Densidad Promedio |
 |---|---|---|---|---|---|
 {filas_persona_md}
 

@@ -6,9 +6,9 @@
   "total_corridas_captura": 84,
   "completitud_oro_pct": 100.0,
   "celdas_nulas_oro": 0,
-  "cobertura_tests_pct": 74.99,
-  "lineas_cubiertas": 1508,
-  "lineas_ejecutables": 2011,
+  "cobertura_tests_pct": 75.29,
+  "lineas_cubiertas": 1606,
+  "lineas_ejecutables": 2133,
   "secretos_git": 0,
   "hallazgos_criticos_abiertos": 0,
   "reproducibilidad_pct": 100.0,
@@ -29,7 +29,7 @@
     {
       "criterio": "Cobertura de pruebas automáticas",
       "umbral": ">= 60.0%",
-      "medido": "74.99% (1,508 / 2,011 líneas AST)",
+      "medido": "75.29% (1,606 / 2,133 líneas AST)",
       "cumple": true
     },
     {

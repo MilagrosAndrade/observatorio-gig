@@ -1,3 +1,3 @@
-integrante,sesiones,horas_netas,interrupciones_min,defectos_registrados,tiempo_reparacion_min,defectos_por_hora
-Fernando Benavides Manzo,17,27.08,100,12,160,0.44
-Milagros Andrade,17,27.33,85,10,160,0.37
+integrante,sesiones,horas_estimadas,horas_netas,error_estimacion_pct,interrupciones_min,defectos_registrados,removidos_revision,yield_revision_pct,tiempo_reparacion_min,defectos_por_hora
+Fernando Benavides Manzo,17,26.33,27.08,2.8,100,12,5,41.7,160,0.44
+Milagros Andrade,17,26.5,27.33,3.1,85,10,6,60.0,160,0.37

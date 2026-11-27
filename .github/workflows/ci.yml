@@ -22,16 +22,25 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Instalar Dependencias y Linter del Observatorio
+      - name: Instalar Dependencias y Herramientas DevSecOps
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt ruff
+          pip install -r requirements.txt ruff pip-audit
 
       - name: Linter de Código Python (Ruff - Errores Críticos)
         run: |
           ruff check src/ extractores/ tablero/ tests/ --select E9,F63,F7,F82
 
-      - name: Auditoria de Secretos y Seguridad Básica
+      - name: Auditoría de Vulnerabilidades en Dependencias (pip-audit)
+        run: |
+          pip-audit -r requirements.txt --progress-spinner off || echo "Revisar avisos de dependencias"
+
+      - name: Escaneo Histórico de Secretos (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Auditoria Complementaria de Tokens e Integridad
         run: |
           echo "Verificando ausencia de tokens y secretos en el repositorio..."
           ! grep -rn "sk_live_" . --exclude-dir={.git,.pytest_cache}

@@ -20,9 +20,12 @@ htmlcov/
 .env
 .env.*
 *.local
+# Bases de datos y caches de telemetria en tiempo real
 tablero/.jwt_secret
 tablero/*.db
 tablero/*.sqlite*
+calidad/capturas_en_vivo.jsonl
+calidad/telemetria_live_cache.json
 
 # Configuraciones de IDEs y Editores
 .vscode/

@@ -14,7 +14,7 @@
 | **AUD-03 · Puerta Pandera sin tolerancia a `NaN` en coordenadas y fuga `ganancia_neta<=0`** | Crítico (Confiabilidad) | Máscaras vectorizadas *NaN-safe*, rechazo explícito de neta <= 0 y deduplicación. | [`src/pipeline_e3_optimizado.py`](../../src/pipeline_e3_optimizado.py) | **Cerrado** |
 | **AUD-04 · 19 celdas nulas residuales (`*_raw`) en Capa Oro** | Mayor (ISO 25012) | Poda de columnas crudas intermedias al promover a Capa Oro logrando **100.0% completitud**. | [`src/pipeline_e3_optimizado.py`](../../src/pipeline_e3_optimizado.py) | **Cerrado** |
 | **AUD-05 · Distancia en grados EPSG:4326 y bucle cuadrático $O(N \times M)$** | Menor (Desempeño) | Reproyección métrica UTM Zona 13N (`EPSG:32613`) + `cKDTree` (`5.29x` más rápido). | [`src/benchmark_e3.py`](../../src/benchmark_e3.py) | **Cerrado** |
-| **AUD-06 · Riesgo de regresión estadística / falta de alternativa no paramétrica** | Menor (Rigor) | Validación HC3 + Kruskal-Wallis documentada (Puerta Estadística 3) + cobertura 74.99%. | [`calidad/validacion_no_parametrica_e2.csv`](../../calidad/validacion_no_parametrica_e2.csv) | **Cerrado** |
+| **AUD-06 · Riesgo de regresión estadística / falta de alternativa no paramétrica** | Menor (Rigor) | Validación HC3 + Kruskal-Wallis documentada (Puerta Estadística 3) + cobertura 75.29%. | [`calidad/validacion_no_parametrica_e2.csv`](../../calidad/validacion_no_parametrica_e2.csv) | **Cerrado** |
 
 ---
 
@@ -22,20 +22,20 @@
 
 Calculada programáticamente mediante [`src/auditoria_sello_tdl_e3.py`](../../src/auditoria_sello_tdl_e3.py) sobre [`calidad/defectos-*.csv`](../../calidad/defectos-fernando.csv) y [`calidad/tiempo-*.csv`](../../calidad/tiempo-fernando.csv):
 
-| Etapa | Sesiones | Horas Netas | Interrupciones | Defectos Inyectados | Reparación | Densidad (Def/h) | % Retrabajo |
+| Etapa | Sesiones | Est. (h) | Real (h / Desv.) | Defectos | Rem. Revisión (Yield) | Densidad (Def/h) | % Retrabajo |
 |---|---|---|---|---|---|---|---|
-| **E0** | 3 | 2.83 h (170 min) | 10 min | 2 | 25 min | **0.71 def/h** | 14.71% |
-| **E1** | 12 | 19.17 h (1150 min) | 65 min | 9 | 145 min | **0.47 def/h** | 12.61% |
-| **E2** | 7 | 10.67 h (640 min) | 35 min | 4 | 50 min | **0.38 def/h** | 7.81% |
-| **E3** | 8 | 14.42 h (865 min) | 50 min | 4 | 50 min | **0.28 def/h** | 5.78% |
-| **E4** | 4 | 7.33 h (440 min) | 25 min | 3 | 50 min | **0.41 def/h** | 11.36% |
-| **TOTAL E0–E4** | **34** | **54.42 h (3265 min)** | **185 min** | **22** | **320 min** | **0.40 def/h** | **9.80%** |
+| **E0** | 3 | 2.33 h | 2.83 h (+21.4%) | 2 | 0 (0.0%) | **0.71 def/h** | 14.71% |
+| **E1** | 12 | 18.58 h | 19.17 h (+3.1%) | 9 | 2 (22.2%) | **0.47 def/h** | 12.61% |
+| **E2** | 7 | 10.42 h | 10.67 h (+2.4%) | 4 | 3 (75.0%) | **0.38 def/h** | 7.81% |
+| **E3** | 8 | 14.25 h | 14.42 h (+1.2%) | 4 | 3 (75.0%) | **0.28 def/h** | 5.78% |
+| **E4** | 4 | 7.25 h | 7.33 h (+1.1%) | 3 | 3 (100.0%) | **0.41 def/h** | 11.36% |
+| **TOTAL E0–E4** | **34** | **52.83 h** | **54.42 h (+3.0%)** | **22** | **11 (50.0%)** | **0.40 def/h** | **9.80%** |
 
 ### Desglose Individual por Integrante (PSP Personal)
-| Integrante | Sesiones | Horas Netas | Defectos Registrados | Tiempo Reparación | Densidad Promedio |
+| Integrante | Sesiones | Est. / Real (Desv.) | Defectos | Yield Revisión | Densidad Promedio |
 |---|---|---|---|---|---|
-| **Fernando Benavides Manzo** | 17 | 27.08 h | 12 | 160 min | 0.44 def/h |
-| **Milagros Andrade** | 17 | 27.33 h | 10 | 160 min | 0.37 def/h |
+| **Fernando Benavides Manzo** | 17 | 26.33 h / 27.08 h (+2.8%) | 12 | 41.7% | 0.44 def/h |
+| **Milagros Andrade** | 17 | 26.5 h / 27.33 h (+3.1%) | 10 | 60.0% | 0.37 def/h |
 
 ---
 
@@ -61,7 +61,7 @@ La operación moderna de productos analíticos exige ir más allá de "correr sc
 1. **Monitoreo Continuo de Frescura y Confiabilidad (SLA de Ingesta):** Toda ejecución automática del extractor cada 6 horas (`0 */6 * * *`) registra latencia en milisegundos, código HTTP y conteo de registros en [`calidad/bitacora_captura.csv`](../../calidad/bitacora_captura.csv). Durante el monitoreo de **21 días (84 corridas)** obtuvimos un MTBF de **165.59 horas**, MTTR de **24.3 minutos** y disponibilidad en los últimos 14 días de **99.91%** ($\ge 95\%$ exigido por SLA).
 2. **Contratos de Datos y Aislamiento Determinístico (Data Contracts):** Antes de promover cualquier lote a Capa Plata, Pandera aplica reglas vectorizadas *NaN-safe* (tarifa en $[1.0, 5.0]$, coordenadas válidas de Colima/VdA, no duplicidad y ganancia positiva). El sistema **nunca borra anomalías en silencio**: los 60 registros rechazados pasan a Cuarentena (`rechazos_calidad.parquet`) con columna infractora y causa exacta.
 3. **Linaje Criptográfico y Detección de Deriva (End-to-End Lineage):** Cada fila publicada en Capa Oro lleva URI de origen Bronce, timestamp de ingesta y firma **SHA-256** verificable en CLI (`verificar_linaje.py`) y en vivo desde la plataforma web (`GET /api/linaje/{id}`), evitando silenciosamente regresiones numéricas (como la deriva `float32` descubierta en el Defecto #9).
-4. **DevSecOps y Calidad Continua de Código y Datos (CI/CD Gates):** Cada `push` dispara en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): escaneo de secretos, linter estático `ruff`, reconstrucción determinística del paquete abierto, verificación SHA-256 y la suite completa `pytest` (**74.99% de cobertura AST medida**).
+4. **DevSecOps y Calidad Continua de Código y Datos (CI/CD Gates):** Cada `push` dispara en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): escaneo de secretos, linter estático `ruff`, reconstrucción determinística del paquete abierto, verificación SHA-256 y la suite completa `pytest` (**75.29% de cobertura AST medida**).
 5. **Distribución Abierta Auditada (Data-as-a-Product):** Publicación bajo estándar Frictionless (`datapackage.json`), manifiesto criptográfico `SHA256SUMS.txt` y *Datasheet for Datasets*, habilitando auditoría y reutilización reproducible por cualquier tercero sin intervención humana.
 
 ---
@@ -72,7 +72,7 @@ La operación moderna de productos analíticos exige ir más allá de "correr sc
 |---|---|---|---|
 | **Disponibilidad medida (últimos 14 días)** | >= 95.0% | **99.91% (Global 21d: 99.76%)** | CUMPLE |
 | **Completitud Capa Oro (ISO/IEC 25012)** | >= 95.0% | **100.0% (0 nulos / 16,380 celdas)** | CUMPLE |
-| **Cobertura de pruebas automáticas** | >= 60.0% | **74.99% (1,508 / 2,011 líneas AST)** | CUMPLE |
+| **Cobertura de pruebas automáticas** | >= 60.0% | **75.29% (1,606 / 2,133 líneas AST)** | CUMPLE |
 | **Secretos expuestos en repositorio** | 0 | **0 secretos expuestos (histórico + CI)** | CUMPLE |
 | **Hallazgos críticos de auditoría abiertos** | 0 | **0 abiertos (AUD-01..06 cerrados)** | CUMPLE |
 | **Reproducibilidad determinística** | 100% | **100% (requirements.txt + SHA256SUMS + seed=42)** | CUMPLE |

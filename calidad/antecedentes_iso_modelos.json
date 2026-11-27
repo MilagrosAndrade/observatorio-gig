@@ -1,0 +1,51 @@
+{
+  "antecedentes_normativos": [
+    {
+      "norma": "ISO/IEC 9126 (1991)",
+      "relacion": "Antecesora directa de calidad del producto (6 características)",
+      "aterrizaje": "Base de métricas de eficiencia, fiabilidad y mantenibilidad AST"
+    },
+    {
+      "norma": "ISO/IEC 25000 SQuaRE",
+      "relacion": "Sustituye a 9126 integrando Producto (25010, 8 dim.) y Datos (25012, 15 dim.)",
+      "aterrizaje": "8 atributos de software (98.75/100) y 15 de datos auditados"
+    },
+    {
+      "norma": "ISO 9001:2015",
+      "relacion": "Sistema de Gestión de Calidad basado en procesos y ciclo PHVA",
+      "aterrizaje": "Plan SQA IEEE 730, auditoría cruzada AUD-01..06 y mejora E0->E4"
+    }
+  ],
+  "modelos_proceso": [
+    {
+      "modelo": "ISO 9001:2015",
+      "enfoque": "Enfoque a procesos y ciclo PHVA",
+      "nivel": "Aplicado E0–E4",
+      "brecha": "Automatizar encuesta periódica externa de satisfacción"
+    },
+    {
+      "modelo": "MoProSoft (NMX-I-059)",
+      "enfoque": "Operación DMS y Administración de Proyectos",
+      "nivel": "Nivel 2 (Administrado)",
+      "brecha": "Formalizar alertas push en fallos consecutivos de cron"
+    },
+    {
+      "modelo": "SPICE (ISO/IEC 33000)",
+      "enfoque": "Capacidad por proceso (ENG / SUP.1 SQA)",
+      "nivel": "Nivel 2–3",
+      "brecha": "Separar comité independiente de liberación en producción"
+    },
+    {
+      "modelo": "CMMI-DEV",
+      "enfoque": "Áreas REQM, PP, MA, PPQA, CM, VER y VAL",
+      "nivel": "Nivel 2 (Gestionado)",
+      "brecha": "Completar cobertura de pruebas >85% para Nivel 3 pleno"
+    },
+    {
+      "modelo": "PSP / TSP",
+      "enfoque": "Estimación, logs individuales de tiempo/defectos y revisiones",
+      "nivel": "Activo E0–E4",
+      "brecha": "Mantener checklist previo antes de commit en el 100% de PRs"
+    }
+  ]
+}

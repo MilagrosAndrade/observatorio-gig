@@ -1,6 +1,6 @@
-etapa,sesiones,tiempo_neto_min,horas_netas,interrupciones_min,defectos_inyectados,tiempo_reparacion_min,defectos_por_hora,pct_tiempo_en_retrabajo
-E0,3,170,2.83,10,2,25,0.71,14.71
-E1,12,1150,19.17,65,9,145,0.47,12.61
-E2,7,640,10.67,35,4,50,0.38,7.81
-E3,8,865,14.42,50,4,50,0.28,5.78
-E4,4,440,7.33,25,3,50,0.41,11.36
+etapa,sesiones,tiempo_estimado_min,horas_estimadas,tiempo_neto_min,horas_netas,error_estimacion_pct,interrupciones_min,defectos_inyectados,removidos_revision,yield_revision_pct,tiempo_reparacion_min,defectos_por_hora,pct_tiempo_en_retrabajo
+E0,3,140,2.33,170,2.83,21.4,10,2,0,0.0,25,0.71,14.71
+E1,12,1115,18.58,1150,19.17,3.1,65,9,2,22.2,145,0.47,12.61
+E2,7,625,10.42,640,10.67,2.4,35,4,3,75.0,50,0.38,7.81
+E3,8,855,14.25,865,14.42,1.2,50,4,3,75.0,50,0.28,5.78
+E4,4,435,7.25,440,7.33,1.1,25,3,3,100.0,50,0.41,11.36
