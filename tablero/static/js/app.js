@@ -156,20 +156,130 @@ function toggleTheme() {
   if (STATE.calidadData && document.getElementById("view-calidad").classList.contains("active")) cargarCalidad();
 }
 
+function renderMarkdownHTML(md) {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inlineFmt = txt => esc(txt)
+    .replace(/\\\$/g, "$")
+    .replace(/\$([^$\n]{1,90})\$/g, (_, math) => {
+      const m = math
+        .replace(/\\times/g, "×")
+        .replace(/\\rightarrow/g, "→")
+        .replace(/\\implies/g, "⇒")
+        .replace(/\\le/g, "≤")
+        .replace(/\\ge/g, "≥")
+        .replace(/\\cdot/g, "·")
+        .replace(/\\text\{([^}]*)\}/g, "$1")
+        .replace(/\^\{([^}]*)\}/g, "<sup>$1</sup>")
+        .replace(/_\{([^}]*)\}/g, "<sub>$1</sub>")
+        .replace(/\\Lambda/g, "Λ")
+        .replace(/\\alpha/g, "α")
+        .replace(/\\chi\^2/g, "χ²");
+      return `<i>${m}</i>`;
+    })
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+  const lines = String(md || "").split(/\r?\n/);
+  const out = [];
+  let inList = false;
+  let tableRows = [];
+
+  const flushList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+  const flushTable = () => {
+    if (!tableRows.length) return;
+    const isSep = row => /^\|?(\s*:?-{2,}:?\s*\|)+\s*$/.test(row.trim());
+    const parseCells = row => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+    const clean = tableRows.filter(r => !isSep(r));
+    if (clean.length) {
+      const head = parseCells(clean[0]);
+      out.push(`<table><thead><tr>${head.map(c => `<th>${inlineFmt(c)}</th>`).join("")}</tr></thead><tbody>`);
+      clean.slice(1).forEach(r => {
+        out.push(`<tr>${parseCells(r).map(c => `<td>${inlineFmt(c)}</td>`).join("")}</tr>`);
+      });
+      out.push("</tbody></table>");
+    }
+    tableRows = [];
+  };
+
+  for (const line of lines) {
+    const t = line.trim();
+    if (t.startsWith("|") && t.includes("|")) {
+      flushList();
+      tableRows.push(line);
+      continue;
+    }
+    flushTable();
+    if (!t) { flushList(); continue; }
+    if (/^---+$/.test(t)) { flushList(); out.push("<hr>"); continue; }
+    if (t.startsWith("### ")) { flushList(); out.push(`<h3>${inlineFmt(t.slice(4))}</h3>`); continue; }
+    if (t.startsWith("## ")) { flushList(); out.push(`<h2>${inlineFmt(t.slice(3))}</h2>`); continue; }
+    if (t.startsWith("# ")) { flushList(); out.push(`<h1>${inlineFmt(t.slice(2))}</h1>`); continue; }
+    if (t.startsWith("> ")) { flushList(); out.push(`<blockquote>${inlineFmt(t.slice(2))}</blockquote>`); continue; }
+    if (/^[-*]\s+/.test(t)) {
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`<li>${inlineFmt(t.replace(/^[-*]\s+/, ""))}</li>`);
+      continue;
+    }
+    flushList();
+    out.push(`<p>${inlineFmt(t)}</p>`);
+  }
+  flushTable();
+  flushList();
+  return out.join("\n");
+}
+
 async function verDocumentoModal(docKey) {
   const modal = document.getElementById("doc-modal");
+  const bodyEl = document.getElementById("doc-modal-body");
   document.getElementById("doc-modal-title").textContent = "Cargando documento...";
   document.getElementById("doc-modal-meta").textContent = "Repositorio TDL";
-  document.getElementById("doc-modal-body").textContent = "Consultando artefacto oficial...";
+  bodyEl.innerHTML = "<p class='muted'>Consultando artefacto oficial...</p>";
   modal.style.display = "flex";
   try {
     const res = await apiFetch(`/api/docs/ver/${encodeURIComponent(docKey)}`);
     document.getElementById("doc-modal-title").textContent = res.titulo;
     document.getElementById("doc-modal-meta").textContent = res.ruta;
-    document.getElementById("doc-modal-body").textContent = res.contenido;
+    if (res.ruta.endsWith(".json")) {
+      bodyEl.innerHTML = `<pre class="doc-pre">${res.contenido.replace(/</g, "&lt;")}</pre>`;
+    } else {
+      bodyEl.innerHTML = renderMarkdownHTML(res.contenido);
+    }
   } catch (e) {
-    document.getElementById("doc-modal-body").textContent = e.message;
+    bodyEl.innerHTML = `<p class="text-danger">${e.message}</p>`;
   }
+}
+
+async function sincronizarClimaEnVivo(btnEl) {
+  if (btnEl) btnEl.textContent = "Sync...";
+  try {
+    const r = await apiFetch("/api/telemetria/en-vivo");
+    STATE.resumenData = r;
+    const ca = r.clima_actual;
+    document.getElementById("topbar-weather").textContent =
+      `Colima LIVE: ${ca.temperatura_c}°C (${ca.descripcion}) · ${ca.lluvia_mm}mm`;
+    poblarLandingEnVivo(r);
+    if (document.getElementById("view-dashboard").classList.contains("active")) aplicarFiltrosDashboard();
+    toast(`Telemetría Open-Meteo actualizada (${ca.temperatura_c}°C · ${ca.descripcion}).`);
+  } catch (e) {
+    toast("No se pudo conectar a Open-Meteo; operando con caché local.", true);
+  } finally {
+    if (btnEl) btnEl.textContent = "En Vivo";
+  }
+}
+
+async function aplicarClimaRealSimulador() {
+  if (!STATE.resumenData) STATE.resumenData = await apiFetch("/api/telemetria/en-vivo");
+  const ca = STATE.resumenData.clima_actual || {};
+  let val = "soleado";
+  if ((ca.lluvia_mm || 0) >= 5.0) val = "tormenta";
+  else if (ca.lluvia_activa || (ca.lluvia_mm || 0) > 0.1) val = "lluvia_ligera";
+  else if (String(ca.descripcion || "").toLowerCase().includes("nublado")) val = "nublado";
+  const sel = document.getElementById("sim-clima");
+  if (sel) sel.value = val;
+  ejecutarSimulador();
+  toast(`Clima real de Colima aplicado (${ca.temperatura_c}°C · ${ca.descripcion}).`);
 }
 
 async function inspeccionarLinajeModal(idReg) {
@@ -1602,7 +1712,32 @@ function toggleFiltro24() {
   renderTabla24();
 }
 
-function renderCorrelationHeatmap(rows) {
+function switchMatrixE3(mode, btnEl) {
+  document.getElementById("btn-mat-corr")?.classList.toggle("active", mode === "corr");
+  document.getElementById("btn-mat-cov")?.classList.toggle("active", mode === "cov");
+  const s = STATE.estadisticaData;
+  if (!s) return;
+  const tit = document.getElementById("e3-matrix-title");
+  const muStrip = document.getElementById("e3-mu-strip");
+  if (mode === "cov") {
+    if (tit) tit.textContent = "Matriz de Covarianzas (6 × 6) & Vector de Medias";
+    renderCorrelationHeatmap(s.e3_covarianzas, true);
+    if (muStrip && s.e3_detalle?.vector_medias) {
+      muStrip.style.display = "flex";
+      muStrip.style.flexWrap = "wrap";
+      muStrip.style.gap = "6px";
+      muStrip.innerHTML = s.e3_detalle.vector_medias.map(m =>
+        `<span class="tag tag-cobalt num">μ(${m.variable}) = ${m.media} (±${m.desv_std})</span>`
+      ).join("");
+    }
+  } else {
+    if (tit) tit.textContent = "Matriz de Correlaciones (6 × 6)";
+    if (muStrip) muStrip.style.display = "none";
+    renderCorrelationHeatmap(s.e3_correlaciones, false);
+  }
+}
+
+function renderCorrelationHeatmap(rows, isCov = false) {
   const tbl = document.getElementById("tbl-e3-corr");
   if (!tbl || !rows || !rows.length) return;
   const labels = {
@@ -1619,6 +1754,9 @@ function renderCorrelationHeatmap(rows) {
     const rowName = labels[r["Unnamed: 0"]] || r["Unnamed: 0"];
     const cells = cols.map(c => {
       const val = Number(r[c] || 0);
+      if (isCov) {
+        return `<td class="corr-cell num" style="background:var(--surface-2);">${val.toFixed(2)}</td>`;
+      }
       const abs = Math.min(1, Math.abs(val));
       const bg = val >= 0 ? `rgba(29, 78, 216, ${(0.08 + abs * 0.28).toFixed(2)})` : `rgba(185, 28, 28, ${(0.08 + abs * 0.28).toFixed(2)})`;
       return `<td class="corr-cell num" style="background:${bg};">${val.toFixed(2)}</td>`;
@@ -1691,6 +1829,28 @@ async function cargarEstadistica() {
       },
       options: { responsive: true, maintainAspectRatio: false },
     });
+    const acfEl = document.getElementById("e1-acf-interp");
+    if (acfEl && d1.interpretacion_acf) acfEl.innerHTML = `<div><strong>Lectura ACF/PACF:</strong> ${d1.interpretacion_acf}</div>`;
+  }
+
+  if (d1.descomposicion_serie && d1.descomposicion_serie.length) {
+    makeChart("chart-stat-decomp", {
+      type: "line",
+      data: {
+        labels: d1.descomposicion_serie.map(x => x.hora.slice(5, 16)),
+        datasets: [
+          { label: "Observado ($)", data: d1.descomposicion_serie.map(x => x.observado), borderColor: "rgba(29, 78, 216, 0.55)", borderWidth: 1.5, pointRadius: 0 },
+          { label: "Tendencia", data: d1.descomposicion_serie.map(x => x.tendencia), borderColor: "#b45309", borderWidth: 2.5, pointRadius: 0 },
+          { label: "Componente Estacional", data: d1.descomposicion_serie.map(x => x.estacionalidad), borderColor: "#047857", borderWidth: 1.6, borderDash: [3, 3], pointRadius: 0 },
+        ],
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { maxTicksLimit: 9 } } } },
+    });
+  }
+
+  if (d1.estabilidad_varianza) {
+    const vb = document.getElementById("e1-var-badge");
+    if (vb) vb.textContent = `Levene p = ${d1.estabilidad_varianza.p_valor} (${d1.estabilidad_varianza.estable ? "Varianza Estable" : "Revisar"})`;
   }
 
   if (d1.residuos_ganador && d1.residuos_ganador.length) {
@@ -1797,6 +1957,48 @@ async function cargarEstadistica() {
   `).join("");
   renderTabla24();
 
+  const d2 = s.e2_detalle || {};
+  if (d2.confirmacion_23) {
+    const c2 = d2.confirmacion_23;
+    const s2 = d2.supuestos_23 || {};
+    const callEl = document.getElementById("e2-callout-dinamico");
+    if (callEl) {
+      callEl.innerHTML = `
+        <div><strong>Factorial 2³ (16 corridas + 2 bloques):</strong> Base <code>${c2.base_ms} ms</code> &rarr; Óptimo (+1,+1,+1) <code>${c2.optimo_ms} ms</code> (<strong>-${c2.reduccion_pct}%</strong>) · <strong>Confirmación:</strong> <code>${c2.confirmacion_ms} ms</code>.</div>
+        <div><strong>Supuestos 2³:</strong> Levene bloques <i>p</i> = <strong>${s2.levene_bloques_p}</strong> (homocedástico) · Shapiro-Wilk <i>W</i> = ${s2.shapiro_w} (<i>p</i> = ${s2.shapiro_p}).</div>
+      `;
+    }
+    const badge2 = document.getElementById("e2-conf-badge");
+    if (badge2) badge2.textContent = `Óptimo ${c2.optimo_ms}ms · Conf. ${c2.confirmacion_ms}ms`;
+    const sup2 = document.getElementById("e2-sup-box");
+    if (sup2) sup2.innerHTML = `<div><strong>Tratamiento Ganador:</strong> ${c2.tratamiento_optimo}. Validación Levene bloques <i>p</i> = <strong>${s2.levene_bloques_p}</strong> &gt; 0.05 y confirmación independiente <code>${c2.confirmacion_ms} ms</code>.</div>`;
+  }
+  if (d2.residuos_23 && d2.residuos_23.length) {
+    makeChart("chart-stat-res23", {
+      type: "scatter",
+      data: {
+        datasets: [
+          {
+            label: "Residuos 2³ vs Predicho",
+            data: d2.residuos_23.map(r => ({ x: r.ajustado, y: r.residuo, ord: r.orden })),
+            backgroundColor: d2.residuos_23.map(r => r.bloque === 1 ? "#1d4ed8" : "#047857"),
+            pointRadius: 5,
+          },
+          { type: "line", label: "Cero", data: [{ x: 90, y: 0 }, { x: 430, y: 0 }], borderColor: "#b91c1c", borderDash: [4, 4], pointRadius: 0 },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { x: { title: { display: true, text: "Valor Ajustado (ms)" } }, y: { title: { display: true, text: "Residuo (ms)" } } },
+      },
+    });
+  }
+  if (d2.fraccionado_info?.alias && document.querySelector("#tbl-e2-alias tbody")) {
+    document.querySelector("#tbl-e2-alias tbody").innerHTML = d2.fraccionado_info.alias.map(al => `
+      <tr><td><code>${al.efecto}</code></td><td><code>${al.confundido_con}</code></td><td class="muted-xs">${al.tipo}</td></tr>
+    `).join("");
+  }
+
   // U5: PCA, Scree, Mahalanobis Q-Q, Correlaciones & MANOVA
   renderPCAInteractivo();
 
@@ -1849,7 +2051,18 @@ async function cargarEstadistica() {
     `).join("");
   }
 
-  renderCorrelationHeatmap(s.e3_correlaciones);
+  renderCorrelationHeatmap(s.e3_correlaciones, false);
+
+  const d3 = s.e3_detalle || {};
+  if (d3.mardia && d3.outliers_mahalanobis && document.getElementById("e3-outliers-box")) {
+    const om = d3.outliers_mahalanobis;
+    const md = d3.mardia;
+    document.getElementById("e3-outliers-box").innerHTML = `
+      <div><strong>Normalidad Mardia:</strong> Asimetría <code>b1p=${md.skew_b1p}</code> · Curtosis <code>b2p=${md.kurt_b2p}</code> (<i>p</i> &lt; 0.001) &rarr; respalda usar <strong>Traza de Pillai</strong>.</div>
+      <div><strong>Outliers Mahalanobis (D² &gt; χ²₀.₉₇₅ = ${om.umbral_chi2_975}):</strong> <strong>${om.total_outliers}</strong> registros (${om.pct_outliers}%), ejemplo top: <code>${(om.top_registros[0] || {}).id_registro}</code> (D²=${(om.top_registros[0] || {}).d2_mahalanobis}).</div>
+      <div><strong>¿Por qué MANOVA y no 6 ANOVAs separados?</strong> Evita inflar el Error Tipo I familiar hasta <strong>26.49%</strong> y modela covarianzas conjuntas.</div>
+    `;
+  }
 
   document.querySelector("#tbl-e3-mv tbody").innerHTML = s.e3_multivariado_resumen.map(m => {
     const pv = (!m.p_valor || m.p_valor === "N/A") ? "—" : m.p_valor;
@@ -1868,6 +2081,46 @@ function renderPCAInteractivo() {
   const cntEl = document.getElementById("pca-flt-count");
   if (cntEl) cntEl.textContent = `${pts.length} puntos proyectados`;
 
+  const cargas = s.e3_cargas_pca || [];
+  const biplotPlugin = {
+    id: "biplotVectors",
+    afterDatasetsDraw(chart) {
+      if (!cargas.length) return;
+      const { ctx, scales: { x, y } } = chart;
+      if (!x || !y) return;
+      const x0 = x.getPixelForValue(0);
+      const y0 = y.getPixelForValue(0);
+      const lblMap = {
+        ganancia_neta: "Ganancia",
+        tarifa_dinamica: "Tarifa",
+        distancia_km: "Distancia",
+        duracion_min: "Duración",
+        tiempo_espera_min: "Espera",
+        temperatura_c: "Temp.",
+      };
+      ctx.save();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.font = "bold 11px Inter, sans-serif";
+      cargas.forEach(c => {
+        const vx = Number(c.PC1 || 0) * 3.1;
+        const vy = Number(c.PC2 || 0) * 3.1;
+        const px = x.getPixelForValue(vx);
+        const py = y.getPixelForValue(vy);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(lblMap[c.variable] || c.variable, px + 5, py - 4);
+      });
+      ctx.restore();
+    },
+  };
+
   const gruposTurno = ["Noche", "Tarde", "Mañana", "Madrugada"];
   const cTurno = { "Noche": "#b45309", "Tarde": "#047857", "Mañana": "#1d4ed8", "Madrugada": "#7c3aed" };
   makeChart("chart-stat-pca", {
@@ -1880,11 +2133,12 @@ function renderPCAInteractivo() {
         data: pts.filter(p => p.turno === tu).map(p => ({ x: p.pc1, y: p.pc2, id: p.id, gn: p.ganancia_neta })),
       })),
     },
+    plugins: [biplotPlugin],
     options: {
       responsive: true, maintainAspectRatio: false,
       scales: {
         x: { title: { display: true, text: "PC1 · Intensidad Operativa y Recorrido (44.1%)" } },
-        y: { title: { display: true, text: "PC2 · Ambiente Térmico y Espera (23.5%)" } },
+        y: { title: { display: true, text: "PC2 · Ambiente Térmico y Demanda (23.5%)" } },
       },
       plugins: { tooltip: { callbacks: { label: ctx => `${ctx.dataset.label} (${ctx.raw.id}): PC1=${ctx.raw.x}, PC2=${ctx.raw.y} (${fmtMXN(ctx.raw.gn)})` } } },
     },
@@ -1894,6 +2148,27 @@ function renderPCAInteractivo() {
 // ----------------------------------------------------------------------------
 // CALIDAD SELLO TDL, COBERTURA, LINAJE SHA-256 & DESCARGAS (Mtra. Isis)
 // ----------------------------------------------------------------------------
+async function ejecutarDemoVivoPandera(incluirCorrupto) {
+  const box = document.getElementById("demo-vivo-resultado");
+  if (box) box.innerHTML = `<span class="muted">Consultando Open-Meteo Colima y validando contrato Pandera...</span>`;
+  try {
+    const res = await apiFetch(`/api/demo/ingestar-en-vivo?incluir_corrupto=${incluirCorrupto}`, { method: "POST" });
+    const ok = res.aprobados_oro[0];
+    const cua = res.enviados_cuarentena[0];
+    box.innerHTML = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <span class="tag tag-emerald">${res.fuente}</span>
+        <span class="tag tag-cobalt num">Latencia: ${res.latencia_total_ms} ms</span>
+        <span class="tag num">Colima Real: ${res.temperatura_c}°C · Lluvia ${res.lluvia_mm}mm</span>
+      </div>
+      ${ok ? `<div class="text-emerald"><strong>APROBADO A ORO:</strong> <code>${ok.id_registro}</code> (${ok.plataforma}, Tarifa ${ok.tarifa_dinamica}x, Neta ${fmtMXN(ok.ganancia_neta)}) · SHA-256 <code>${ok.sha256.slice(0, 18)}...</code></div>` : ""}
+      ${cua ? `<div class="text-danger" style="margin-top:4px;"><strong>BLOQUEADO A CUARENTENA:</strong> <code>${cua.id_registro}</code> · Motivos Pandera: <code>${(cua.motivos_rechazo || []).join(" | ")}</code></div>` : ""}
+    `;
+  } catch (e) {
+    if (box) box.innerHTML = `<span class="text-danger">${e.message}</span>`;
+  }
+}
+
 async function cargarCalidad() {
   if (!STATE.calidadData) STATE.calidadData = await apiFetch("/api/calidad/auditoria");
   const c = STATE.calidadData;
@@ -1987,6 +2262,37 @@ async function cargarCalidad() {
     </tr>
   `).join("");
 
+  const iso25010 = c.iso_evaluacion.filter(i => i.norma === "ISO/IEC 25010");
+  if (iso25010.length) {
+    makeChart("chart-cal-iso-radar", {
+      type: "radar",
+      data: {
+        labels: iso25010.map(i => i.caracteristica.replace(/^\d+\.\s*/, "")),
+        datasets: [{
+          label: "ISO/IEC 25010 (Calificación / 100)",
+          data: iso25010.map(i => Number(i.calificacion)),
+          borderColor: "#047857", backgroundColor: "rgba(4, 120, 87, 0.16)", borderWidth: 2, pointRadius: 4,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { r: { min: 85, max: 100, ticks: { stepSize: 5 } } },
+      },
+    });
+  }
+
+  const ant = c.antecedentes_modelos || {};
+  if (ant.antecedentes_normativos && document.querySelector("#tbl-cal-antecedentes tbody")) {
+    document.querySelector("#tbl-cal-antecedentes tbody").innerHTML = ant.antecedentes_normativos.map(a => `
+      <tr><td><strong>${a.norma}</strong></td><td class="muted-xs">${a.relacion}</td><td class="muted-xs">${a.aterrizaje}</td></tr>
+    `).join("");
+  }
+  if (ant.modelos_proceso && document.querySelector("#tbl-cal-modelos tbody")) {
+    document.querySelector("#tbl-cal-modelos tbody").innerHTML = ant.modelos_proceso.map(m => `
+      <tr><td><strong>${m.modelo}</strong></td><td class="muted-xs">${m.enfoque}</td><td><span class="tag tag-cobalt">${m.nivel}</span></td><td class="muted-xs">${m.brecha}</td></tr>
+    `).join("");
+  }
+
   document.querySelector("#tbl-cobertura tbody").innerHTML = c.cobertura_pruebas.map(row => `
     <tr style="${row.modulo === "TOTAL PROYECTO" ? "font-weight:800; background:var(--surface-2);" : ""}">
       <td><code>${row.modulo}</code></td>
@@ -2008,39 +2314,38 @@ async function cargarCalidad() {
     `).join("");
   }
 
-  // Subtab 3: PSP E0-E4 + Individual
+  // Subtab 3: PSP E0-E4 + Individual + Rendimiento Revisiones
   makeChart("chart-cal-psp", {
     type: "line",
     data: {
       labels: c.psp_retrospectiva.map(p => p.etapa),
       datasets: [
         { label: "Densidad Defectos / Hora", data: c.psp_retrospectiva.map(p => p.defectos_por_hora), borderColor: "#b45309", yAxisID: "y", tension: 0.25, borderWidth: 2 },
-        { label: "% Tiempo en Retrabajo", data: c.psp_retrospectiva.map(p => p.pct_tiempo_en_retrabajo), borderColor: "#1d4ed8", yAxisID: "y1", tension: 0.25, borderWidth: 2 },
+        { label: "Yield de Revisión (%)", data: c.psp_retrospectiva.map(p => p.yield_revision_pct), borderColor: "#047857", yAxisID: "y1", tension: 0.25, borderWidth: 2 },
+        { label: "% Tiempo en Retrabajo", data: c.psp_retrospectiva.map(p => p.pct_tiempo_en_retrabajo), borderColor: "#1d4ed8", borderDash: [4, 4], yAxisID: "y1", tension: 0.25, borderWidth: 1.8 },
       ],
     },
     options: {
       responsive: true, maintainAspectRatio: false,
       scales: {
         y: { position: "left", title: { display: true, text: "Def / hora" } },
-        y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "% Retrabajo" } },
+        y1: { position: "right", min: 0, max: 105, grid: { drawOnChartArea: false }, title: { display: true, text: "% Yield / Retrabajo" } },
       },
     },
   });
 
   if (c.psp_por_integrante && document.querySelector("#tbl-cal-psp-miembro tbody")) {
-    document.querySelector("#tbl-cal-psp-miembro tbody").innerHTML = c.psp_por_integrante.map(m => {
-      const pctRet = m.horas_netas ? ((Number(m.tiempo_reparacion_min) / (Number(m.horas_netas) * 60)) * 100).toFixed(1) : "—";
-      return `
-        <tr>
-          <td><strong>${m.integrante}</strong></td>
-          <td class="num">${m.sesiones}</td>
-          <td class="num">${m.horas_netas} h</td>
-          <td class="num">${m.defectos_registrados}</td>
-          <td class="num text-emerald"><strong>${m.defectos_por_hora}</strong></td>
-          <td class="num">${pctRet}%</td>
-        </tr>
-      `;
-    }).join("");
+    document.querySelector("#tbl-cal-psp-miembro tbody").innerHTML = c.psp_por_integrante.map(m => `
+      <tr>
+        <td><strong>${m.integrante}</strong></td>
+        <td class="num">${m.sesiones}</td>
+        <td class="num">${m.horas_estimadas} / ${m.horas_netas} h</td>
+        <td class="num">${Number(m.error_estimacion_pct) >= 0 ? "+" : ""}${m.error_estimacion_pct}%</td>
+        <td class="num">${m.defectos_registrados}</td>
+        <td class="num text-cobalt"><strong>${m.yield_revision_pct}%</strong></td>
+        <td class="num text-emerald"><strong>${m.defectos_por_hora}</strong></td>
+      </tr>
+    `).join("");
   }
 
   if (document.querySelector("#tbl-cal-psp-etapas tbody")) {
@@ -2048,9 +2353,11 @@ async function cargarCalidad() {
       <tr>
         <td><span class="tag">${p.etapa}</span></td>
         <td class="num">${p.sesiones}</td>
+        <td class="num">${p.horas_estimadas} h</td>
         <td class="num">${p.horas_netas} h</td>
-        <td class="num">${p.interrupciones_min} min</td>
+        <td class="num">${Number(p.error_estimacion_pct) >= 0 ? "+" : ""}${p.error_estimacion_pct}%</td>
         <td class="num">${p.defectos_inyectados}</td>
+        <td class="num text-cobalt">${p.removidos_revision} (${p.yield_revision_pct}%)</td>
         <td class="num text-emerald"><strong>${p.defectos_por_hora}</strong></td>
         <td class="num">${p.pct_tiempo_en_retrabajo}%</td>
       </tr>
@@ -2132,7 +2439,7 @@ async function bootstrap() {
 
     const ca = resumen.clima_actual;
     document.getElementById("topbar-weather").textContent =
-      `Colima: ${ca.temperatura_c}°C (${ca.descripcion}) · ${health.pois_mapa} POIs OSM`;
+      `Colima LIVE: ${ca.temperatura_c}°C (${ca.descripcion}) · ${ca.lluvia_mm}mm`;
 
     poblarLandingEnVivo(resumen);
   } catch (e) {

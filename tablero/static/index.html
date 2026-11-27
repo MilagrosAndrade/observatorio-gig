@@ -93,6 +93,7 @@
           <div class="telemetry-chip">
             <span class="status-dot"></span>
             <span id="topbar-weather">Telemetría Colima: cargando...</span>
+            <button type="button" class="btn-outline btn-xs" style="padding:2px 7px; font-size:0.68rem;" onclick="sincronizarClimaEnVivo(this)" title="Consultar Open-Meteo en vivo">En Vivo</button>
           </div>
         </div>
 
@@ -721,7 +722,10 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Condición Climática</label>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label style="margin:0;">Condición Climática</label>
+                    <button type="button" class="btn-outline btn-xs" style="padding:2px 6px; font-size:0.66rem;" onclick="aplicarClimaRealSimulador()">Usar Clima Real</button>
+                  </div>
                   <select id="sim-clima" onchange="ejecutarSimulador()">
                     <option value="soleado">Despejado Colima</option>
                     <option value="nublado">Nublado (+6% demanda)</option>
@@ -1149,11 +1153,22 @@
             <div class="grid-2">
               <div class="card">
                 <div class="card-head"><h3>Autocorrelación Simple y Parcial (ACF / PACF · Lags 1–24)</h3><span class="tag tag-cobalt">Ciclo 24h</span></div>
-                <div class="chart-box"><canvas id="chart-stat-acf"></canvas></div>
+                <div class="chart-box" style="height:230px;"><canvas id="chart-stat-acf"></canvas></div>
+                <div class="callout-box" id="e1-acf-interp" style="margin-top:8px;">Cargando interpretación ACF/PACF...</div>
               </div>
               <div class="card">
-                <div class="card-head"><h3>Residuos del Modelo &amp; Selección ARIMA (AIC / BIC)</h3><span class="tag">Diagnóstico</span></div>
-                <div class="chart-box" style="height:190px; margin-bottom:10px;"><canvas id="chart-stat-resid"></canvas></div>
+                <div class="card-head"><h3>Descomposición Aditiva (Real vs Tendencia vs Estacionalidad)</h3><span class="tag tag-emerald">Últimas 72h</span></div>
+                <div class="chart-box" style="height:290px;"><canvas id="chart-stat-decomp"></canvas></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Residuos Holt-Winters &amp; Estabilidad de Varianza</h3><span class="tag tag-emerald" id="e1-var-badge">Estable</span></div>
+                <div class="chart-box" style="height:210px;"><canvas id="chart-stat-resid"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Selección ARIMA `(p,d,q)` por Criterio Akaike (AIC / BIC)</h3><span class="tag">Grid Search</span></div>
                 <div class="table-wrap table-auto">
                   <table class="data-table" id="tbl-e1-arima">
                     <thead><tr><th>Candidato ARIMA / SARIMA</th><th>AIC</th><th>BIC</th></tr></thead>
@@ -1213,11 +1228,28 @@
                 <div class="table-wrap"><table class="data-table" id="tbl-e2-corridas"><thead><tr><th>Orden</th><th>Bloque</th><th>A: Vect</th><th>B: cKDTree</th><th>C: ZSTD</th><th>Tiempo (ms)</th></tr></thead><tbody></tbody></table></div>
               </div>
               <div class="card">
+                <div class="card-head"><h3>Diagnóstico de Residuos 2³ (Supuestos ANOVA) &amp; Confirmación</h3><span class="tag tag-emerald" id="e2-conf-badge">Confirmado</span></div>
+                <div class="chart-box" style="height:210px;"><canvas id="chart-stat-res23"></canvas></div>
+                <div class="callout-box" id="e2-sup-box" style="margin-top:8px;">Cargando diagnóstico de residuos...</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
                 <div class="card-head">
                   <h3>Diseño 2⁴ vs Fraccionado 2⁴⁻¹ (I = ABCD)</h3>
                   <button type="button" class="btn-outline btn-xs" id="btn-frac-toggle" onclick="toggleFiltro24()">Solo Fracción 2⁴⁻¹ (8)</button>
                 </div>
                 <div class="table-wrap"><table class="data-table" id="tbl-e2-24"><thead><tr><th>Run</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Etiqueta</th><th>En Fracción 2⁴⁻¹</th></tr></thead><tbody></tbody></table></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Estructura de Alias y Resolución IV (2⁴⁻¹ · I = ABCD)</h3><span class="tag tag-cobalt">50% Ahorro</span></div>
+                <div class="table-wrap table-auto">
+                  <table class="data-table" id="tbl-e2-alias">
+                    <thead><tr><th>Efecto</th><th>Confundido Con (Alias)</th><th>Nivel de Resolución</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1276,20 +1308,27 @@
 
             <div class="grid-2">
               <div class="card">
-                <div class="card-head"><h3>Matriz de Correlaciones (6 &times; 6)</h3></div>
+                <div class="card-head">
+                  <h3 id="e3-matrix-title">Matriz de Correlaciones (6 &times; 6)</h3>
+                  <div class="billing-switch">
+                    <button type="button" class="bill-btn active" id="btn-mat-corr" onclick="switchMatrixE3('corr', this)">Correlaciones</button>
+                    <button type="button" class="bill-btn" id="btn-mat-cov" onclick="switchMatrixE3('cov', this)">Covarianzas &amp; Medias</button>
+                  </div>
+                </div>
                 <div class="table-wrap table-auto">
                   <table class="data-table" id="tbl-e3-corr"><thead></thead><tbody></tbody></table>
                 </div>
+                <div id="e3-mu-strip" style="margin-top:10px; display:none;"></div>
               </div>
               <div class="card">
-                <div class="card-head"><h3>Resultados MANOVA, Box's M &amp; Normalidad Multivariada</h3></div>
+                <div class="card-head"><h3>MANOVA (4 Criterios), Mardia &amp; Outliers Mahalanobis</h3></div>
                 <div class="table-wrap">
                   <table class="data-table" id="tbl-e3-mv">
                     <thead><tr><th>Técnica</th><th>Estadístico</th><th>Valor</th><th>p-valor</th><th>Interpretación</th></tr></thead>
                     <tbody></tbody>
                   </table>
                 </div>
-                <div class="callout-box">
+                <div class="callout-box" id="e3-outliers-box">
                   <div><strong>¿Por qué MANOVA y no 6 ANOVAs separados?</strong> Evita inflar el Error Tipo I familiar hasta <strong>26.49%</strong> y modela la covarianza conjunta entre tarifa, espera, distancia, temperatura y ganancia.</div>
                 </div>
               </div>
@@ -1304,7 +1343,7 @@
           <div class="page-head">
             <div>
               <h2>Calidad en Sistemas de Información · Mtra. Isis (IFC-1008)</h2>
-              <p class="muted">Auditoría Sello TDL 6/6, Fiabilidad 21 días (84 corridas), ISO/IEC 25010 &amp; 25012 (10 dimensiones), Mantenibilidad AST, PSP E0–E4, Linaje SHA-256 y Visor E1–E4.</p>
+              <p class="muted">Auditoría Sello TDL 6/6, Demo en Vivo Pandera, Fiabilidad 21 días (84 corridas), ISO/IEC 25010 (8) &amp; 25012 (15 dimensiones), AST, PSP E0–E4, MoProSoft/CMMI y Visor E1–E4.</p>
             </div>
           </div>
 
@@ -1327,8 +1366,22 @@
             <button class="subtab" onclick="switchTabPane('cal', 'cal-linaje', this)">Linaje SHA-256, Cuarentena &amp; Docs</button>
           </div>
 
-          <!-- SUBTAB 1: SELLO TDL, FIABILIDAD 21D & BENCHMARK -->
+          <!-- SUBTAB 1: SELLO TDL, DEMO EN VIVO PANDERA, FIABILIDAD 21D & BENCHMARK -->
           <div id="cal-sello" class="cal-pane active">
+            <div class="demo-gate-box">
+              <div class="card-head" style="margin-bottom:8px;">
+                <div>
+                  <strong>Demo en Vivo · Captura Real Open-Meteo + Puerta de Calidad Pandera</strong>
+                  <div class="muted-xs">Prueba la ingesta en tiempo real desde la API de Colima pasando contrato Pandera o simula un registro anómalo hacia Cuarentena sin alterar datos curados.</div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn-emerald btn-sm" onclick="ejecutarDemoVivoPandera(false)">Capturar Dato Real &rarr; Oro</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="ejecutarDemoVivoPandera(true)">Simular Lote con Anomalía &rarr; Cuarentena</button>
+                </div>
+              </div>
+              <div id="demo-vivo-resultado" class="demo-gate-result muted-xs">Haz clic en un botón para ejecutar una ingesta real verificada por Pandera en vivo...</div>
+            </div>
+
             <div class="stat-kpi-strip">
               <div class="stat-mini"><span>Corridas Captura (21d)</span><strong class="num" id="cal-kpi-runs">84 (81 OK / 3 FAIL)</strong></div>
               <div class="stat-mini"><span>MTBF Medido</span><strong class="num text-emerald" id="cal-kpi-mtbf">165.59 h</strong></div>
@@ -1364,8 +1417,8 @@
 
             <div class="grid-2">
               <div class="card">
-                <div class="card-head"><h3>Evaluación ISO/IEC 25010 (98.8/100) &amp; ISO/IEC 25012 (99.8/100 · 10 Dim.)</h3></div>
-                <div class="table-wrap"><table class="data-table" id="tbl-iso"><thead><tr><th>Norma</th><th>Característica / Dimensión</th><th>Resultado Medido</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
+                <div class="card-head"><h3>Radar de Producto ISO/IEC 25010 (8 Ejes · Promedio 98.8/100)</h3><span class="tag tag-emerald">SQuaRE</span></div>
+                <div class="chart-box" style="height:290px;"><canvas id="chart-cal-iso-radar"></canvas></div>
               </div>
               <div class="card">
                 <div class="card-head"><h3>Cobertura Real de Pruebas por Módulo (&ge;60% Sello TDL)</h3></div>
@@ -1374,39 +1427,64 @@
             </div>
 
             <div class="card">
-              <div class="card-head"><h3>Trazabilidad de Hallazgos Cerrados (Auditoría Cruzada AUD-01 a AUD-06)</h3><span class="tag tag-emerald">0 Críticos Abiertos</span></div>
-              <div class="table-wrap table-auto"><table class="data-table" id="tbl-cal-audit"><thead><tr><th>ID</th><th>Norma / Alcance</th><th>Acción Correctiva Verificada</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody></tbody></table></div>
+              <div class="card-head"><h3>Matriz Completa ISO/IEC 25010 (8) &amp; ISO/IEC 25012 (15 Dimensiones de Datos · 99.8/100)</h3><span class="tag tag-cobalt">23 Métricas Auditadas</span></div>
+              <div class="table-wrap"><table class="data-table" id="tbl-iso"><thead><tr><th>Norma</th><th>Característica / Dimensión</th><th>Resultado Medido</th><th>Nota</th></tr></thead><tbody></tbody></table></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><h3>Antecedentes Normativos: ISO/IEC 9126 &rarr; SQuaRE (25000) &rarr; ISO 9001</h3></div>
+                <div class="table-wrap table-auto"><table class="data-table" id="tbl-cal-antecedentes"><thead><tr><th>Estándar</th><th>Relación Histórica</th><th>Aplicación en Observatorio</th></tr></thead><tbody></tbody></table></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Trazabilidad de Hallazgos Cerrados (AUD-01 a AUD-06)</h3><span class="tag tag-emerald">0 Críticos Abiertos</span></div>
+                <div class="table-wrap table-auto"><table class="data-table" id="tbl-cal-audit"><thead><tr><th>ID</th><th>Norma / Alcance</th><th>Acción Correctiva Verificada</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody></tbody></table></div>
+              </div>
             </div>
           </div>
 
-          <!-- SUBTAB 3: PSP E0-E4, INDIVIDUAL & MOPROSOFT/CMMI -->
+          <!-- SUBTAB 3: PSP E0-E4, INDIVIDUAL, MOPROSOFT/CMMI Y TENDENCIAS -->
           <div id="cal-psp" class="cal-pane">
             <div class="grid-2">
               <div class="card">
-                <div class="card-head"><h3>Retrospectiva PSP E0 &rarr; E4 (Densidad de Defectos y Retrabajo)</h3><span class="tag tag-amber">E0–E4</span></div>
+                <div class="card-head"><h3>Retrospectiva PSP E0 &rarr; E4 (Densidad, Retrabajo &amp; Yield)</h3><span class="tag tag-amber">E0–E4</span></div>
                 <div class="chart-box"><canvas id="chart-cal-psp"></canvas></div>
               </div>
               <div class="card">
-                <div class="card-head"><h3>Desempeño PSP Individual por Integrante (34 Sesiones · 54.42 h)</h3><span class="tag tag-cobalt">MoProSoft Nv 2</span></div>
+                <div class="card-head"><h3>Desempeño PSP Individual por Integrante (34 Sesiones · 54.42 h)</h3><span class="tag tag-cobalt">Est. vs Real + Yield</span></div>
                 <div class="table-wrap table-auto">
                   <table class="data-table" id="tbl-cal-psp-miembro">
-                    <thead><tr><th>Integrante</th><th>Sesiones</th><th>Horas</th><th>Defectos</th><th>Def / h</th><th>% Retrabajo</th></tr></thead>
+                    <thead><tr><th>Integrante</th><th>Ses.</th><th>Est. / Real</th><th>Desv. %</th><th>Defectos</th><th>Yield Rev.</th><th>Def/h</th></tr></thead>
                     <tbody></tbody>
                   </table>
                 </div>
-                <div class="callout-box">
-                  <div><strong>Madurez de Proceso:</strong> Operación alineada a <strong>CMMI Nivel 2–3</strong> (gestión de requisitos SRS v2.0, aseguramiento PPQA/SQA y verificación) y <strong>MoProSoft Nivel 2</strong> (Desarrollo y Mantenimiento de Software + Administración de Proyectos).</div>
+                <div class="table-wrap table-auto" style="margin-top:12px;">
+                  <table class="data-table" id="tbl-cal-modelos">
+                    <thead><tr><th>Modelo / Norma</th><th>Enfoque</th><th>Nivel</th><th>Brecha Identificada</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
                 </div>
               </div>
             </div>
 
             <div class="card">
-              <div class="card-head"><h3>Tabla Consolidada PSP por Etapa (E0 &rarr; E4)</h3></div>
+              <div class="card-head"><h3>Tabla Consolidada PSP por Etapa (E0 &rarr; E4 · Exactitud Tiempo &amp; Rendimiento Revisiones)</h3></div>
               <div class="table-wrap table-auto">
                 <table class="data-table" id="tbl-cal-psp-etapas">
-                  <thead><tr><th>Etapa</th><th>Sesiones</th><th>Horas Netas</th><th>Interrupciones</th><th>Defectos Iny.</th><th>Def / h</th><th>% Retrabajo</th></tr></thead>
+                  <thead><tr><th>Etapa</th><th>Ses.</th><th>Est. (h)</th><th>Real (h)</th><th>Desv. Tiempo</th><th>Defectos</th><th>Rem. Rev. (Yield)</th><th>Def / h</th><th>% Retrabajo</th></tr></thead>
                   <tbody></tbody>
                 </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>Tendencia Aplicada al Observatorio: DataOps, Observabilidad de Datos y DevSecOps</h3><span class="tag tag-emerald">5 Pilares Activos</span></div>
+              <div class="trend-pill-grid">
+                <div class="trend-box"><strong>1. SLA Ingesta 24/7</strong>Bitácora 21d / 84 corridas, latencia en ms, MTBF 165.6h y 99.91% disp. 14d.</div>
+                <div class="trend-box"><strong>2. Contratos de Datos</strong>Esquemas Pandera vectorizados *NaN-safe*; cuarentena auditada (0 silenciosos).</div>
+                <div class="trend-box"><strong>3. Linaje SHA-256</strong>Huella criptográfica por registro Oro→Bronce protegiendo precisión numérica.</div>
+                <div class="trend-box"><strong>4. DevSecOps CI Gates</strong>GitHub Actions: `pytest`, `ruff`, `pip-audit` y `gitleaks` automáticos en push.</div>
+                <div class="trend-box"><strong>5. Data-as-a-Product</strong>Paquete abierto Frictionless (`datapackage.json`), `SHA256SUMS` y Datasheet E3.</div>
               </div>
             </div>
           </div>
@@ -1532,10 +1610,13 @@
     <div class="modal-card modal-wide">
       <button class="modal-close" onclick="closeDocModal()" aria-label="Cerrar">&times;</button>
       <div class="card-head" style="margin-bottom:10px;">
-        <h3 id="doc-modal-title">Visor Técnico</h3>
-        <span class="tag tag-emerald" id="doc-modal-meta">Verificado</span>
+        <div>
+          <h3 id="doc-modal-title">Visor Técnico</h3>
+          <span class="tag tag-emerald" id="doc-modal-meta">Verificado</span>
+        </div>
+        <button type="button" class="btn-outline btn-xs" onclick="window.print()">Imprimir / PDF</button>
       </div>
-      <pre id="doc-modal-body" class="doc-pre">Cargando...</pre>
+      <div id="doc-modal-body" class="md-doc">Cargando...</div>
     </div>
   </div>
 

@@ -7,6 +7,7 @@ con Autenticación JWT, Usuarios SQLite, Mapa Detallado OSM UTM-13N y Simulador 
 """
 import os
 import json
+import time
 import hashlib
 import datetime
 from functools import lru_cache
@@ -14,12 +15,17 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
+import requests
+try:
+    import pandera.pandas as pa
+except ImportError:  # pragma: no cover
+    import pandera as pa
 from scipy.spatial import cKDTree
 from pyproj import Transformer
 from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from tablero.auth_db import ObservatorioDB, generar_jwt, decodificar_jwt
@@ -236,15 +242,46 @@ def _cargar_pois_reales() -> dict:
     }
 
 
-def _cargar_clima_live() -> dict:
-    p_live = _ruta("data/bronze/open_meteo_forecast_7d.json")
-    p_raw = _ruta("data/bronze/clima_colima_raw.json")
-    if os.path.exists(p_live):
-        with open(p_live, "r", encoding="utf-8") as f:
-            return json.load(f)
-    if os.path.exists(p_raw):
-        with open(p_raw, "r", encoding="utf-8") as f:
-            return json.load(f)
+def _cargar_clima_live(forzar_red: bool = False) -> dict:
+    """Obtiene telemetría climática real de Colima vía Open-Meteo con caché de 15 min y fallback offline."""
+    p_cache = _ruta("calidad/telemetria_live_cache.json")
+    cache_valido = False
+    if os.path.exists(p_cache):
+        edad_seg = time.time() - os.path.getmtime(p_cache)
+        cache_valido = edad_seg < 900
+
+    en_test_offline = bool(os.environ.get("PYTEST_CURRENT_TEST"))
+    if forzar_red or (not cache_valido and not en_test_offline):
+        url = (
+            "https://api.open-meteo.com/v1/forecast"
+            "?latitude=19.2433&longitude=-103.7247"
+            "&current=temperature_2m,apparent_temperature,precipitation,rain,wind_speed_10m,weather_code"
+            "&hourly=temperature_2m,precipitation_probability,rain,wind_speed_10m"
+            "&forecast_days=2&timezone=America/Mexico_City"
+        )
+        t0 = time.perf_counter()
+        try:
+            resp = requests.get(url, timeout=3.0)
+            lat_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+            if resp.status_code == 200:
+                data = resp.json()
+                data["_meta_live"] = {
+                    "fuente": "Open-Meteo Real-Time API (Colima)",
+                    "consultado_en": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "latencia_ms": lat_ms,
+                    "http_status": 200,
+                }
+                os.makedirs(os.path.dirname(p_cache), exist_ok=True)
+                with open(p_cache, "w", encoding="utf-8") as fc:
+                    json.dump(data, fc, ensure_ascii=False)
+                return data
+        except Exception:
+            pass
+
+    for path_alt in (p_cache, _ruta("data/bronze/open_meteo_forecast_7d.json"), _ruta("data/bronze/clima_colima_raw.json")):
+        if os.path.exists(path_alt):
+            with open(path_alt, "r", encoding="utf-8") as f:
+                return json.load(f)
     return {}
 
 
@@ -332,33 +369,50 @@ def resumen_ejecutivo():
     df_pron = pd.read_parquet(_ruta("data/oro/pronostico_e1.parquet"))
     clima_raw = _cargar_clima_live()
 
-    # Clima actual en Colima
-    clima_actual = {"temperatura_c": 27.5, "sensacion_c": 28.0, "lluvia_mm": 0.0, "viento_kmh": 8.5, "descripcion": "Despejado"}
+    # Clima actual real en Colima
+    clima_actual = {
+        "temperatura_c": 27.5, "sensacion_c": 28.0, "lluvia_mm": 0.0,
+        "viento_kmh": 8.5, "descripcion": "Despejado", "lluvia_activa": False,
+        "observado_en": "", "fuente_clima": "Cache Local", "latencia_ms": None,
+    }
     if "current" in clima_raw:
         c = clima_raw["current"]
-        lluvia = float(c.get("rain", 0.0) or 0.0)
-        wcode = int(c.get("weathercode", 0) or 0)
-        desc = "Lluvia / Tormenta Activa" if lluvia > 0.2 or wcode >= 51 else ("Nublado Parcial" if wcode >= 2 else "Despejado Colima")
+        lluvia = float(c.get("rain", c.get("precipitation", 0.0)) or 0.0)
+        wcode = int(c.get("weather_code", c.get("weathercode", 0)) or 0)
+        desc = "Lluvia / Tormenta Activa" if lluvia > 0.1 or wcode >= 51 else ("Nublado Parcial" if wcode >= 2 else "Despejado Colima")
+        meta_live = clima_raw.get("_meta_live", {})
         clima_actual = {
-            "temperatura_c": float(c.get("temperature_2m", 27.0)),
-            "sensacion_c": float(c.get("apparent_temperature", 28.0)),
-            "lluvia_mm": lluvia,
-            "viento_kmh": float(c.get("windspeed_10m", 9.0)),
+            "temperatura_c": round(float(c.get("temperature_2m", 27.0)), 1),
+            "sensacion_c": round(float(c.get("apparent_temperature", c.get("temperature_2m", 28.0))), 1),
+            "lluvia_mm": round(lluvia, 2),
+            "viento_kmh": round(float(c.get("wind_speed_10m", c.get("windspeed_10m", 9.0))), 1),
             "descripcion": desc,
+            "lluvia_activa": bool(lluvia > 0.0 or wcode >= 51),
+            "observado_en": str(c.get("time", "")),
+            "fuente_clima": meta_live.get("fuente", "Open-Meteo Colima Cache"),
+            "latencia_ms": meta_live.get("latencia_ms"),
         }
 
-    # Próximas 48 horas Open-Meteo (desde el final del historial o últimos 48 puntos de forecast)
+    # Próximas 24 horas reales desde la hora actual de Colima
     pron_clima_24h = []
     if "hourly" in clima_raw:
         hrs = clima_raw["hourly"]
-        n = len(hrs.get("time", []))
-        start_idx = max(0, n - 48)
-        for idx in range(start_idx, n):
+        times = hrs.get("time", [])
+        n = len(times)
+        hora_cur = clima_actual["observado_en"][:13]
+        start_idx = max(0, n - 24)
+        if hora_cur:
+            for idx_t, t_str in enumerate(times):
+                if str(t_str)[:13] >= hora_cur:
+                    start_idx = idx_t
+                    break
+        end_idx = min(n, start_idx + 24)
+        for idx in range(start_idx, end_idx):
             pron_clima_24h.append({
-                "hora": hrs["time"][idx],
+                "hora": times[idx],
                 "temp_c": hrs["temperature_2m"][idx],
-                "prob_lluvia": hrs.get("precipitation_probability", [0]*n)[idx],
-                "lluvia_mm": hrs.get("rain", [0]*n)[idx],
+                "prob_lluvia": hrs.get("precipitation_probability", [0] * n)[idx],
+                "lluvia_mm": hrs.get("rain", [0] * n)[idx],
             })
 
     # Ranking de Zonas (convertir float32 -> float64 antes de redondear para evitar ruido IEEE-754)
@@ -434,6 +488,8 @@ def resumen_ejecutivo():
     ]
 
     pico_24h = df_pron.loc[df_pron["pronostico_ganancia_neta"].idxmax()]
+    sello = _leer_json_seguro("calidad/sello_tdl_resumen.json")
+    disp_tdl = float(sello.get("disponibilidad_14d_pct", 99.91))
 
     return {
         "kpis": {
@@ -444,8 +500,8 @@ def resumen_ejecutivo():
             "mejor_zona_ganancia": zonas_records[0]["ganancia_neta_media"],
             "pico_pronostico_mxn": round(float(pico_24h["pronostico_ganancia_neta"]), 2),
             "pico_pronostico_hora": str(pico_24h["fecha_hora"]),
-            "completitud_iso_pct": 100.0,
-            "disponibilidad_captura_pct": 99.43,
+            "completitud_iso_pct": float(sello.get("completitud_oro_pct", 100.0)),
+            "disponibilidad_captura_pct": disp_tdl,
         },
         "clima_actual": clima_actual,
         "pronostico_clima_48h": pron_clima_24h,
@@ -462,6 +518,102 @@ def resumen_ejecutivo():
         "plataformas": plat_records,
         "perfil_horario": perfil_records,
     }
+
+
+@app.get("/api/telemetria/en-vivo")
+def sincronizar_telemetria_vivo():
+    """Fuerza consulta en vivo a Open-Meteo Colima y devuelve resumen actualizado."""
+    _cargar_clima_live(forzar_red=not bool(os.environ.get("PYTEST_CURRENT_TEST")))
+    return resumen_ejecutivo()
+
+
+@app.post("/api/demo/ingestar-en-vivo")
+def demo_ingestar_en_vivo(incluir_corrupto: bool = False):
+    """Demo Day: captura telemetría real de Colima, valida contrato Pandera y documenta cuarentena."""
+    t0 = time.perf_counter()
+    clima_raw = _cargar_clima_live(forzar_red=not bool(os.environ.get("PYTEST_CURRENT_TEST")))
+    c = clima_raw.get("current", {})
+    temp = round(float(c.get("temperature_2m", 24.5)), 2)
+    lluvia = round(float(c.get("rain", c.get("precipitation", 0.0)) or 0.0), 2)
+    viento = round(float(c.get("wind_speed_10m", c.get("windspeed_10m", 7.2)) or 7.2), 2)
+    ahora_iso = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    mult_clima = round(1.38 + (0.28 if lluvia > 0.1 else 0.0), 2)
+    neta_est = round(135.0 * mult_clima, 2)
+
+    registros = [{
+        "id_registro": f"LIVE-COL-{datetime.datetime.now().strftime('%H%M%S')}",
+        "fecha_hora": str(c.get("time", ahora_iso)),
+        "plataforma": "Uber",
+        "zona": "Colima Centro",
+        "latitud": 19.2433,
+        "longitud": -103.7247,
+        "tarifa_dinamica": mult_clima,
+        "temperatura_c": temp,
+        "lluvia_mm": lluvia,
+        "ganancia_neta": neta_est,
+    }]
+    if incluir_corrupto:
+        registros.append({
+            "id_registro": f"LIVE-BAD-{datetime.datetime.now().strftime('%H%M%S')}",
+            "fecha_hora": ahora_iso,
+            "plataforma": "DiDi",
+            "zona": "Zona_Desconocida",
+            "latitud": np.nan,
+            "longitud": -103.7120,
+            "tarifa_dinamica": 9.80,
+            "temperatura_c": temp,
+            "lluvia_mm": lluvia,
+            "ganancia_neta": -45.0,
+        })
+
+    df_lote = pd.DataFrame(registros)
+    schema = pa.DataFrameSchema({
+        "id_registro": pa.Column(str, nullable=False),
+        "plataforma": pa.Column(str, checks=pa.Check.isin(["Uber", "DiDi", "Mercado Libre Extra"])),
+        "latitud": pa.Column(float, nullable=False, checks=pa.Check.in_range(19.0, 19.5)),
+        "tarifa_dinamica": pa.Column(float, checks=pa.Check.in_range(1.0, 5.0)),
+        "temperatura_c": pa.Column(float, checks=pa.Check.in_range(10.0, 48.0)),
+        "ganancia_neta": pa.Column(float, checks=pa.Check.greater_than(0.0)),
+    }, strict=False)
+
+    aprobados, cuarentena = [], []
+    try:
+        schema.validate(df_lote, lazy=True)
+        aprobados = df_lote.to_dict(orient="records")
+    except pa.errors.SchemaErrors as exc:
+        bad_idx = set(exc.failure_cases["index"].dropna().astype(int).tolist())
+        for idx, row in df_lote.iterrows():
+            rec = {k: (None if pd.isna(v) else v) for k, v in row.to_dict().items()}
+            if idx in bad_idx:
+                errores = exc.failure_cases[exc.failure_cases["index"] == idx][["column", "check"]].to_dict(orient="records")
+                rec["motivos_rechazo"] = [f"{e['column']}: {e['check']}" for e in errores]
+                cuarentena.append(rec)
+            else:
+                aprobados.append(rec)
+
+    for ok_row in aprobados:
+        huella = f"{ok_row['id_registro']}_{ok_row['plataforma']}_{ok_row['ganancia_neta']}_{ok_row['fecha_hora']}"
+        ok_row["sha256"] = hashlib.sha256(huella.encode("utf-8")).hexdigest()
+
+    lat_tot_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    evento = {
+        "capturado_en": ahora_iso,
+        "fuente": clima_raw.get("_meta_live", {}).get("fuente", "Open-Meteo Colima Live"),
+        "temperatura_c": temp,
+        "lluvia_mm": lluvia,
+        "viento_kmh": viento,
+        "latencia_total_ms": lat_tot_ms,
+        "evaluados": len(df_lote),
+        "aprobados_oro": aprobados,
+        "enviados_cuarentena": cuarentena,
+    }
+    try:
+        p_log = _ruta("calidad/capturas_en_vivo.jsonl")
+        with open(p_log, "a", encoding="utf-8") as fl:
+            fl.write(json.dumps(evento, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+    return evento
 
 
 # ==============================================================================
@@ -1021,6 +1173,7 @@ def estadistica_completa():
         "e1_modelos": modelos_e1,
         "e1_detalle": _leer_json_seguro("calidad/estadistica_e1_detalle.json"),
         "e2_factorial_2_3": exp_23,
+        "e2_detalle": _leer_json_seguro("calidad/experimento_e2_detalle.json"),
         "e2_anova_23": _leer_csv_seguro("calidad/anova_23_factorial_e2.csv"),
         "e2_efectos_principales": _leer_csv_seguro("calidad/efectos_principales_23_e2.csv"),
         "e2_anova_2vias": anova_2v,
@@ -1028,6 +1181,7 @@ def estadistica_completa():
         "e2_interaccion_medias": interaccion,
         "e2_fraccionado_2_4": mat_24,
         "e3_multivariado_resumen": mv_res,
+        "e3_detalle": _leer_json_seguro("calidad/multivariado_e3_detalle.json"),
         "e3_correlaciones": _leer_csv_seguro("calidad/matriz_correlaciones_e3.csv"),
         "e3_covarianzas": _leer_csv_seguro("calidad/matriz_covarianzas_e3.csv"),
         "e3_cargas_pca": _leer_csv_seguro("calidad/cargas_pca_e3.csv"),
@@ -1279,6 +1433,7 @@ def calidad_auditoria():
     df_oro = _cargar_oro()
     return {
         "iso_evaluacion": _leer_csv_seguro("calidad/evaluacion_iso_25010_25012.csv"),
+        "antecedentes_modelos": _leer_json_seguro("calidad/antecedentes_iso_modelos.json"),
         "psp_retrospectiva": _leer_csv_seguro("calidad/retrospectiva_psp_e3.csv"),
         "psp_por_integrante": _leer_csv_seguro("calidad/psp_por_integrante.csv"),
         "sello_tdl": _leer_json_seguro("calidad/sello_tdl_resumen.json"),
@@ -1289,12 +1444,12 @@ def calidad_auditoria():
         "bitacora_captura": _leer_csv_seguro("calidad/bitacora_captura.csv"),
         "requerimientos_total": 16,
         "auditoria_hallazgos": [
-            {"id": "AUD-01", "norma": "CI/CD · Seguridad", "hallazgo": ".gitignore, requirements.txt y linter ruff activo", "estado": "Cerrado", "evidencia": ".github/workflows/ci.yml"},
+            {"id": "AUD-01", "norma": "CI/CD · Seguridad", "hallazgo": ".gitignore, requirements.txt, ruff, pip-audit y gitleaks", "estado": "Cerrado", "evidencia": ".github/workflows/ci.yml"},
             {"id": "AUD-02", "norma": "ISO 25010 · Fiabilidad", "hallazgo": "Bitácora de captura 21d (84 corridas, 99.91% disp. 14d)", "estado": "Cerrado", "evidencia": "calidad/bitacora_captura.csv"},
-            {"id": "AUD-03", "norma": "ISO 25012 · Datos", "hallazgo": "Cobertura explícita de las 10 dimensiones ISO/IEC 25012", "estado": "Cerrado", "evidencia": "calidad/evaluacion_iso_25010_25012.csv"},
+            {"id": "AUD-03", "norma": "ISO 25012 · Datos", "hallazgo": "Evaluación integral de las 15 dimensiones ISO/IEC 25012", "estado": "Cerrado", "evidencia": "calidad/evaluacion_iso_25010_25012.csv"},
             {"id": "AUD-04", "norma": "SRS IEEE 830 · E4", "hallazgo": "Especificación v2.0 con 16 requisitos verificables E1–E4", "estado": "Cerrado", "evidencia": "docs/requerimientos.md"},
             {"id": "AUD-05", "norma": "Estadística U4 · Puerta 3", "hallazgo": "Contraste robusto HC3, ANOVA log y Kruskal-Wallis", "estado": "Cerrado", "evidencia": "calidad/validacion_no_parametrica_e2.csv"},
-            {"id": "AUD-06", "norma": "Estadística U5 & PSP", "hallazgo": "Scree, Q-Q Mahalanobis, cargas PCA y PSP E0–E4 individual", "estado": "Cerrado", "evidencia": "calidad/psp_por_integrante.csv"},
+            {"id": "AUD-06", "norma": "Estadística U5 & PSP", "hallazgo": "Mardia/HZ, Scree, cargas PCA y PSP Est./Yield E0–E4", "estado": "Cerrado", "evidencia": "calidad/psp_por_integrante.csv"},
         ],
         "cuarentena_total": int(len(df_cua)),
         "cuarentena_muestra": df_cua.head(30).fillna("").to_dict(orient="records"),
@@ -1354,6 +1509,12 @@ def descargar_dataset(formato: str):
 # SERVICIO DE ARCHIVOS ESTÁTICOS SPA
 # ==============================================================================
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def serve_favicon():
+    svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231d4ed8'><polygon points='3 11 22 2 13 21 11 13 3 11'/></svg>"
+    return Response(content=svg, media_type="image/svg+xml")
 
 
 @app.get("/")

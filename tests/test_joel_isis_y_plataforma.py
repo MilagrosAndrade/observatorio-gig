@@ -49,14 +49,17 @@ def test_evaluacion_iso_e2_y_retrospectiva_psp():
 
     df_iso = ejecutar_evaluacion_iso()
     assert len(df_iso[df_iso["norma"] == "ISO/IEC 25010"]) == 8
-    assert len(df_iso[df_iso["norma"] == "ISO/IEC 25012"]) == 10
+    assert len(df_iso[df_iso["norma"] == "ISO/IEC 25012"]) == 15
     assert (df_iso["calificacion"] >= 90).all()
     assert os.path.exists("calidad/ast_mantenibilidad.json")
+    assert os.path.exists("calidad/antecedentes_iso_modelos.json")
     assert os.path.exists("docs/E2/evaluacion_iso_25010_25012.md")
     assert os.path.exists("docs/E2/auditoria_cruzada.md")
 
     df_psp = calcular_retrospectiva_psp()
     assert len(df_psp) >= 5  # E0 a E4 completos
+    assert "yield_revision_pct" in df_psp.columns
+    assert "error_estimacion_pct" in df_psp.columns
 
     # Verificar bitácora 21 días / 84 corridas y resumen Sello TDL + artefactos E1-E4
     df_cap = pd.read_csv("calidad/bitacora_captura.csv")
@@ -105,6 +108,7 @@ def test_web_health_y_home(cliente_web_aislado):
     r_home = cliente_web_aislado.get("/")
     assert r_home.status_code == 200
     assert "RutaOro" in r_home.text
+    assert cliente_web_aislado.get("/favicon.ico").status_code == 200
 
     r_h = cliente_web_aislado.get("/api/health")
     assert r_h.status_code == 200
@@ -288,6 +292,8 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
 
     est_json = r_est.json()
     assert "e1_detalle" in est_json and est_json["e1_detalle"]["adf"]["estacionaria"] is True
+    assert "e2_detalle" in est_json and len(est_json["e2_detalle"]["residuos_23"]) == 16
+    assert "e3_detalle" in est_json and len(est_json["e3_detalle"]["manova_4_criterios"]) == 4
     assert len(est_json["e2_validacion_no_parametrica"]) == 5
     assert len(est_json["e3_scree"]) == 6
     assert len(est_json["e3_cargas_pca"]) == 6
@@ -295,6 +301,13 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert cal_json["sello_tdl"]["sello_aprobado"] is True
     assert cal_json["ast_metricas"]["modulos"] >= 20
     assert len(cal_json["auditoria_hallazgos"]) == 6
+    assert len(cal_json["antecedentes_modelos"]["modelos_proceso"]) == 5
+
+    r_demo_ok = cliente_web_aislado.post("/api/demo/ingestar-en-vivo?incluir_corrupto=false")
+    assert r_demo_ok.status_code == 200 and len(r_demo_ok.json()["aprobados_oro"]) == 1
+    r_demo_bad = cliente_web_aislado.post("/api/demo/ingestar-en-vivo?incluir_corrupto=true")
+    assert r_demo_bad.status_code == 200 and len(r_demo_bad.json()["enviados_cuarentena"]) == 1
+    assert cliente_web_aislado.get("/api/telemetria/en-vivo").status_code == 200
 
     r_lin = cliente_web_aislado.get("/api/linaje/REG-GIG-0001")
     assert r_lin.status_code == 200
@@ -422,3 +435,5 @@ def test_unidades_web_y_db_directas(tmp_path):
     assert cal_dir["cuarentena_total"] == 60 and cal_dir["sello_tdl"]["sello_aprobado"] is True
     assert web_app.verificar_linaje_api("REG-GIG-0001")["integridad_valida"] is True
     assert web_app.leer_documento_observatorio("reporte_inteligencia")["doc_key"] == "reporte_inteligencia"
+    assert web_app.sincronizar_telemetria_vivo()["clima_actual"]["temperatura_c"] > 0
+    assert len(web_app.demo_ingestar_en_vivo(incluir_corrupto=True)["enviados_cuarentena"]) == 1
