@@ -5,9 +5,9 @@
 ---
 
 ## Resumen en tres líneas
-**RutaOro Colima** responde con rigor estadístico y calidad certificada cuándo, dónde y bajo qué régimen fiscal conviene operar en Uber Eats, DiDi Food y Mercado Libre Extra en Colima y Villa de Álvarez, logrando hasta **\$261.07 MXN/hora** en ventanas pico y **100% de trazabilidad criptográfica SHA-256** desde los datos crudos de Open-Meteo y **516 puntos comerciales reales de OpenStreetMap**.
-En la defensa estadística demostramos con **Holt-Winters (Ljung-Box $p=0.9436$)**, **ANOVA 2 Vías + Puerta 3 Robusta HC3/Kruskal-Wallis ($p=4.01\times 10^{-4}$)**, **Experimento $2^3$ (-72.4% tiempo)** y **PCA/MANOVA (84.32% varianza, Traza de Pillai $0.7219$)** que el **turno horario**, la **estrategia de espera en hub (`cKDTree`)** y los **catalizadores climáticos** explican significativamente la rentabilidad libre.
-El sistema opera bajo **Plan SQA IEEE 730**, evalúa **98.8/100 en ISO/IEC 25010** y **99.8/100 en ISO/IEC 25012**, aprueba todos los umbrales del **Sello TDL** (**99.91% disponibilidad últimos 14 días**, **100.0% completitud Capa Oro**, **`>= 74.9%` cobertura de pruebas** y **0 hallazgos críticos abiertos**) y se presenta como una plataforma comercial lista para suscripción.
+**RutaOro Colima** responde con rigor estadístico y calidad certificada cuándo, dónde y bajo qué régimen fiscal conviene operar en Uber Eats, DiDi Food y Mercado Libre Extra en Colima y Villa de Álvarez, proyectando hasta **\$253.46 MXN/hora** operativa (**\$358.36/h** en hora pico sábado 13:00 h) y **100% de trazabilidad criptográfica SHA-256** desde Open-Meteo en vivo y **516 puntos comerciales reales de OpenStreetMap**.
+En la defensa estadística demostramos con **Holt-Winters (Ljung-Box $p=0.9436$, pico \$241.89/h)**, **ANOVA 2 Vías + Puerta 3 Robusta HC3/Kruskal-Wallis ($p=4.01\times 10^{-4}$)**, **Experimento $2^3$ (`413.84 ms -> 112.38 ms`, confirmación `123.92 ms`)** y **PCA/MANOVA (84.32% varianza, Traza de Pillai $0.7219$, asimetría/curtosis de Mardia)** que el **turno horario**, la **estrategia de espera en hub (`cKDTree`)** y los **catalizadores climáticos** explican significativamente la rentabilidad libre.
+El sistema opera bajo **Plan SQA IEEE 730**, evalúa **98.8/100 en ISO/IEC 25010** y **99.8/100 en las 15 dimensiones ISO/IEC 25012**, aprueba los 6 criterios del **Sello TDL** (**99.91% disponibilidad últimos 14 días**, **100.0% completitud Capa Oro**, **`75.29%` cobertura de pruebas** y **0 hallazgos críticos abiertos**) y se presenta como una plataforma SaaS lista para suscripción.
 
 ---
 
@@ -15,10 +15,10 @@ El sistema opera bajo **Plan SQA IEEE 730**, evalúa **98.8/100 en ISO/IEC 25010
 
 | Criterio de la Rúbrica E4 | Puntos | Evidencia Directa en el Repositorio | Estado |
 |---|---|---|---|
-| **Pitch de 7 min + Defensa Cruzada** | 30 pts | [`docs/E4/guion_pitch_demo_day.md`](guion_pitch_demo_day.md) | Listo (guion por 3 preguntas del cliente + respuestas cruzadas) |
-| **Demo en vivo del observatorio** | 20 pts | [`tablero/app.py`](../../tablero/app.py) / `INICIAR_PLATAFORMA.bat` | Operativo (`http://127.0.0.1:8050`, 8 vistas, Auth JWT, Mapa OSM 516 POIs y Simulador 24/7) |
+| **Pitch de 7 min + Presentación Demo Day** | 30 pts | [`docs/E4/presentacion_demo_day.pptx`](presentacion_demo_day.pptx) / [`docs/E4/guion_pitch_demo_day.md`](guion_pitch_demo_day.md) | Listo (10 láminas cronometradas por 3 preguntas del cliente + preguntas cruzadas) |
+| **Demo en vivo del observatorio** | 20 pts | [`tablero/app.py`](../../tablero/app.py) / `POST /api/demo/ingestar-en-vivo` | Operativo (`http://127.0.0.1:8050`, Open-Meteo Live, Puerta Pandera en vivo, Mapa 516 POIs) |
 | **Reporte de inteligencia (2 págs. cliente)** | 20 pts | [`docs/E4/reporte_inteligencia.md`](reporte_inteligencia.md) | Listo (3 hallazgos demostrados, incertidumbre y recomendaciones) |
-| **Reporte técnico final + Relatoría final** | 20 pts | [`docs/E4/reporte_tecnico_final.md`](reporte_tecnico_final.md) / [`docs/relatoria-final.md`](../relatoria-final.md) | Listos (reproducibles de E0 a E4 con reflexión de ambos integrantes) |
+| **Reporte técnico ejecutivo PDF + Relatoría final** | 20 pts | [`docs/reporte-final.pdf`](../reporte-final.pdf) / [`docs/E4/reporte_tecnico_final.md`](reporte_tecnico_final.md) / [`docs/relatoria-final.md`](../relatoria-final.md) | Listos (guía reproducible de terceros + relatoría + modelo negocio) |
 | **Modelo de negocio** | 10 pts | [`docs/E4/modelo_negocio.md`](modelo_negocio.md) | Listo (segmentos Base/Pro/Flotilla/DaaS, precios y costos operativos) |
 | **Bono Sello TDL obtenido** | +5 pts | [`calidad/sello_tdl_resumen.json`](../../calidad/sello_tdl_resumen.json) / [`docs/E3/calidad_sello_tdl.md`](../E3/calidad_sello_tdl.md) | **CUMPLE** (6/6 criterios certificados) |
 

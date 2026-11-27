@@ -19,17 +19,18 @@
 ### Minuto 2:30 – 4:15 · Pregunta 2 del Cliente: *"¿Cómo sabes que es cierto?"* (Estadística — Milagros)
 - Mostrar en la vista **Estadística · Joel**:
   1. **U3 (Series):** Estacionariedad confirmada (`ADF p = 1.67e-8`), comparación objetiva en 24h no vistas donde **Holt-Winters** gana con menor MAPE (`36.02%`) y **Ljung-Box `p = 0.9436 > 0.05`** validando ruido blanco.
-  2. **U4 (Experimentos & Puerta 3):** Experimento $2^3$ real (`440.6ms -> 121.5ms`) + ANOVA 2 vías mostrando que el **turno horario** manda ($F=11.08$, $p=5.47\times 10^{-7}$), ratificado pese a heterocedasticidad por **ANOVA Robusto HC3** y **Kruskal-Wallis ($p = 4.01\times 10^{-4}$)**.
-  3. **U5 (PCA & MANOVA):** `84.32%` de varianza explicada en 3 componentes nombrados y **Traza de Pillai `0.7219` ($p = 7.66\times 10^{-57}$)** filtrando en vivo el Biplot por plataforma/zona.
+  2. **U4 (Experimentos & Puerta 3):** Experimento $2^3$ real (`413.84 ms -> 112.38 ms`, confirmación `123.92 ms`) + ANOVA 2 vías mostrando que el **turno horario** manda ($F=11.08$, $p=5.47\times 10^{-7}$), ratificado pese a heterocedasticidad por **ANOVA Robusto HC3** y **Kruskal-Wallis ($p = 4.01\times 10^{-4}$)**.
+  3. **U5 (PCA & MANOVA):** `84.32%` de varianza explicada en 3 componentes nombrados, vectores de cargas en vivo, asimetría de Mardia y **Traza de Pillai `0.7219` ($p = 7.66\times 10^{-57}$)** filtrando en vivo el Biplot.
 
 ### Minuto 4:15 – 5:45 · Pregunta 3 del Cliente: *"¿Por qué debería confiar en tu sistema?"* (Calidad & Sello TDL — ambos)
 - Mostrar en la vista **Calidad TDL · Isis**:
-  1. Evaluación formal **ISO/IEC 25010 (`98.8/100`)** e **ISO/IEC 25012 (`99.8/100`)** sobre 10 dimensiones y auditoría AST automática.
-  2. **6/6 criterios del Sello TDL cumplidos**: **`99.91%`** disponibilidad últimos 14 días (`84` corridas / 21 días), **`100%`** completitud Oro, **`>= 74.9%`** cobertura de pruebas reales, **`0`** secretos y **`0`** hallazgos críticos abiertos (`AUD-01..06` cerrados), más descenso PSP de `0.71` a `0.28 def/h` (E0→E3).
+  1. **Demo en Vivo Pandera:** Pulsar *"Capturar Dato Real → Oro"* (ingesta en vivo Open-Meteo Colima validada con SHA-256) y *"Simular Lote con Anomalía → Cuarentena"*.
+  2. Evaluación formal **ISO/IEC 25010 (`98.8/100`, Radar 8 ejes)** e **ISO/IEC 25012 (`99.8/100` en 15 dimensiones)** y auditoría AST automática.
+  3. **6/6 criterios del Sello TDL cumplidos**: **`99.91%`** disponibilidad últimos 14 días (`84` corridas / 21 días), **`100%`** completitud Oro, **`75.29%`** cobertura de pruebas reales, **`0`** secretos y **`0`** hallazgos críticos abiertos (`AUD-01..06`), más descenso PSP de `0.71` a `0.28 def/h` y aumento de *Yield* de revisión al `100%`.
 
 ### Minuto 5:45 – 7:00 · Demo Comercial en Vivo y Modelo de Negocio (Fernando & Milagros)
 - Abrir **Mapa OSM + Ruta A→B** + **Simulador Fiscal 24/7 + Optimizador de Meta Semanal**:
-  - Trazar un clic en Radar (`$261.07/h`, gasolinera cercana) y correr el Optimizador Inverso para **\$3,500 MXN** (`11 h` estratégicas con régimen `Con RFC`).
+  - Trazar un clic en Radar (`Tercer Anillo`, gasolinera `Pemex a 0.486 km`) y correr el Optimizador Inverso para **\$3,500 MXN** (`11 h` estratégicas en `Vie–Dom`, retorno proyectado `$3,668.08 MXN` con régimen `Con RFC`, operando a `$253.46/h`).
 - Cerrar con precios: **Repartidor Pro \$149/mes** (break-even en **3 usuarios**) y ROI estimado de ~19x.
 
 ---
