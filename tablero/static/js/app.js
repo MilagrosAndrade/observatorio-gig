@@ -251,6 +251,259 @@ async function verDocumentoModal(docKey) {
   }
 }
 
+const PITCH_STATE = { idx: 0, slides: [], remainingSec: 420, timerId: null };
+
+function _construirLaminasPitch(res, est, cal) {
+  const ca = res?.clima_actual || {};
+  const sello = cal?.sello_tdl || {};
+  const e1 = est?.e1_detalle || {};
+  const e2 = est?.e2_detalle || {};
+  const e3 = est?.e3_detalle || {};
+  const ast = cal?.ast_metricas || {};
+  const iso10 = (cal?.iso_evaluacion || []).filter(r => r.norma === "ISO/IEC 25010");
+  const iso12 = (cal?.iso_evaluacion || []).filter(r => r.norma === "ISO/IEC 25012");
+  const prom10 = iso10.length ? (iso10.reduce((a, b) => a + Number(b.calificacion), 0) / iso10.length).toFixed(1) : "98.8";
+  const prom12 = iso12.length ? (iso12.reduce((a, b) => a + Number(b.calificacion), 0) / iso12.length).toFixed(1) : "99.8";
+  const pspList = cal?.psp_retrospectiva || [];
+  const pspSes = pspList.reduce((a, b) => a + Number(b.sesiones || 0), 0) || 34;
+  const pspHrs = pspList.reduce((a, b) => a + Number(b.horas_netas || 0), 0).toFixed(2);
+  return [
+    {
+      tiempo: "0:00 – 0:25", titulo: "RutaOro Colima PRO — Pitch Demo Day (E4)", vista: "landing", vistaTxt: "Inicio Ejecutivo",
+      kpis: [
+        { l: "Viajes Oro", v: `${res?.viajes_totales || 390}`, s: `${cal?.cuarentena_total || 60} aislados Pandera` },
+        { l: "Geodatos Reales", v: "516 POIs", s: "OpenStreetMap UTM 13N" },
+        { l: "Sello TDL", v: "6 / 6 OK", s: `${sello.disponibilidad_14d_pct || 99.91}% disp · ${sello.cobertura_tests_pct || 75.29}% cob` },
+        { l: "ISO SQuaRE", v: `${prom10} / ${prom12}`, s: "ISO 25010 (8) & 25012 (15)" },
+      ],
+      bullets: [
+        "<b>Equipo:</b> Fernando Benavides Manzo &amp; Milagros Andrade — IT Colima (TecNM).",
+        "<b>Objetivo:</b> Convertir telemetría climática, POIs reales y viajes gig en rentabilidad neta verificada tras gasolina y retenciones SAT.",
+      ],
+    },
+    {
+      tiempo: "0:25 – 0:50", titulo: "El Problema en Colima y Las 3 Preguntas del Jurado", vista: "simulador", vistaTxt: "Abrir Simulador Fiscal",
+      kpis: [
+        { l: "Pico Holt-Winters", v: "$241.89/h", s: "Ventana nocturna 20:00 h" },
+        { l: "Corredor Líder", v: "$144.83", s: "Colima Centro / viaje neto" },
+        { l: "Meta $3,500 MXN", v: "$3,668.08", s: "Alcanzable en 11 h Vie–Dom" },
+        { l: "Telemetría Hoy", v: `${ca.temperatura_c ?? 21.2}°C`, s: `${ca.descripcion || "Colima LIVE"} (${ca.lluvia_mm ?? 0} mm)` },
+      ],
+      bullets: [
+        "<b>Gancho Comercial:</b> Salir sin datos ni estrategia fiscal SAT (RFC 10.1% vs Sin RFC 36.0%) merma más de $2,000 MXN/mes.",
+        "<b>Estructura 3 Preguntas:</b> (1) ¿De dónde sacaste esos datos?, (2) ¿Cómo sabes que es cierto?, (3) ¿Por qué confiar en tu sistema?",
+      ],
+    },
+    {
+      tiempo: "0:50 – 2:30", titulo: "P1: ¿De dónde sacaste esos datos? — Medallion + Pandera", vista: "ingenieria", vistaTxt: "Abrir Ingeniería Medallion",
+      kpis: [
+        { l: "Capa Bronce", v: "450 viajes", s: "504h clima + 516 POIs OSM" },
+        { l: "Cuarentena", v: `${cal?.cuarentena_total || 60} filas`, s: "0 borrados silenciosos" },
+        { l: "Capa Oro", v: "390 × 42", s: "MCAR/MAR/MNAR + cKDTree UTM" },
+        { l: "Optimización E3", v: "5.29x / -47.89%", s: "RAM optimizada (float64 clave)" },
+      ],
+      bullets: [
+        "<b>Ética &amp; LFPDPPP:</b> Cero PII, respeto a <code>robots.txt</code>, pausa 1.5 s/petición y licencias abiertas CC BY-SA 4.0 / ODbL.",
+        "<b>Linaje SHA-256:</b> Cada registro en Oro traza URI de origen Bronce, timestamp de ingesta y checksum verificable.",
+      ],
+    },
+    {
+      tiempo: "2:30 – 3:15", titulo: "P2 (U3): Series de Tiempo — Holt-Winters y Ruido Blanco", vista: "estadistica", vistaTxt: "Ver Pronósticos U3",
+      kpis: [
+        { l: "Series (h)", v: "337 periodos", s: "313 train + 24 test OOS" },
+        { l: "Prueba ADF", v: `${e1?.adf?.estadistico ?? -6.4339}`, s: "Estacionaria en niveles (d=0)" },
+        { l: "Modelo Ganador", v: "HW Aditivo", s: "MAPE 36.02% vs 41.27% ARIMA" },
+        { l: "Ljung-Box lag 20", v: `p = ${e1?.ljung_box?.p_valor_lag20 ?? 0.9436}`, s: "Ruido blanco validado + Levene OK" },
+      ],
+      bullets: [
+        "<b>Descomposición Aditiva (m=24h):</b> Oscilación horaria estable [-44.10, +66.93] MXN correlacionada con tarifa dinámica (<i>r</i> = 0.610).",
+        "<b>Decisión Operativa:</b> Permite predecir picos exactos (20:00 h) frente a horas valle.",
+      ],
+    },
+    {
+      tiempo: "3:15 – 3:45", titulo: "P2 (U4): Factorial 2³, Puerta Estadística 3 y Fracción 2⁴⁻¹", vista: "estadistica", subtab: "anova", vistaTxt: "Ver Factorial 2³ & ANOVA",
+      kpis: [
+        { l: "2³ (16 corridas)", v: "413.8 → 112.4 ms", s: `Confirmación: ${e2?.confirmacion_23?.confirmacion_ms ?? 123.92} ms` },
+        { l: "Levene Bloques", v: "p = 1.000", s: "Exacta homocedasticidad 2³" },
+        { l: "ANOVA Turno", v: "F = 11.08", s: "p = 5.47e-07 (apps p=0.128)" },
+        { l: "Fracción 2⁴⁻¹", v: "50% ahorro", s: "Resolución IV (I = ABCD)" },
+      ],
+      bullets: [
+        "<b>Puerta Estadística 3:</b> Ante Levene significativo en datos reales (<i>p</i> = 1.36e-07), validamos con ANOVA HC3 (<i>p</i> = 3.64e-07), log(y) y Kruskal-Wallis (<i>p</i> = 4.01e-04).",
+      ],
+    },
+    {
+      tiempo: "3:45 – 4:15", titulo: "P2 (U5): Mapa Multivariado PCA (84.32%) y MANOVA", vista: "estadistica", subtab: "pca", vistaTxt: "Ver Biplot PCA & MANOVA",
+      kpis: [
+        { l: "Varianza PCA", v: `${e3?.varianza_acumulada_3pc_pct ?? 84.32}%`, s: "3 componentes (PC1–PC3)" },
+        { l: "Henze-Zirkler", v: "HZ = 4.207", s: "Mardia b1p=18.47 (colas pico)" },
+        { l: "Mahalanobis D²", v: `${e3?.outliers_mahalanobis?.total_outliers ?? 23} outliers`, s: "Viajes extremos auditados" },
+        { l: "MANOVA Pillai", v: "0.7219", s: "Wilks Λ=0.3518 (p=5.42e-74)" },
+      ],
+      bullets: [
+        "<b>Por qué MANOVA:</b> Evalúa 6 dimensiones conjuntas evitando inflar el Error Tipo I familiar (26.49%) con respaldo no paramétrico.",
+      ],
+    },
+    {
+      tiempo: "4:15 – 5:45", titulo: "P3: ¿Por qué debería confiar en tu sistema? — Sello TDL", vista: "calidad", vistaTxt: "Ver Calidad TDL & PSP",
+      kpis: [
+        { l: "Disponibilidad 14d", v: `${sello.disponibilidad_14d_pct ?? 99.91}%`, s: `Global 21d: ${sello.disponibilidad_global_pct ?? 99.76}% (MTBF 165.6h)` },
+        { l: "Completitud Oro", v: `${sello.completitud_oro_pct ?? 100}%`, s: "0 nulos / 16,380 celdas" },
+        { l: "Cobertura AST", v: `${sello.cobertura_tests_pct ?? 75.29}%`, s: `32+ pruebas · CC ${ast.complejidad_ciclomatica_prom ?? 3.77}` },
+        { l: "Retrospectiva PSP", v: `${pspSes} ses.`, s: `${pspHrs} h · Est +21.4% → +1.1%` },
+      ],
+      bullets: [
+        `<b>ISO/IEC 25010 &amp; 25012:</b> ${prom10}/100 en 8 ejes de producto y ${prom12}/100 en las 15 dimensiones de calidad de datos; 6 hallazgos AUD-01..06 cerrados.`,
+        "<b>DevSecOps CI:</b> GitHub Actions ejecuta <code>pytest</code>, linter <code>ruff</code>, <code>pip-audit</code> y <code>gitleaks</code> (0 secretos).",
+      ],
+    },
+    {
+      tiempo: "5:45 – 6:30", titulo: "Demostración en Vivo de la Plataforma RutaOro PRO", vista: "calidad", subtab: "linaje", vistaTxt: "Abrir Puerta Pandera Live",
+      kpis: [
+        { l: "Clima Real", v: "Open-Meteo", s: "Sincronización instantánea" },
+        { l: "Puerta Live", v: "Oro vs Cuarentena", s: "Ingesta SHA-256 en vivo" },
+        { l: "Mapa Radar", v: "516 POIs", s: "Enrutador UTM-13N A→B" },
+        { l: "Auth & Plan B", v: "SQLite + Offline", s: "Caché 504h sin caídas" },
+      ],
+      bullets: [
+        "<b>Paso 1:</b> Clic en <b>En Vivo</b> (telemetría Open-Meteo Colima) → <b>Calidad TDL</b> (Puerta Pandera Oro vs Lote Corrupto) → verificar SHA-256.",
+        "<b>Paso 2:</b> En <b>Mapa</b> filtrar POIs reales y probar <b>Calculadora A→B</b> + <b>Simulador SAT &amp; Meta Semanal</b>.",
+      ],
+    },
+    {
+      tiempo: "6:30 – 7:00", titulo: "Modelo de Negocio SaaS y Sostenibilidad Financiera", vista: "landing", vistaTxt: "Ver Planes Comerciales",
+      kpis: [
+        { l: "Repartidor Pro", v: "$149 / mes", s: "ROI ~19x (Plan estrella)" },
+        { l: "Flotilla B2B", v: "$299 / mes", s: "Hasta 15 unidades + U3–U5" },
+        { l: "Costo Operación", v: "$350 / mes", s: "VPS ligero (-47.89% RAM)" },
+        { l: "Punto Equilibrio", v: "3 usuarios", s: "$447 MXN/mes (>120 meta $20.8k)" },
+      ],
+      bullets: [
+        "<b>Fase MVP ($0 MXN):</b> Cero licencias privativas gracias a fuentes abiertas ODbL/CC y GitHub Actions.",
+        "<b>Escalabilidad:</b> Captar 3.4% del padrón local (120 Pro + 10 flotillas) supera $20,870 MXN mensuales (>97% margen bruto).",
+      ],
+    },
+    {
+      tiempo: "7:00 + 5:00", titulo: "Respaldo Técnico para Preguntas Cruzadas del Jurado", vista: "dashboard", vistaTxt: "Abrir Explorador Oro",
+      kpis: [
+        { l: "E1 vs ARIMA", v: "m = 24h", s: "HW captura pico nocturno directo" },
+        { l: "Puerta 3", v: "HC3 + KW", s: "Significancia Turno p < 0.0005" },
+        { l: "Downcast E3", v: "float64 clave", s: "SHA-256 bit a bit exacto" },
+        { l: "Reproducibilidad", v: "Tag 'e4'", s: "pip install → pytest → uvicorn" },
+      ],
+      bullets: [
+        "<b>Descargables Oficiales Listos:</b> Reporte Ejecutivo TecNM en PDF (<code>docs/reporte-final.pdf</code>), Pitch PPTX (<code>docs/E4/presentacion_demo_day.pptx</code>) y Paquete Abierto Parquet/CSV.",
+      ],
+    },
+  ];
+}
+
+function _renderizarLaminaPitch() {
+  const slide = PITCH_STATE.slides[PITCH_STATE.idx];
+  if (!slide) return;
+  document.getElementById("pitch-slide-badge").textContent = `Lámina ${PITCH_STATE.idx + 1} / ${PITCH_STATE.slides.length} · ${slide.tiempo}`;
+  document.getElementById("pitch-slide-title").textContent = slide.titulo;
+  document.getElementById("pitch-prev-btn").disabled = PITCH_STATE.idx === 0;
+  document.getElementById("pitch-next-btn").disabled = PITCH_STATE.idx === PITCH_STATE.slides.length - 1;
+  document.getElementById("pitch-jump-btn").textContent = `${slide.vistaTxt} →`;
+  const kpiHtml = `<div class="pitch-kpi-grid">${slide.kpis.map(k => `
+    <div class="pitch-kpi"><span>${k.l}</span><strong>${k.v}</strong><small>${k.s}</small></div>
+  `).join("")}</div>`;
+  const bulHtml = `<ul class="pitch-bullets">${slide.bullets.map(b => `<li>${b}</li>`).join("")}</ul>`;
+  document.getElementById("pitch-slide-body").innerHTML = kpiHtml + bulHtml;
+}
+
+function _actualizarRelojPitch() {
+  const el = document.getElementById("pitch-timer-display");
+  if (!el) return;
+  const s = Math.max(0, PITCH_STATE.remainingSec);
+  const mm = String(Math.floor(s / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  el.textContent = `${mm}:${ss}`;
+  el.classList.toggle("warn", s > 0 && s <= 60);
+  el.classList.toggle("done", s === 0);
+}
+
+async function abrirPitchDemoModal() {
+  document.getElementById("pitch-modal").style.display = "flex";
+  if (!STATE.resumenData || !STATE.estadisticaData || !STATE.calidadData) {
+    try {
+      const [res, est, cal] = await Promise.all([
+        STATE.resumenData ? Promise.resolve(STATE.resumenData) : apiFetch("/api/resumen-ejecutivo"),
+        STATE.estadisticaData ? Promise.resolve(STATE.estadisticaData) : apiFetch("/api/estadistica/completo"),
+        STATE.calidadData ? Promise.resolve(STATE.calidadData) : apiFetch("/api/calidad/auditoria"),
+      ]);
+      STATE.resumenData = res;
+      STATE.estadisticaData = est;
+      STATE.calidadData = cal;
+    } catch (e) {
+      toast("Cargando métricas de respaldo para modo Pitch.", true);
+    }
+  }
+  PITCH_STATE.slides = _construirLaminasPitch(STATE.resumenData, STATE.estadisticaData, STATE.calidadData);
+  PITCH_STATE.idx = 0;
+  _renderizarLaminaPitch();
+  _actualizarRelojPitch();
+}
+
+function closePitchModal() {
+  document.getElementById("pitch-modal").style.display = "none";
+}
+
+function navegarPitch(delta) {
+  const nxt = PITCH_STATE.idx + delta;
+  if (nxt < 0 || nxt >= PITCH_STATE.slides.length) return;
+  PITCH_STATE.idx = nxt;
+  _renderizarLaminaPitch();
+}
+
+function togglePitchTimer() {
+  const btn = document.getElementById("pitch-timer-btn");
+  if (PITCH_STATE.timerId) {
+    clearInterval(PITCH_STATE.timerId);
+    PITCH_STATE.timerId = null;
+    if (btn) btn.textContent = "Reanudar";
+    return;
+  }
+  if (btn) btn.textContent = "Pausar";
+  PITCH_STATE.timerId = setInterval(() => {
+    if (PITCH_STATE.remainingSec > 0) {
+      PITCH_STATE.remainingSec -= 1;
+      _actualizarRelojPitch();
+    } else {
+      clearInterval(PITCH_STATE.timerId);
+      PITCH_STATE.timerId = null;
+      if (btn) btn.textContent = "Tiempo";
+    }
+  }, 1000);
+}
+
+function resetPitchTimer() {
+  if (PITCH_STATE.timerId) { clearInterval(PITCH_STATE.timerId); PITCH_STATE.timerId = null; }
+  PITCH_STATE.remainingSec = 420;
+  const btn = document.getElementById("pitch-timer-btn");
+  if (btn) btn.textContent = "Iniciar";
+  _actualizarRelojPitch();
+}
+
+function saltarVistaPitch() {
+  const slide = PITCH_STATE.slides[PITCH_STATE.idx];
+  if (!slide) return;
+  closePitchModal();
+  switchView(slide.vista);
+  if (slide.vista === "estadistica" && slide.subtab) {
+    setTimeout(() => {
+      const btn = document.querySelector(`#view-estadistica .subtab[onclick*="${slide.subtab}"]`);
+      if (btn && typeof switchStatTab === "function") switchStatTab(slide.subtab, btn);
+    }, 150);
+  } else if (slide.vista === "calidad" && slide.subtab) {
+    setTimeout(() => {
+      const btn = document.querySelector(`#view-calidad .subtab[onclick*="${slide.subtab}"]`);
+      if (btn && typeof switchCalTab === "function") switchCalTab(slide.subtab, btn);
+    }, 150);
+  }
+}
+
 async function sincronizarClimaEnVivo(btnEl) {
   if (btnEl) btnEl.textContent = "Sync...";
   try {

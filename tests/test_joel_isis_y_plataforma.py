@@ -314,9 +314,13 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert r_lin.json()["integridad_valida"] is True
     assert cliente_web_aislado.get("/api/linaje/NO-EXISTE").status_code == 404
 
-    for fmt in ["parquet", "csv", "series_csv", "datapackage", "license", "sha256sums", "datasheet"]:
+    for fmt in ["parquet", "csv", "series_csv", "datapackage", "license", "sha256sums", "datasheet", "reporte_pdf", "presentacion_pptx"]:
         assert cliente_web_aislado.get(f"/api/dataset/descargar/{fmt}").status_code == 200
     assert cliente_web_aislado.get("/api/dataset/descargar/invalido").status_code == 404
+
+    r_home = cliente_web_aislado.get("/")
+    assert r_home.status_code == 200
+    assert "pitch-modal" in r_home.text and "reporte_pdf" in r_home.text and "presentacion_pptx" in r_home.text
 
 
 def test_extractores_eticos_y_pipelines_aislados(tmp_path, monkeypatch):
@@ -437,3 +441,25 @@ def test_unidades_web_y_db_directas(tmp_path):
     assert web_app.leer_documento_observatorio("reporte_inteligencia")["doc_key"] == "reporte_inteligencia"
     assert web_app.sincronizar_telemetria_vivo()["clima_actual"]["temperatura_c"] > 0
     assert len(web_app.demo_ingestar_en_vivo(incluir_corrupto=True)["enviados_cuarentena"]) == 1
+
+
+def test_entregables_finales_e4_y_formato_tecnm():
+    """Verifica existencia e integridad real del Reporte Técnico Ejecutivo PDF/DOCX y Presentación Demo Day PPTX."""
+    import pymupdf
+    from pptx import Presentation
+
+    assert os.path.exists("docs/reporte-final.docx") and os.path.getsize("docs/reporte-final.docx") > 20_000
+    assert os.path.exists("docs/reporte-final.pdf") and os.path.getsize("docs/reporte-final.pdf") > 50_000
+    with pymupdf.open("docs/reporte-final.pdf") as pdf:
+        assert len(pdf) >= 6
+        texto_p1 = pdf[0].get_text()
+        assert "INSTITUTO TECNOLÓGICO DE COLIMA" in texto_p1
+        assert "Benavides Manzo Fernando" in texto_p1
+        texto_all = "\n".join(p.get_text() for p in pdf)
+        assert "Sello" in texto_all and "Holt-Winters" in texto_all and "Google Notebook" in texto_all
+
+    assert os.path.exists("docs/E4/presentacion_demo_day.pptx")
+    prs = Presentation("docs/E4/presentacion_demo_day.pptx")
+    assert len(prs.slides) == 10
+    texto_slide1 = "\n".join(sh.text for sh in prs.slides[0].shapes if sh.has_text_frame)
+    assert "RutaOro Colima PRO" in texto_slide1 and "Fernando Benavides Manzo" in texto_slide1

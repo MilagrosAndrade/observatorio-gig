@@ -1495,6 +1495,8 @@ def descargar_dataset(formato: str):
         "license": ("data/publicado/LICENSE", "LICENSE", "text/plain"),
         "sha256sums": ("data/publicado/SHA256SUMS.txt", "SHA256SUMS.txt", "text/plain"),
         "datasheet": ("docs/E3/datasheet.md", "datasheet.md", "text/markdown"),
+        "reporte_pdf": ("docs/reporte-final.pdf", "RutaOro_Reporte_Tecnico_Final_E4.pdf", "application/pdf"),
+        "presentacion_pptx": ("docs/E4/presentacion_demo_day.pptx", "RutaOro_Presentacion_Demo_Day_E4.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
     }
     if formato not in mapa:
         raise HTTPException(status_code=404, detail="Formato no soportado")
