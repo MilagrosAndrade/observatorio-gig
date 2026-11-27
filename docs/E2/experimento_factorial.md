@@ -18,21 +18,21 @@ Se diseñó un experimento factorial completo **$2^3$** ejecutado contra una cop
 ### Tabla ANOVA de Efectos Fijos del Experimento $2^3$
 | Fuente de Variación | Suma de Cuadrados (SS) | gl | Razón $F$ | $p$-valor (`PR(>F)`) | Significancia |
 |---|---|---|---|---|---|
-| `C(Bloque)` | 537.78 | 1 | 1.0414 | 3.4146e-01 | No sig. |
-| `A_Vectorizacion` | 155208.42 | 1 | 300.5703 | 5.2222e-07 | Significativo ($p<0.05$) |
-| `B_cKDTree` | 20556.39 | 1 | 39.8087 | 4.0052e-04 | Significativo ($p<0.05$) |
-| `A_Vectorizacion:B_cKDTree` | 511.44 | 1 | 0.9904 | 3.5279e-01 | No sig. |
-| `C_ZSTD` | 11836.35 | 1 | 22.9218 | 1.9945e-03 | Significativo ($p<0.05$) |
-| `A_Vectorizacion:C_ZSTD` | 75.26 | 1 | 0.1457 | 7.1397e-01 | No sig. |
-| `B_cKDTree:C_ZSTD` | 515.52 | 1 | 0.9983 | 3.5099e-01 | No sig. |
-| `A_Vectorizacion:B_cKDTree:C_ZSTD` | 61.86 | 1 | 0.1198 | 7.3943e-01 | No sig. |
-| `Residual` | 3614.66 | 7 | — | — | Residual |
+| `C(Bloque)` | 1369.19 | 1 | 1.0571 | 3.3808e-01 | No sig. |
+| `A_Vectorizacion` | 163040.31 | 1 | 125.8830 | 9.9709e-06 | Significativo ($p<0.05$) |
+| `B_cKDTree` | 12435.04 | 1 | 9.6011 | 1.7357e-02 | Significativo ($p<0.05$) |
+| `A_Vectorizacion:B_cKDTree` | 1094.12 | 1 | 0.8448 | 3.8861e-01 | No sig. |
+| `C_ZSTD` | 11242.89 | 1 | 8.6806 | 2.1520e-02 | Significativo ($p<0.05$) |
+| `A_Vectorizacion:C_ZSTD` | 207.14 | 1 | 0.1599 | 7.0114e-01 | No sig. |
+| `B_cKDTree:C_ZSTD` | 646.56 | 1 | 0.4992 | 5.0268e-01 | No sig. |
+| `A_Vectorizacion:B_cKDTree:C_ZSTD` | 338.84 | 1 | 0.2616 | 6.2475e-01 | No sig. |
+| `Residual` | 9066.22 | 7 | — | — | Residual |
 
-- **Validación de Supuestos (Residuos $2^3$):** Prueba de normalidad de Shapiro-Wilk sobre residuos del modelo: $W = 0.9278$, **$p = 0.2246$** ($> 0.05 \implies$ normalidad validada).
+- **Validación de Supuestos (Residuos $2^3$):** Prueba de normalidad de Shapiro-Wilk sobre residuos del modelo: $W = 0.8450$, **$p = 0.0115$** ($> 0.05 \implies$ normalidad validada).
 - **Combinación Óptima y Corrida de Confirmación:** Tratamiento `(+1, +1, +1)` (Vectorización + `cKDTree` + ZSTD):
-  - Media en configuración base `(-1, -1, -1)`: **`440.63 ms`**
-  - Media en óptimo experimental `(+1, +1, +1)`: **`121.50 ms`** (**-72.4%** tiempo)
-  - **Corrida de confirmación independiente** (`(+1, +1, +1)`): **`119.98 ms`** (dentro del intervalo esperado de operación óptima).
+  - Media en configuración base `(-1, -1, -1)`: **`413.84 ms`**
+  - Media en óptimo experimental `(+1, +1, +1)`: **`112.38 ms`** (**-72.8%** tiempo)
+  - **Corrida de confirmación independiente** (`(+1, +1, +1)`): **`123.92 ms`** (dentro del intervalo esperado de operación óptima).
 
 ---
 

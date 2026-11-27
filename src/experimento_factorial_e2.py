@@ -253,6 +253,71 @@ def ejecutar_experimentos_e2():
     df_mat_24 = construir_matriz_2_4_y_fraccionada()
     df_mat_24.to_csv("calidad/matriz_2_4_fraccionado_e2.csv", index=False, encoding="utf-8")
 
+    # Exportar detalle completo E2 JSON (supuestos 2^3, residuos, confirmación y aliases 2^4-1)
+    fit_23 = modelo_23.fittedvalues
+    p_quant_23 = (np.arange(1, len(res_23) + 1) - 0.5) / len(res_23)
+    res_sorted_idx = np.argsort(res_23.values)
+    z_teor_23 = stats.norm.ppf(p_quant_23)
+    lev_23_stat, lev_23_p = stats.levene(
+        res_23[df_23["Bloque"] == 1].values,
+        res_23[df_23["Bloque"] == 2].values,
+    )
+    detalle_e2 = {
+        "confirmacion_23": {
+            "base_ms": round(base_mean, 2),
+            "optimo_ms": round(opt_mean, 2),
+            "confirmacion_ms": round(conf_mean, 2),
+            "reduccion_pct": round((1.0 - opt_mean / max(base_mean, 1.0)) * 100.0, 2),
+            "tratamiento_optimo": "A=+1 (NumPy Vectorizado), B=+1 (cKDTree UTM), C=+1 (Parquet ZSTD)",
+        },
+        "supuestos_23": {
+            "shapiro_w": round(float(shapiro_23_w), 4),
+            "shapiro_p": round(float(shapiro_23_p), 4),
+            "normalidad_valida": bool(shapiro_23_p > 0.05),
+            "levene_bloques_stat": round(float(lev_23_stat), 4),
+            "levene_bloques_p": round(float(lev_23_p), 4),
+            "homocedasticidad_23_valida": bool(lev_23_p > 0.05),
+        },
+        "supuestos_2vias": {
+            "shapiro_w": round(float(shapiro_2v_w), 4),
+            "shapiro_p": float(shapiro_2v_p),
+            "levene_stat": round(float(levene_stat), 4),
+            "levene_p": float(levene_p),
+        },
+        "residuos_23": [
+            {
+                "orden": int(df_23["Orden_Aleatorizado"].iloc[i]),
+                "bloque": int(df_23["Bloque"].iloc[i]),
+                "ajustado": round(float(fit_23.iloc[i]), 2),
+                "residuo": round(float(res_23.iloc[i]), 2),
+            }
+            for i in range(len(df_23))
+        ],
+        "qq_residuos_23": [
+            {"z_teorico": round(float(z_teor_23[k]), 4), "residuo_ord": round(float(res_23.values[res_sorted_idx[k]]), 2)}
+            for k in range(len(res_23))
+        ],
+        "fraccionado_info": {
+            "generador": "D = ABC (I = ABCD)",
+            "resolucion": "Resolución IV",
+            "ahorro_pct": 50.0,
+            "corridas_completas": 16,
+            "corridas_fraccionadas": 8,
+            "alias": [
+                {"efecto": "A", "confundido_con": "BCD", "tipo": "Principal vs Interacción triple"},
+                {"efecto": "B", "confundido_con": "ACD", "tipo": "Principal vs Interacción triple"},
+                {"efecto": "C", "confundido_con": "ABD", "tipo": "Principal vs Interacción triple"},
+                {"efecto": "D", "confundido_con": "ABC", "tipo": "Principal vs Interacción triple"},
+                {"efecto": "AB", "confundido_con": "CD", "tipo": "Interacción doble vs doble"},
+                {"efecto": "AC", "confundido_con": "BD", "tipo": "Interacción doble vs doble"},
+                {"efecto": "AD", "confundido_con": "BC", "tipo": "Interacción doble vs doble"},
+            ],
+        },
+    }
+    import json as _json_e2
+    with open("calidad/experimento_e2_detalle.json", "w", encoding="utf-8") as fe2:
+        _json_e2.dump(detalle_e2, fe2, indent=2, ensure_ascii=False)
+
     # --------------------------------------------------------------------------
     # 4. PANEL GRÁFICO OFICIAL DEL EXPERIMENTO E2
     # --------------------------------------------------------------------------

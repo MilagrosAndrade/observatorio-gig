@@ -256,6 +256,20 @@ def ejecutar_modelado_estadistico():
             pass
 
     resid_clean = residuos_ganador.dropna()
+    mitad = len(resid_clean) // 2
+    from scipy.stats import levene as _levene_u3
+    lev_u3_stat, lev_u3_p = _levene_u3(resid_clean.values[:mitad], resid_clean.values[mitad:]) if mitad >= 6 else (0.0, 1.0)
+    ult_72 = serie.index[-72:]
+    desc_serie = [
+        {
+            "hora": str(ts)[:16],
+            "observado": round(float(serie.loc[ts]), 2),
+            "tendencia": round(float(tendencia.loc[ts]), 2) if pd.notna(tendencia.loc[ts]) else None,
+            "estacionalidad": round(float(estacionalidad.loc[ts]), 2) if pd.notna(estacionalidad.loc[ts]) else None,
+            "residuo": round(float(residuos.loc[ts]), 2) if pd.notna(residuos.loc[ts]) else None,
+        }
+        for ts in ult_72
+    ]
     detalle_e1 = {
         "n_periodos": int(n_total),
         "train_len": int(len(train)),
@@ -266,6 +280,7 @@ def ejecutar_modelado_estadistico():
             "rango_estacional_aditivo": [round(float(estacionalidad.min()), 2), round(float(estacionalidad.max()), 2)],
             "varianza_resid_multiplicativa": round(float(np.nanvar(decomp_mult.resid)), 5),
         },
+        "descomposicion_serie": desc_serie,
         "adf": {
             "estadistico": round(float(adf_stat), 4),
             "p_valor": float(adf_pvalue),
@@ -276,6 +291,11 @@ def ejecutar_modelado_estadistico():
             "p_valor_lag20": round(float(p_val_lb), 4),
             "ruido_blanco": bool(p_val_lb > 0.05),
         },
+        "estabilidad_varianza": {
+            "levene_stat": round(float(lev_u3_stat), 4),
+            "p_valor": round(float(lev_u3_p), 4),
+            "estable": bool(lev_u3_p > 0.05),
+        },
         "correlaciones_cruzadas": [
             {"variable": "tarifa_dinamica_promedio", "r": round(float(corr_tarifa), 4)},
             {"variable": "lluvia_acumulada_mm", "r": round(float(corr_lluvia), 4)},
@@ -283,6 +303,10 @@ def ejecutar_modelado_estadistico():
         ],
         "arima_seleccion_aic": arima_candidatos,
         "acf_lags": [{"lag": int(i), "acf": round(float(acf_vals[i]), 4), "pacf": round(float(pacf_vals[i]), 4)} for i in range(1, 25)],
+        "interpretacion_acf": (
+            f"ACF significativo en lag 1 (r={acf_vals[1]:.3f}) y ciclo diurno lag 24 (r={acf_vals[24]:.3f}); "
+            f"PACF cae tras lag 1–2 ({pacf_vals[1]:.3f}, {pacf_vals[2]:.3f}), respaldando orden AR(2)/MA(1) y estacionalidad de 24h."
+        ),
         "residuos_ganador": [{"idx": int(i), "valor": round(float(v), 2)} for i, v in enumerate(resid_clean.values[-48:])],
         "banda_confianza_acf": round(1.96 / np.sqrt(n_total), 4),
         "frase_cliente": frase_cliente,

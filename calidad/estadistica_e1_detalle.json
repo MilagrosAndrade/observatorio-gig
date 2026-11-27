@@ -11,6 +11,512 @@
     ],
     "varianza_resid_multiplicativa": 0.11522
   },
+  "descomposicion_serie": [
+    {
+      "hora": "2026-11-06 08:00",
+      "observado": 93.1,
+      "tendencia": 130.48,
+      "estacionalidad": -18.07,
+      "residuo": -19.31
+    },
+    {
+      "hora": "2026-11-06 09:00",
+      "observado": 129.22,
+      "tendencia": 133.45,
+      "estacionalidad": -6.58,
+      "residuo": 2.35
+    },
+    {
+      "hora": "2026-11-06 10:00",
+      "observado": 64.88,
+      "tendencia": 135.19,
+      "estacionalidad": -35.69,
+      "residuo": -34.62
+    },
+    {
+      "hora": "2026-11-06 11:00",
+      "observado": 144.6,
+      "tendencia": 136.05,
+      "estacionalidad": -14.62,
+      "residuo": 23.17
+    },
+    {
+      "hora": "2026-11-06 12:00",
+      "observado": 96.38,
+      "tendencia": 137.31,
+      "estacionalidad": -18.92,
+      "residuo": -22.01
+    },
+    {
+      "hora": "2026-11-06 13:00",
+      "observado": 287.96,
+      "tendencia": 138.75,
+      "estacionalidad": 66.93,
+      "residuo": 82.28
+    },
+    {
+      "hora": "2026-11-06 14:00",
+      "observado": 293.53,
+      "tendencia": 139.47,
+      "estacionalidad": 51.11,
+      "residuo": 102.95
+    },
+    {
+      "hora": "2026-11-06 15:00",
+      "observado": 130.31,
+      "tendencia": 139.74,
+      "estacionalidad": 27.82,
+      "residuo": -37.25
+    },
+    {
+      "hora": "2026-11-06 16:00",
+      "observado": 122.48,
+      "tendencia": 140.45,
+      "estacionalidad": -13.84,
+      "residuo": -4.13
+    },
+    {
+      "hora": "2026-11-06 17:00",
+      "observado": 45.7,
+      "tendencia": 142.5,
+      "estacionalidad": -12.01,
+      "residuo": -84.79
+    },
+    {
+      "hora": "2026-11-06 18:00",
+      "observado": 99.96,
+      "tendencia": 144.73,
+      "estacionalidad": -44.1,
+      "residuo": -0.67
+    },
+    {
+      "hora": "2026-11-06 19:00",
+      "observado": 243.32,
+      "tendencia": 144.37,
+      "estacionalidad": 27.65,
+      "residuo": 71.3
+    },
+    {
+      "hora": "2026-11-06 20:00",
+      "observado": 229.91,
+      "tendencia": 142.62,
+      "estacionalidad": 54.98,
+      "residuo": 32.32
+    },
+    {
+      "hora": "2026-11-06 21:00",
+      "observado": 207.36,
+      "tendencia": 141.86,
+      "estacionalidad": 39.82,
+      "residuo": 25.67
+    },
+    {
+      "hora": "2026-11-06 22:00",
+      "observado": 205.32,
+      "tendencia": 142.23,
+      "estacionalidad": 40.14,
+      "residuo": 22.95
+    },
+    {
+      "hora": "2026-11-06 23:00",
+      "observado": 149.72,
+      "tendencia": 140.57,
+      "estacionalidad": -13.04,
+      "residuo": 22.19
+    },
+    {
+      "hora": "2026-11-07 00:00",
+      "observado": 118.62,
+      "tendencia": 139.94,
+      "estacionalidad": -11.95,
+      "residuo": -9.36
+    },
+    {
+      "hora": "2026-11-07 01:00",
+      "observado": 105.35,
+      "tendencia": 139.88,
+      "estacionalidad": -30.06,
+      "residuo": -4.47
+    },
+    {
+      "hora": "2026-11-07 02:00",
+      "observado": 101.36,
+      "tendencia": 137.23,
+      "estacionalidad": -12.3,
+      "residuo": -23.57
+    },
+    {
+      "hora": "2026-11-07 03:00",
+      "observado": 137.51,
+      "tendencia": 136.75,
+      "estacionalidad": -18.48,
+      "residuo": 19.24
+    },
+    {
+      "hora": "2026-11-07 04:00",
+      "observado": 88.88,
+      "tendencia": 138.32,
+      "estacionalidad": -14.22,
+      "residuo": -35.22
+    },
+    {
+      "hora": "2026-11-07 05:00",
+      "observado": 144.38,
+      "tendencia": 138.9,
+      "estacionalidad": -14.92,
+      "residuo": 20.4
+    },
+    {
+      "hora": "2026-11-07 06:00",
+      "observado": 136.07,
+      "tendencia": 137.95,
+      "estacionalidad": -15.12,
+      "residuo": 13.24
+    },
+    {
+      "hora": "2026-11-07 07:00",
+      "observado": 72.42,
+      "tendencia": 135.98,
+      "estacionalidad": -14.54,
+      "residuo": -49.01
+    },
+    {
+      "hora": "2026-11-07 08:00",
+      "observado": 41.95,
+      "tendencia": 132.97,
+      "estacionalidad": -18.07,
+      "residuo": -72.95
+    },
+    {
+      "hora": "2026-11-07 09:00",
+      "observado": 144.34,
+      "tendencia": 132.37,
+      "estacionalidad": -6.58,
+      "residuo": 18.55
+    },
+    {
+      "hora": "2026-11-07 10:00",
+      "observado": 67.35,
+      "tendencia": 131.27,
+      "estacionalidad": -35.69,
+      "residuo": -28.23
+    },
+    {
+      "hora": "2026-11-07 11:00",
+      "observado": 62.45,
+      "tendencia": 129.29,
+      "estacionalidad": -14.62,
+      "residuo": -52.23
+    },
+    {
+      "hora": "2026-11-07 12:00",
+      "observado": 148.07,
+      "tendencia": 130.41,
+      "estacionalidad": -18.92,
+      "residuo": 36.58
+    },
+    {
+      "hora": "2026-11-07 13:00",
+      "observado": 233.69,
+      "tendencia": 130.68,
+      "estacionalidad": 66.93,
+      "residuo": 36.08
+    },
+    {
+      "hora": "2026-11-07 14:00",
+      "observado": 220.44,
+      "tendencia": 130.01,
+      "estacionalidad": 51.11,
+      "residuo": 39.33
+    },
+    {
+      "hora": "2026-11-07 15:00",
+      "observado": 180.19,
+      "tendencia": 129.92,
+      "estacionalidad": 27.82,
+      "residuo": 22.45
+    },
+    {
+      "hora": "2026-11-07 16:00",
+      "observado": 148.2,
+      "tendencia": 131.75,
+      "estacionalidad": -13.84,
+      "residuo": 30.29
+    },
+    {
+      "hora": "2026-11-07 17:00",
+      "observado": 47.86,
+      "tendencia": 132.77,
+      "estacionalidad": -12.01,
+      "residuo": -72.9
+    },
+    {
+      "hora": "2026-11-07 18:00",
+      "observado": 51.96,
+      "tendencia": 130.98,
+      "estacionalidad": -44.1,
+      "residuo": -34.92
+    },
+    {
+      "hora": "2026-11-07 19:00",
+      "observado": 196.66,
+      "tendencia": 131.19,
+      "estacionalidad": 27.65,
+      "residuo": 37.81
+    },
+    {
+      "hora": "2026-11-07 20:00",
+      "observado": 132.55,
+      "tendencia": 133.16,
+      "estacionalidad": 54.98,
+      "residuo": -55.58
+    },
+    {
+      "hora": "2026-11-07 21:00",
+      "observado": 275.77,
+      "tendencia": 132.74,
+      "estacionalidad": 39.82,
+      "residuo": 103.2
+    },
+    {
+      "hora": "2026-11-07 22:00",
+      "observado": 83.81,
+      "tendencia": 132.33,
+      "estacionalidad": 40.14,
+      "residuo": -88.65
+    },
+    {
+      "hora": "2026-11-07 23:00",
+      "observado": 176.54,
+      "tendencia": 133.16,
+      "estacionalidad": -13.04,
+      "residuo": 56.42
+    },
+    {
+      "hora": "2026-11-08 00:00",
+      "observado": 145.44,
+      "tendencia": 132.72,
+      "estacionalidad": -11.95,
+      "residuo": 24.67
+    },
+    {
+      "hora": "2026-11-08 01:00",
+      "observado": 91.36,
+      "tendencia": 130.0,
+      "estacionalidad": -30.06,
+      "residuo": -8.58
+    },
+    {
+      "hora": "2026-11-08 02:00",
+      "observado": 83.28,
+      "tendencia": 130.91,
+      "estacionalidad": -12.3,
+      "residuo": -35.33
+    },
+    {
+      "hora": "2026-11-08 03:00",
+      "observado": 151.29,
+      "tendencia": 133.77,
+      "estacionalidad": -18.48,
+      "residuo": 36.0
+    },
+    {
+      "hora": "2026-11-08 04:00",
+      "observado": 163.09,
+      "tendencia": 132.74,
+      "estacionalidad": -14.22,
+      "residuo": 44.57
+    },
+    {
+      "hora": "2026-11-08 05:00",
+      "observado": 119.17,
+      "tendencia": 134.1,
+      "estacionalidad": -14.92,
+      "residuo": -0.01
+    },
+    {
+      "hora": "2026-11-08 06:00",
+      "observado": 75.25,
+      "tendencia": 138.45,
+      "estacionalidad": -15.12,
+      "residuo": -48.08
+    },
+    {
+      "hora": "2026-11-08 07:00",
+      "observado": 143.28,
+      "tendencia": 142.83,
+      "estacionalidad": -14.54,
+      "residuo": 14.99
+    },
+    {
+      "hora": "2026-11-08 08:00",
+      "observado": 65.38,
+      "tendencia": 151.47,
+      "estacionalidad": -18.07,
+      "residuo": -68.01
+    },
+    {
+      "hora": "2026-11-08 09:00",
+      "observado": 101.21,
+      "tendencia": 158.88,
+      "estacionalidad": -6.58,
+      "residuo": -51.09
+    },
+    {
+      "hora": "2026-11-08 10:00",
+      "observado": 90.34,
+      "tendencia": 163.4,
+      "estacionalidad": -35.69,
+      "residuo": -37.37
+    },
+    {
+      "hora": "2026-11-08 11:00",
+      "observado": 79.48,
+      "tendencia": 165.04,
+      "estacionalidad": -14.62,
+      "residuo": -70.94
+    },
+    {
+      "hora": "2026-11-08 12:00",
+      "observado": 109.95,
+      "tendencia": 162.63,
+      "estacionalidad": -18.92,
+      "residuo": -33.75
+    },
+    {
+      "hora": "2026-11-08 13:00",
+      "observado": 141.37,
+      "tendencia": 162.43,
+      "estacionalidad": 66.93,
+      "residuo": -88.0
+    },
+    {
+      "hora": "2026-11-08 14:00",
+      "observado": 356.48,
+      "tendencia": 165.18,
+      "estacionalidad": 51.11,
+      "residuo": 140.19
+    },
+    {
+      "hora": "2026-11-08 15:00",
+      "observado": 181.52,
+      "tendencia": 165.21,
+      "estacionalidad": 27.82,
+      "residuo": -11.51
+    },
+    {
+      "hora": "2026-11-08 16:00",
+      "observado": 97.11,
+      "tendencia": 163.18,
+      "estacionalidad": -13.84,
+      "residuo": -52.23
+    },
+    {
+      "hora": "2026-11-08 17:00",
+      "observado": 164.44,
+      "tendencia": 164.62,
+      "estacionalidad": -12.01,
+      "residuo": 11.83
+    },
+    {
+      "hora": "2026-11-08 18:00",
+      "observado": 143.98,
+      "tendencia": 166.5,
+      "estacionalidad": -44.1,
+      "residuo": 21.58
+    },
+    {
+      "hora": "2026-11-08 19:00",
+      "observado": 314.83,
+      "tendencia": 166.38,
+      "estacionalidad": 27.65,
+      "residuo": 120.8
+    },
+    {
+      "hora": "2026-11-08 20:00",
+      "observado": 429.11,
+      "tendencia": null,
+      "estacionalidad": 54.98,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-08 21:00",
+      "observado": 335.17,
+      "tendencia": null,
+      "estacionalidad": 39.82,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-08 22:00",
+      "observado": 241.23,
+      "tendencia": null,
+      "estacionalidad": 40.14,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-08 23:00",
+      "observado": 97.81,
+      "tendencia": null,
+      "estacionalidad": -13.04,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 00:00",
+      "observado": 108.4,
+      "tendencia": null,
+      "estacionalidad": -11.95,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 01:00",
+      "observado": 118.99,
+      "tendencia": null,
+      "estacionalidad": -30.06,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 02:00",
+      "observado": 187.49,
+      "tendencia": null,
+      "estacionalidad": -12.3,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 03:00",
+      "observado": 48.61,
+      "tendencia": null,
+      "estacionalidad": -18.48,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 04:00",
+      "observado": 168.5,
+      "tendencia": null,
+      "estacionalidad": -14.22,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 05:00",
+      "observado": 182.86,
+      "tendencia": null,
+      "estacionalidad": -14.92,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 06:00",
+      "observado": 101.71,
+      "tendencia": null,
+      "estacionalidad": -15.12,
+      "residuo": null
+    },
+    {
+      "hora": "2026-11-09 07:00",
+      "observado": 110.79,
+      "tendencia": null,
+      "estacionalidad": -14.54,
+      "residuo": null
+    }
+  ],
   "adf": {
     "estadistico": -6.4339,
     "p_valor": 1.670998051687425e-08,
@@ -20,6 +526,11 @@
   "ljung_box": {
     "p_valor_lag20": 0.9436,
     "ruido_blanco": true
+  },
+  "estabilidad_varianza": {
+    "levene_stat": 1.1485,
+    "p_valor": 0.2847,
+    "estable": true
   },
   "correlaciones_cruzadas": [
     {
@@ -179,6 +690,7 @@
       "pacf": 0.176
     }
   ],
+  "interpretacion_acf": "ACF significativo en lag 1 (r=0.266) y ciclo diurno lag 24 (r=0.246); PACF cae tras lag 1–2 (0.266, 0.055), respaldando orden AR(2)/MA(1) y estacionalidad de 24h.",
   "residuos_ganador": [
     {
       "idx": 0,

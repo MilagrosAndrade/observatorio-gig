@@ -1,0 +1,231 @@
+{
+  "confirmacion_23": {
+    "base_ms": 413.84,
+    "optimo_ms": 112.38,
+    "confirmacion_ms": 123.92,
+    "reduccion_pct": 72.85,
+    "tratamiento_optimo": "A=+1 (NumPy Vectorizado), B=+1 (cKDTree UTM), C=+1 (Parquet ZSTD)"
+  },
+  "supuestos_23": {
+    "shapiro_w": 0.845,
+    "shapiro_p": 0.0115,
+    "normalidad_valida": false,
+    "levene_bloques_stat": 0.0,
+    "levene_bloques_p": 1.0,
+    "homocedasticidad_23_valida": true
+  },
+  "supuestos_2vias": {
+    "shapiro_w": 0.9643,
+    "shapiro_p": 3.8067927392881344e-08,
+    "levene_stat": 5.1759,
+    "levene_p": 1.3636449659454078e-07
+  },
+  "residuos_23": [
+    {
+      "orden": 1,
+      "bloque": 1,
+      "ajustado": 305.15,
+      "residuo": 15.29
+    },
+    {
+      "orden": 2,
+      "bloque": 1,
+      "ajustado": 221.24,
+      "residuo": 11.07
+    },
+    {
+      "orden": 3,
+      "bloque": 1,
+      "ajustado": 387.28,
+      "residuo": -62.39
+    },
+    {
+      "orden": 4,
+      "bloque": 1,
+      "ajustado": 103.12,
+      "residuo": 8.18
+    },
+    {
+      "orden": 5,
+      "bloque": 1,
+      "ajustado": 152.45,
+      "residuo": 10.92
+    },
+    {
+      "orden": 6,
+      "bloque": 1,
+      "ajustado": 366.29,
+      "residuo": 5.71
+    },
+    {
+      "orden": 7,
+      "bloque": 1,
+      "ajustado": 178.93,
+      "residuo": 4.59
+    },
+    {
+      "orden": 8,
+      "bloque": 1,
+      "ajustado": 404.58,
+      "residuo": 6.65
+    },
+    {
+      "orden": 9,
+      "bloque": 2,
+      "ajustado": 423.09,
+      "residuo": -6.65
+    },
+    {
+      "orden": 10,
+      "bloque": 2,
+      "ajustado": 405.79,
+      "residuo": 62.39
+    },
+    {
+      "orden": 11,
+      "bloque": 2,
+      "ajustado": 121.63,
+      "residuo": -8.18
+    },
+    {
+      "orden": 12,
+      "bloque": 2,
+      "ajustado": 384.79,
+      "residuo": -5.71
+    },
+    {
+      "orden": 13,
+      "bloque": 2,
+      "ajustado": 239.74,
+      "residuo": -11.07
+    },
+    {
+      "orden": 14,
+      "bloque": 2,
+      "ajustado": 197.43,
+      "residuo": -4.59
+    },
+    {
+      "orden": 15,
+      "bloque": 2,
+      "ajustado": 323.66,
+      "residuo": -15.29
+    },
+    {
+      "orden": 16,
+      "bloque": 2,
+      "ajustado": 170.96,
+      "residuo": -10.92
+    }
+  ],
+  "qq_residuos_23": [
+    {
+      "z_teorico": -1.8627,
+      "residuo_ord": -62.39
+    },
+    {
+      "z_teorico": -1.318,
+      "residuo_ord": -15.29
+    },
+    {
+      "z_teorico": -1.01,
+      "residuo_ord": -11.07
+    },
+    {
+      "z_teorico": -0.7764,
+      "residuo_ord": -10.92
+    },
+    {
+      "z_teorico": -0.5791,
+      "residuo_ord": -8.18
+    },
+    {
+      "z_teorico": -0.4023,
+      "residuo_ord": -6.65
+    },
+    {
+      "z_teorico": -0.2372,
+      "residuo_ord": -5.71
+    },
+    {
+      "z_teorico": -0.0784,
+      "residuo_ord": -4.59
+    },
+    {
+      "z_teorico": 0.0784,
+      "residuo_ord": 4.59
+    },
+    {
+      "z_teorico": 0.2372,
+      "residuo_ord": 5.71
+    },
+    {
+      "z_teorico": 0.4023,
+      "residuo_ord": 6.65
+    },
+    {
+      "z_teorico": 0.5791,
+      "residuo_ord": 8.18
+    },
+    {
+      "z_teorico": 0.7764,
+      "residuo_ord": 10.92
+    },
+    {
+      "z_teorico": 1.01,
+      "residuo_ord": 11.07
+    },
+    {
+      "z_teorico": 1.318,
+      "residuo_ord": 15.29
+    },
+    {
+      "z_teorico": 1.8627,
+      "residuo_ord": 62.39
+    }
+  ],
+  "fraccionado_info": {
+    "generador": "D = ABC (I = ABCD)",
+    "resolucion": "Resolución IV",
+    "ahorro_pct": 50.0,
+    "corridas_completas": 16,
+    "corridas_fraccionadas": 8,
+    "alias": [
+      {
+        "efecto": "A",
+        "confundido_con": "BCD",
+        "tipo": "Principal vs Interacción triple"
+      },
+      {
+        "efecto": "B",
+        "confundido_con": "ACD",
+        "tipo": "Principal vs Interacción triple"
+      },
+      {
+        "efecto": "C",
+        "confundido_con": "ABD",
+        "tipo": "Principal vs Interacción triple"
+      },
+      {
+        "efecto": "D",
+        "confundido_con": "ABC",
+        "tipo": "Principal vs Interacción triple"
+      },
+      {
+        "efecto": "AB",
+        "confundido_con": "CD",
+        "tipo": "Interacción doble vs doble"
+      },
+      {
+        "efecto": "AC",
+        "confundido_con": "BD",
+        "tipo": "Interacción doble vs doble"
+      },
+      {
+        "efecto": "AD",
+        "confundido_con": "BC",
+        "tipo": "Interacción doble vs doble"
+      }
+    ]
+  }
+}

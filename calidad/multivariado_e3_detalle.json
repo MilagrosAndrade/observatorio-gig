@@ -1,0 +1,136 @@
+{
+  "vector_medias": [
+    {
+      "variable": "ganancia_neta",
+      "media": 129.65,
+      "desv_std": 63.81
+    },
+    {
+      "variable": "tarifa_dinamica",
+      "media": 1.33,
+      "desv_std": 0.4
+    },
+    {
+      "variable": "distancia_km",
+      "media": 7.77,
+      "desv_std": 3.51
+    },
+    {
+      "variable": "duracion_min",
+      "media": 35.27,
+      "desv_std": 14.18
+    },
+    {
+      "variable": "tiempo_espera_min",
+      "media": 9.99,
+      "desv_std": 4.46
+    },
+    {
+      "variable": "temperatura_c",
+      "media": 25.02,
+      "desv_std": 2.52
+    }
+  ],
+  "mardia": {
+    "skew_b1p": 18.4741,
+    "skew_stat": 1200.81,
+    "skew_p": 0.0,
+    "kurt_b2p": 68.5096,
+    "kurt_z": 20.67,
+    "kurt_p": 0.0,
+    "normal": false
+  },
+  "outliers_mahalanobis": {
+    "umbral_chi2_975": 14.45,
+    "total_outliers": 23,
+    "pct_outliers": 5.9,
+    "top_registros": [
+      {
+        "id_registro": "REG-GIG-0139",
+        "turno": "Tarde",
+        "zona": "Colima Centro",
+        "tarifa": 2.72,
+        "ganancia_neta": 94.64,
+        "d2_mahalanobis": 44.05
+      },
+      {
+        "id_registro": "REG-GIG-0436",
+        "turno": "Noche",
+        "zona": "Colima Centro",
+        "tarifa": 2.71,
+        "ganancia_neta": 429.11,
+        "d2_mahalanobis": 41.27
+      },
+      {
+        "id_registro": "REG-GIG-0434",
+        "turno": "Noche",
+        "zona": "Tercer Anillo Comercial",
+        "tarifa": 2.4,
+        "ganancia_neta": 314.83,
+        "d2_mahalanobis": 40.86
+      },
+      {
+        "id_registro": "REG-GIG-0147",
+        "turno": "Noche",
+        "zona": "Villa de Álvarez Norte",
+        "tarifa": 2.75,
+        "ganancia_neta": 112.27,
+        "d2_mahalanobis": 38.71
+      },
+      {
+        "id_registro": "REG-GIG-0099",
+        "turno": "Mañana",
+        "zona": "Villa de Álvarez Norte",
+        "tarifa": 1.01,
+        "ganancia_neta": 153.17,
+        "d2_mahalanobis": 29.36
+      }
+    ]
+  },
+  "componentes_nombrados": [
+    {
+      "pc": "PC1",
+      "nombre": "Índice de Intensidad Operativa y Recorrido",
+      "varianza_pct": 44.13,
+      "cargas_dominantes": "distancia_km, duracion_min, ganancia_neta"
+    },
+    {
+      "pc": "PC2",
+      "nombre": "Índice de Ambiente Térmico y Demanda Dinámica",
+      "varianza_pct": 23.49,
+      "cargas_dominantes": "tarifa_dinamica (+), temperatura_c (+)"
+    },
+    {
+      "pc": "PC3",
+      "nombre": "Índice de Fricción Logística y Espera en Hub",
+      "varianza_pct": 16.69,
+      "cargas_dominantes": "tiempo_espera_min (+), temperatura_c (-)"
+    }
+  ],
+  "manova_4_criterios": [
+    {
+      "estadistico": "Wilks' Lambda",
+      "valor": 0.3518,
+      "f_approx": 26.76,
+      "p_valor": "5.4183e-74"
+    },
+    {
+      "estadistico": "Pillai's Trace",
+      "valor": 0.7219,
+      "f_approx": 20.23,
+      "p_valor": "7.6615e-57"
+    },
+    {
+      "estadistico": "Hotelling-Lawley Trace",
+      "valor": 1.6361,
+      "f_approx": 34.54,
+      "p_valor": "5.9978e-86"
+    },
+    {
+      "estadistico": "Roy's Greatest Root",
+      "valor": 1.5018,
+      "f_approx": 95.86,
+      "p_valor": "3.6744e-73"
+    }
+  ]
+}

@@ -94,6 +94,33 @@ def prueba_normalidad_henze_zirkler(X: np.ndarray) -> dict:
     }
 
 
+def prueba_normalidad_mardia(X: np.ndarray) -> dict:
+    """Calcula asimetría (skewness) y curtosis (kurtosis) multivariadas de Mardia."""
+    n, p = X.shape
+    mu = np.mean(X, axis=0)
+    S_inv = np.linalg.pinv(np.cov(X, rowvar=False, ddof=1))
+    dif = X - mu
+    G = dif @ S_inv @ dif.T
+    b1p = float(np.mean(G ** 3))
+    b2p = float(np.mean(np.diag(G) ** 2))
+    skew_stat = (n / 6.0) * b1p
+    df_skew = p * (p + 1) * (p + 2) / 6.0
+    skew_p = float(1.0 - stats.chi2.cdf(skew_stat, df=df_skew))
+    exp_kurt = p * (p + 2)
+    var_kurt = (8.0 * p * (p + 2)) / n
+    kurt_z = (b2p - exp_kurt) / np.sqrt(var_kurt)
+    kurt_p = float(2.0 * (1.0 - stats.norm.cdf(abs(kurt_z))))
+    return {
+        "skew_b1p": round(b1p, 4),
+        "skew_stat": round(skew_stat, 2),
+        "skew_p": skew_p,
+        "kurt_b2p": round(b2p, 4),
+        "kurt_z": round(float(kurt_z), 2),
+        "kurt_p": kurt_p,
+        "normal": (skew_p > 0.05) and (kurt_p > 0.05),
+    }
+
+
 def ejecutar_analisis_multivariado(ruta_oro: str = "data/publicado/gig_economy_colima_curado_v3.parquet"):
     """Ejecuta el flujo multivariado completo sobre el dataset curado E3."""
     if not os.path.exists(ruta_oro):
@@ -106,9 +133,12 @@ def ejecutar_analisis_multivariado(ruta_oro: str = "data/publicado/gig_economy_c
     df = pd.read_parquet(ruta_oro)
     X_raw = df[VARS_MULTIVARIADAS].astype(float)
 
-    # 1. Normalidad Multivariada (Henze-Zirkler + Q-Q Mahalanobis)
+    # 1. Normalidad Multivariada (Henze-Zirkler + Mardia + Q-Q Mahalanobis)
     hz_res = prueba_normalidad_henze_zirkler(X_raw.to_numpy())
+    mardia_res = prueba_normalidad_mardia(X_raw.to_numpy())
     d_sq = hz_res["d_mahalanobis_sq"]
+    umbral_out = float(stats.chi2.ppf(0.975, df=len(VARS_MULTIVARIADAS)))
+    mask_out = d_sq > umbral_out
 
     # 2. Análisis de Componentes Principales (PCA sobre variables estandarizadas Z-Score)
     scaler = StandardScaler()
@@ -143,17 +173,63 @@ def ejecutar_analisis_multivariado(ruta_oro: str = "data/publicado/gig_economy_c
     wilks_p = float(tabla_manova.loc["Wilks' lambda", "Pr > F"])
     pillai_val = float(tabla_manova.loc["Pillai's trace", "Value"])
     pillai_p = float(tabla_manova.loc["Pillai's trace", "Pr > F"])
+    hl_val = float(tabla_manova.loc["Hotelling-Lawley trace", "Value"])
+    hl_p = float(tabla_manova.loc["Hotelling-Lawley trace", "Pr > F"])
+    roy_val = float(tabla_manova.loc["Roy's greatest root", "Value"])
+    roy_p = float(tabla_manova.loc["Roy's greatest root", "Pr > F"])
 
     # Guardar métricas resumidas
     resumen_metricas = [
         {"tecnica": "Henze-Zirkler Multivariado", "estadistico": "HZ", "valor": hz_res["hz_stat"], "p_valor": f"{hz_res['p_value']:.4e}", "interpretacion": "Desviación de normalidad multivariada (picos de tarifa y temperatura horaria); justifica uso de Traza de Pillai"},
+        {"tecnica": "Asimetría / Curtosis Mardia", "estadistico": "b1p / b2p", "valor": f"{mardia_res['skew_b1p']} / {mardia_res['kurt_b2p']}", "p_valor": f"{mardia_res['skew_p']:.4e}", "interpretacion": "Confirma asimetría multivariada por tarifas dinámicas pico en fines de semana"},
         {"tecnica": "PCA (Componente 1 + 2)", "estadistico": "Varianza Explicada Acumulada", "valor": round(float(var_acum[1] * 100), 2), "p_valor": "N/A", "interpretacion": f"PC1 ({var_exp[0]*100:.1f}%): Intensidad Operativa y Recorrido; PC2 ({var_exp[1]*100:.1f}%): Ambiente Térmico y Espera"},
-        {"tecnica": "PCA (Componentes 1 a 3)", "estadistico": "Varianza Explicada Acumulada", "valor": round(float(var_acum[2] * 100), 2), "p_valor": "N/A", "interpretacion": f"PC3 ({var_exp[2]*100:.1f}%): Presión de Tarifa Dinámica ({var_exp[2]*100:.1f}%)"},
+        {"tecnica": "PCA (Componentes 1 a 3)", "estadistico": "Varianza Explicada Acumulada", "valor": round(float(var_acum[2] * 100), 2), "p_valor": "N/A", "interpretacion": f"PC3 ({var_exp[2]*100:.1f}%): Fricción de Espera y Tarifa Pura ({var_exp[2]*100:.1f}%)"},
         {"tecnica": "MANOVA (4 Turnos Horarios)", "estadistico": "Wilks' Lambda", "valor": round(wilks_val, 4), "p_valor": f"{wilks_p:.4e}", "interpretacion": "Diferencia multivariada altamente significativa entre turnos operativos (Madrugada, Mañana, Tarde, Noche)"},
         {"tecnica": "MANOVA (4 Turnos Horarios)", "estadistico": "Pillai's Trace", "valor": round(pillai_val, 4), "p_valor": f"{pillai_p:.4e}", "interpretacion": "Traza de Pillai confirma robustez del efecto multivariado ante no normalidad"},
+        {"tecnica": "MANOVA (4 Turnos Horarios)", "estadistico": "Hotelling-Lawley / Roy", "valor": f"{hl_val:.4f} / {roy_val:.4f}", "p_valor": f"{hl_p:.4e}", "interpretacion": "Los cuatro criterios multivariados concuerdan (p < 1e-50)"},
     ]
     df_res_mv = pd.DataFrame(resumen_metricas)
     df_res_mv.to_csv("calidad/metricas_multivariado_e3.csv", index=False, encoding="utf-8")
+
+    # Exportar detalle multivariado JSON (Vector medias, Mardia, Outliers D2, MANOVA 4 criterios y Componentes Nombrados)
+    import json as _json_mv
+    top_out_idx = np.argsort(d_sq)[::-1][:5]
+    detalle_mv = {
+        "vector_medias": [
+            {"variable": v, "media": round(float(X_raw[v].mean()), 2), "desv_std": round(float(X_raw[v].std()), 2)}
+            for v in VARS_MULTIVARIADAS
+        ],
+        "mardia": mardia_res,
+        "outliers_mahalanobis": {
+            "umbral_chi2_975": round(umbral_out, 2),
+            "total_outliers": int(mask_out.sum()),
+            "pct_outliers": round(float(mask_out.mean() * 100.0), 2),
+            "top_registros": [
+                {
+                    "id_registro": str(df.iloc[int(i)]["id_registro"]),
+                    "turno": str(df.iloc[int(i)]["turno_horario"]),
+                    "zona": str(df.iloc[int(i)]["zona"]),
+                    "tarifa": round(float(df.iloc[int(i)]["tarifa_dinamica"]), 2),
+                    "ganancia_neta": round(float(df.iloc[int(i)]["ganancia_neta"]), 2),
+                    "d2_mahalanobis": round(float(d_sq[int(i)]), 2),
+                }
+                for i in top_out_idx
+            ],
+        },
+        "componentes_nombrados": [
+            {"pc": "PC1", "nombre": "Índice de Intensidad Operativa y Recorrido", "varianza_pct": round(float(var_exp[0] * 100.0), 2), "cargas_dominantes": "distancia_km, duracion_min, ganancia_neta"},
+            {"pc": "PC2", "nombre": "Índice de Ambiente Térmico y Demanda Dinámica", "varianza_pct": round(float(var_exp[1] * 100.0), 2), "cargas_dominantes": "tarifa_dinamica (+), temperatura_c (+)"},
+            {"pc": "PC3", "nombre": "Índice de Fricción Logística y Espera en Hub", "varianza_pct": round(float(var_exp[2] * 100.0), 2), "cargas_dominantes": "tiempo_espera_min (+), temperatura_c (-)"},
+        ],
+        "manova_4_criterios": [
+            {"estadistico": "Wilks' Lambda", "valor": round(wilks_val, 4), "f_approx": round(float(tabla_manova.loc["Wilks' lambda", "F Value"]), 2), "p_valor": f"{wilks_p:.4e}"},
+            {"estadistico": "Pillai's Trace", "valor": round(pillai_val, 4), "f_approx": round(float(tabla_manova.loc["Pillai's trace", "F Value"]), 2), "p_valor": f"{pillai_p:.4e}"},
+            {"estadistico": "Hotelling-Lawley Trace", "valor": round(hl_val, 4), "f_approx": round(float(tabla_manova.loc["Hotelling-Lawley trace", "F Value"]), 2), "p_valor": f"{hl_p:.4e}"},
+            {"estadistico": "Roy's Greatest Root", "valor": round(roy_val, 4), "f_approx": round(float(tabla_manova.loc["Roy's greatest root", "F Value"]), 2), "p_valor": f"{roy_p:.4e}"},
+        ],
+    }
+    with open("calidad/multivariado_e3_detalle.json", "w", encoding="utf-8") as fmv:
+        _json_mv.dump(detalle_mv, fmv, indent=2, ensure_ascii=False)
 
     # Exportar matrices completas requeridas por la rúbrica U5 (Covarianzas, Correlaciones, Cargas, Scree y Q-Q Mahalanobis)
     corr_mat = X_raw.corr().round(4)

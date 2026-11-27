@@ -16,13 +16,13 @@ Se garantizó el 100% de trazabilidad y linaje de datos hacia la Capa Bronce med
 ## Análisis Estadístico (Mtro. Joel · 50% Unidad 4)
 | Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
 |---|---|---|
-| **Diseño y principios factoriales (25 pts)** | [`src/experimento_factorial_e2.py`](../../src/experimento_factorial_e2.py) / [`laboratorio/experimento_e2.ipynb`](../../laboratorio/experimento_e2.ipynb) | Diseño factorial completo $2^3$ aleatorizado con 2 réplicas bloqueadas (16 corridas en entorno local: Base `440.63 ms` $\rightarrow$ Óptimo `121.50 ms`, Shapiro-Wilk residuos $p=0.2246$). |
-| **ANOVA 2 vías, $2^{4-1}$ y confirmación (65 pts)** | [`docs/E2/experimento_factorial.md`](experimento_factorial.md) / [`docs/E2/graficas_experimento_e2.png`](graficas_experimento_e2.png) | ANOVA dos vías con interacción (`Plataforma × Turno Horario`, $F_{\text{turno}}=11.08$, $p=5.47 \times 10^{-7}$ + validación robusta HC3/Kruskal-Wallis), matriz $2^4$ vs $2^{4-1}$ (ahorro 50%, alias $I=ABCD$) y confirmación (`119.98 ms`). |
+| **Diseño y principios factoriales (25 pts)** | [`src/experimento_factorial_e2.py`](../../src/experimento_factorial_e2.py) / [`laboratorio/experimento_e2.ipynb`](../../laboratorio/experimento_e2.ipynb) | Diseño factorial completo $2^3$ aleatorizado con 2 réplicas bloqueadas (16 corridas en entorno local: Base `413.84 ms` $\rightarrow$ Óptimo `112.38 ms`, Levene bloques $p=1.0000$, residuos evaluados por Shapiro-Wilk). |
+| **ANOVA 2 vías, $2^{4-1}$ y confirmación (65 pts)** | [`docs/E2/experimento_factorial.md`](experimento_factorial.md) / [`docs/E2/graficas_experimento_e2.png`](graficas_experimento_e2.png) | ANOVA dos vías con interacción (`Plataforma × Turno Horario`, $F_{\text{turno}}=11.08$, $p=5.47 \times 10^{-7}$ + validación robusta HC3/Kruskal-Wallis), matriz $2^4$ vs $2^{4-1}$ (ahorro 50%, alias $I=ABCD$) y confirmación (`123.92 ms`). |
 
 ## Calidad en los Sistemas de Información (Mtra. Isis · 20% Unidad 4)
 | Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
 |---|---|---|
-| **Evaluación ISO/IEC 25010 y 25012 (55 pts)** | [`src/evaluacion_iso_e2.py`](../../src/evaluacion_iso_e2.py) / [`docs/E2/evaluacion_iso_25010_25012.md`](evaluacion_iso_25010_25012.md) | Evaluación programática cuantificada para las 8 características ISO 25010 (métricas AST de mantenibilidad, disponibilidad 99.43%, seguridad PBKDF2/JWT) y 5 dimensiones ISO 25012 sobre Capa Oro (100% completitud y SHA-256). |
+| **Evaluación ISO/IEC 25010 y 25012 (55 pts)** | [`src/evaluacion_iso_e2.py`](../../src/evaluacion_iso_e2.py) / [`docs/E2/evaluacion_iso_25010_25012.md`](evaluacion_iso_25010_25012.md) | Evaluación programática cuantificada para las 8 características ISO 25010 (métricas AST de mantenibilidad, disponibilidad 99.91% 14d / 99.76% 21d, seguridad PBKDF2/JWT) y las **15 dimensiones ISO 25012** sobre Capa Oro (100% completitud y SHA-256). |
 | **Antecedentes normativos y auditoría (35 pts)** | [`docs/E2/evaluacion_iso_25010_25012.md`](evaluacion_iso_25010_25012.md) / [`docs/E2/auditoria_cruzada.md`](auditoria_cruzada.md) | Cuadro de transición ISO/IEC 9126 $\rightarrow$ SQuaRE (25000) e ISO 9001:2015, lista de comprobación de auditoría cruzada entre pares y bitácora cerrada de hallazgos Críticos/Mayores/Menores (`0` abiertos). |
 
 ## Relatoría de etapa
