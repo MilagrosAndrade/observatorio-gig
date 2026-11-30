@@ -48,7 +48,9 @@ function toast(msg, isError = false) {
 }
 
 function fmtMXN(v) {
-  return "$" + Number(v || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n = Number(v);
+  const clean = Number.isFinite(n) ? n : 0;
+  return "$" + clean.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function cleanZoneName(z) {
@@ -139,13 +141,19 @@ function toggleNotifPopover() {
   pop.style.display = pop.style.display === "none" ? "block" : "none";
 }
 
+function _sincronizarUITema(tema) {
+  document.documentElement.setAttribute("data-theme", tema);
+  const lbl = document.getElementById("theme-label");
+  if (lbl) lbl.textContent = tema === "dark" ? "Modo Claro" : "Modo Oscuro";
+  const btn = document.getElementById("btn-theme");
+  if (btn) btn.setAttribute("aria-pressed", tema === "dark" ? "true" : "false");
+}
+
 function toggleTheme() {
   const html = document.documentElement;
   const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  html.setAttribute("data-theme", next);
-  localStorage.setItem("rutaoro_theme", next);
-  const lbl = document.getElementById("theme-label");
-  if (lbl) lbl.textContent = next === "dark" ? "Modo Claro" : "Modo Oscuro";
+  _sincronizarUITema(next);
+  try { localStorage.setItem("rutaoro_theme", next); } catch (_) {}
 
   if (STATE.resumenData && document.getElementById("view-landing").classList.contains("active")) renderLanding24hChart();
   if (STATE.resumenData && document.getElementById("view-dashboard").classList.contains("active")) renderDashboardCharts();
@@ -251,7 +259,29 @@ async function verDocumentoModal(docKey) {
   }
 }
 
-const PITCH_STATE = { idx: 0, slides: [], remainingSec: 420, timerId: null };
+const PITCH_STATE = { idx: 0, slides: [], remainingSec: 420, timerId: null, showNotes: false, qaMode: false };
+
+const PITCH_SPEAKER_NOTES = [
+  "Portada (Fernando & Milagros): presentar RutaOro Colima PRO y el Sello TDL 6/6 certificado.",
+  "Gancho (0:25-0:50): enfatizar pérdidas >$2,000 MXN/mes y las 3 preguntas críticas del cliente.",
+  "P1 Ingeniería (0:50-2:30): mostrar ética robots.txt/LFPDPPP, 516 POIs UTM-13N y linaje SHA-256.",
+  "P2 U3 Series (2:30-3:15): resaltar que Holt-Winters ganó por MAPE menor (36.02%) y Ljung-Box p=0.9436.",
+  "P2 U4 Experimentos (3:15-3:45): enfatizar 2^3 (-72.85%) y Puerta 3 (HC3 + Kruskal-Wallis).",
+  "P2 U5 Multivariado (3:45-4:15): explicar 3 PCs (84.32%) y Traza de Pillai sin inflar Error Tipo I.",
+  "P3 Calidad Sello TDL (4:15-5:45): resaltar 99.91% disp. 14d, 100% completitud y 75%+ cobertura AST.",
+  "Demo en Vivo (5:45-6:30): disparar 'Capturar Dato Real -> Oro' y Plan B Caché sin cortes.",
+  "Modelo de Negocio (6:30-7:00): SaaS $149 MXN/mes, break-even en 3 usuarios Pro y 97% margen bruto.",
+  "Cierre Defensa (5:00 min): ambos integrantes listos para preguntas de Ingeniería, Estadística y Calidad.",
+];
+
+const PITCH_QA_CARDS = [
+  { m: "Mtro. Joel · U3", q: "¿Por qué Holt-Winters venció a ARIMA(2,0,1)?", a: "La serie de rentabilidad horaria exhibe una estacionalidad diurna rígida de periodo m=24h. Holt-Winters aditivo modela explícitamente nivel + tendencia + ciclo 24h logrando menor MAPE out-of-sample (36.02% vs 41.27%) con residuos ruido blanco (Ljung-Box p=0.9436)." },
+  { m: "Mtro. Joel · U4", q: "¿Qué hicieron cuando Levene rechazó varianzas iguales en ANOVA 2 vías?", a: "Activamos la Puerta Estadística 3: en vez de ocultar la heterocedasticidad (p=1.36e-07), comprobamos la significancia del turno horario con errores estándar robustos HC3 (F=11.39, p=3.64e-07), modelo log(ganancia) y prueba no paramétrica Kruskal-Wallis (H=18.19, p=4.01e-04)." },
+  { m: "Mtro. Joel · U5", q: "¿Por qué usar MANOVA y Traza de Pillai en vez de 6 ANOVAs separados?", a: "Correr 6 ANOVAs separados infla la probabilidad familiar de Error Tipo I al 26.49% e ignora las correlaciones entre variables. MANOVA evalúa la covarianza conjunta, y la Traza de Pillai (0.7219, p=7.66e-57) resiste la desviación de normalidad detectada por Henze-Zirkler/Mardia." },
+  { m: "Mtro. Román · E3", q: "¿Cómo preservan el hash SHA-256 al optimizar tipos float32?", a: "Mediante downcasting selectivo en src/pipeline_e3_optimizado.py: compactamos columnas auxiliares a float32/int16/category (-47.89% RAM) preservando precisión IEEE-754 float64 exacta en ganancia_neta." },
+  { m: "Mtro. Román · E2/E3", q: "¿Por qué reemplazaron bucles en grados por cKDTree en UTM-13N?", a: "Los grados decimales (EPSG:4326) deforman distancias este-oeste. Proyectar a UTM Zona 13N (EPSG:32613) da metros exactos, y cKDTree reduce la complejidad de O(NxM) a O((N+M) log M) acelerando 5.29x en estrés 50x." },
+  { m: "Mtra. Isis · IFC-1008", q: "¿Cómo garantizan el Sello TDL 6/6 y la reproducibilidad en cualquier PC?", a: "Bitácora de 84 corridas (99.91% disp. 14d), 0 nulos en 16,380 celdas Oro, cobertura AST >= 75%, 0 secretos (gitleaks + .gitignore), 6 hallazgos AUD cerrados, fallo seguro sin DLLs externas de proyección UTM y entorno fijado en requirements.txt." },
+];
 
 function _construirLaminasPitch(res, est, cal) {
   const ca = res?.clima_actual || {};
@@ -273,7 +303,7 @@ function _construirLaminasPitch(res, est, cal) {
       kpis: [
         { l: "Viajes Oro", v: `${res?.viajes_totales || 390}`, s: `${cal?.cuarentena_total || 60} aislados Pandera` },
         { l: "Geodatos Reales", v: "516 POIs", s: "OpenStreetMap UTM 13N" },
-        { l: "Sello TDL", v: "6 / 6 OK", s: `${sello.disponibilidad_14d_pct || 99.91}% disp · ${sello.cobertura_tests_pct || 75.29}% cob` },
+        { l: "Sello TDL", v: "6 / 6 OK", s: `${sello.disponibilidad_14d_pct || 99.91}% disp · ${sello.cobertura_tests_pct || 75.12}% cob` },
         { l: "ISO SQuaRE", v: `${prom10} / ${prom12}`, s: "ISO 25010 (8) & 25012 (15)" },
       ],
       bullets: [
@@ -349,7 +379,7 @@ function _construirLaminasPitch(res, est, cal) {
       kpis: [
         { l: "Disponibilidad 14d", v: `${sello.disponibilidad_14d_pct ?? 99.91}%`, s: `Global 21d: ${sello.disponibilidad_global_pct ?? 99.76}% (MTBF 165.6h)` },
         { l: "Completitud Oro", v: `${sello.completitud_oro_pct ?? 100}%`, s: "0 nulos / 16,380 celdas" },
-        { l: "Cobertura AST", v: `${sello.cobertura_tests_pct ?? 75.29}%`, s: `32+ pruebas · CC ${ast.complejidad_ciclomatica_prom ?? 3.77}` },
+        { l: "Cobertura AST", v: `${sello.cobertura_tests_pct ?? 75.12}%`, s: `33/33 pruebas · CC ${ast.complejidad_ciclomatica_prom ?? 3.68}` },
         { l: "Retrospectiva PSP", v: `${pspSes} ses.`, s: `${pspHrs} h · Est +21.4% → +1.1%` },
       ],
       bullets: [
@@ -402,15 +432,44 @@ function _renderizarLaminaPitch() {
   const slide = PITCH_STATE.slides[PITCH_STATE.idx];
   if (!slide) return;
   document.getElementById("pitch-slide-badge").textContent = `Lámina ${PITCH_STATE.idx + 1} / ${PITCH_STATE.slides.length} · ${slide.tiempo}`;
-  document.getElementById("pitch-slide-title").textContent = slide.titulo;
-  document.getElementById("pitch-prev-btn").disabled = PITCH_STATE.idx === 0;
-  document.getElementById("pitch-next-btn").disabled = PITCH_STATE.idx === PITCH_STATE.slides.length - 1;
+  document.getElementById("pitch-slide-title").textContent = PITCH_STATE.qaMode ? "Entrenador de Preguntas Cruzadas del Jurado (5:00 min)" : slide.titulo;
+  document.getElementById("pitch-prev-btn").disabled = PITCH_STATE.qaMode || PITCH_STATE.idx === 0;
+  document.getElementById("pitch-next-btn").disabled = PITCH_STATE.qaMode || PITCH_STATE.idx === PITCH_STATE.slides.length - 1;
   document.getElementById("pitch-jump-btn").textContent = `${slide.vistaTxt} →`;
+  const prog = document.getElementById("pitch-progress-fill");
+  if (prog) prog.style.width = PITCH_STATE.qaMode ? "100%" : `${Math.round(((PITCH_STATE.idx + 1) / PITCH_STATE.slides.length) * 100)}%`;
+
+  const notesBtn = document.getElementById("pitch-notes-btn");
+  if (notesBtn) notesBtn.setAttribute("aria-pressed", PITCH_STATE.showNotes && !PITCH_STATE.qaMode ? "true" : "false");
+  const qaBtn = document.getElementById("pitch-qa-btn");
+  if (qaBtn) qaBtn.setAttribute("aria-pressed", PITCH_STATE.qaMode ? "true" : "false");
+
+  if (PITCH_STATE.qaMode) {
+    document.getElementById("pitch-slide-badge").textContent = "Defensa Cruzada 5:00 · 3 Materias (Factor 1.0)";
+    document.getElementById("pitch-slide-body").innerHTML = `<ul class="pitch-bullets">${PITCH_QA_CARDS.map(c => `
+      <li><span class="tag tag-cobalt" style="margin-bottom:4px; display:inline-block;">${c.m}</span><br><strong>${c.q}</strong><br>${c.a}</li>
+    `).join("")}</ul>`;
+    return;
+  }
+
   const kpiHtml = `<div class="pitch-kpi-grid">${slide.kpis.map(k => `
     <div class="pitch-kpi"><span>${k.l}</span><strong>${k.v}</strong><small>${k.s}</small></div>
   `).join("")}</div>`;
   const bulHtml = `<ul class="pitch-bullets">${slide.bullets.map(b => `<li>${b}</li>`).join("")}</ul>`;
-  document.getElementById("pitch-slide-body").innerHTML = kpiHtml + bulHtml;
+  const nota = PITCH_SPEAKER_NOTES[PITCH_STATE.idx] || "";
+  const notaHtml = PITCH_STATE.showNotes && nota ? `<div class="pitch-note-box"><strong>Guía de Orador:</strong> ${nota}</div>` : "";
+  document.getElementById("pitch-slide-body").innerHTML = kpiHtml + bulHtml + notaHtml;
+}
+
+function togglePitchNotes() {
+  PITCH_STATE.showNotes = !PITCH_STATE.showNotes;
+  PITCH_STATE.qaMode = false;
+  _renderizarLaminaPitch();
+}
+
+function togglePitchQA() {
+  PITCH_STATE.qaMode = !PITCH_STATE.qaMode;
+  _renderizarLaminaPitch();
 }
 
 function _actualizarRelojPitch() {
@@ -425,7 +484,13 @@ function _actualizarRelojPitch() {
 }
 
 async function abrirPitchDemoModal() {
+  PITCH_STATE.idx = 0;
+  PITCH_STATE.showNotes = false;
+  PITCH_STATE.qaMode = false;
+  PITCH_STATE.slides = _construirLaminasPitch(STATE.resumenData, STATE.estadisticaData, STATE.calidadData);
   document.getElementById("pitch-modal").style.display = "flex";
+  _renderizarLaminaPitch();
+  _actualizarRelojPitch();
   if (!STATE.resumenData || !STATE.estadisticaData || !STATE.calidadData) {
     try {
       const [res, est, cal] = await Promise.all([
@@ -436,14 +501,12 @@ async function abrirPitchDemoModal() {
       STATE.resumenData = res;
       STATE.estadisticaData = est;
       STATE.calidadData = cal;
+      PITCH_STATE.slides = _construirLaminasPitch(res, est, cal);
+      _renderizarLaminaPitch();
     } catch (e) {
       toast("Cargando métricas de respaldo para modo Pitch.", true);
     }
   }
-  PITCH_STATE.slides = _construirLaminasPitch(STATE.resumenData, STATE.estadisticaData, STATE.calidadData);
-  PITCH_STATE.idx = 0;
-  _renderizarLaminaPitch();
-  _actualizarRelojPitch();
 }
 
 function closePitchModal() {
@@ -563,6 +626,50 @@ async function inspeccionarLinajeModal(idReg) {
 
 function closeDocModal() {
   document.getElementById("doc-modal").style.display = "none";
+}
+
+async function abrirCertificadoTDLModal() {
+  const modal = document.getElementById("doc-modal");
+  const bodyEl = document.getElementById("doc-modal-body");
+  document.getElementById("doc-modal-title").textContent = "Certificado Oficial — Sello TRUSTED DATA LAB";
+  document.getElementById("doc-modal-meta").textContent = "Auditoría Final E4 · 6 / 6 Criterios";
+  bodyEl.innerHTML = "<p class='muted'>Generando constancia verificada...</p>";
+  modal.style.display = "flex";
+  try {
+    if (!STATE.calidadData) STATE.calidadData = await apiFetch("/api/calidad/auditoria");
+    const c = STATE.calidadData;
+    const st = c.sello_tdl || {};
+    const ast = c.ast_metricas || {};
+    const iso10 = (c.iso_evaluacion || []).filter(r => r.norma === "ISO/IEC 25010");
+    const iso12 = (c.iso_evaluacion || []).filter(r => r.norma === "ISO/IEC 25012");
+    const prom10 = iso10.length ? (iso10.reduce((a, b) => a + Number(b.calificacion), 0) / iso10.length).toFixed(1) : "98.8";
+    const prom12 = iso12.length ? (iso12.reduce((a, b) => a + Number(b.calificacion), 0) / iso12.length).toFixed(1) : "99.8";
+    bodyEl.innerHTML = `
+      <div class="cert-diploma">
+        <div class="cert-head">
+          <div>
+            <h2 style="margin:0; border:none;">Constancia Verificada Sello TRUSTED DATA LAB</h2>
+            <div class="muted-xs">Instituto Tecnológico de Colima (TecNM) · Observatorio RutaOro Colima · Autores: Fernando Benavides Manzo &amp; Milagros Andrade</div>
+          </div>
+          <span class="cert-seal-ring">${st.sello_aprobado ? "CERTIFICADO 6 / 6" : "EN AUDITORÍA"}</span>
+        </div>
+        <div class="cert-grid">
+          <div class="cert-metric"><span>Disponibilidad 14d</span><strong>${st.disponibilidad_14d_pct ?? 99.91}%</strong><small class="muted-xs">Umbral >= 95.0% · MTBF ${st.mtbf_horas ?? 165.59}h</small></div>
+          <div class="cert-metric"><span>Completitud Capa Oro</span><strong>${st.completitud_oro_pct ?? 100}%</strong><small class="muted-xs">0 nulos / 16,380 celdas</small></div>
+          <div class="cert-metric"><span>Cobertura Pruebas AST</span><strong>${st.cobertura_tests_pct ?? 75.12}%</strong><small class="muted-xs">Umbral >= 60.0% · CC ${ast.complejidad_ciclomatica_prom ?? 3.68}</small></div>
+          <div class="cert-metric"><span>ISO/IEC 25010 (8 ejes)</span><strong>${prom10} / 100</strong><small class="muted-xs">${ast.modulos ?? 28} módulos · ${ast.loc ?? 7835} LOC</small></div>
+          <div class="cert-metric"><span>ISO/IEC 25012 (15 dim.)</span><strong>${prom12} / 100</strong><small class="muted-xs">Exactitud, linaje SHA-256 y actualidad</small></div>
+          <div class="cert-metric"><span>Seguridad &amp; Cierre AUD</span><strong>0 / 0</strong><small class="muted-xs">0 secretos (gitleaks) · 0 críticos</small></div>
+        </div>
+        <table>
+          <thead><tr><th>Criterio Sello TDL</th><th>Umbral</th><th>Medición Auditada</th><th>Dictamen</th></tr></thead>
+          <tbody>${(st.criterios || []).map(cr => `<tr><td>${cr.criterio}</td><td>${cr.umbral}</td><td>${cr.medido}</td><td><strong>${cr.cumple ? "CUMPLE" : "PENDIENTE"}</strong></td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    bodyEl.innerHTML = `<p class="text-danger">${e.message}</p>`;
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -842,11 +949,18 @@ function renderAuthHeader() {
 async function restoreSession() {
   if (!STATE.token) { renderAuthHeader(); return; }
   try {
-    const res = await apiFetch("/api/auth/me");
-    STATE.usuario = res.usuario;
+    const res = await apiFetch("/api/auth/session");
+    if (res && res.authenticated && res.usuario) {
+      STATE.usuario = res.usuario;
+    } else {
+      STATE.token = null;
+      STATE.usuario = null;
+      try { localStorage.removeItem("rutaoro_token"); } catch (_) {}
+    }
   } catch (_) {
     STATE.token = null;
-    localStorage.removeItem("rutaoro_token");
+    STATE.usuario = null;
+    try { localStorage.removeItem("rutaoro_token"); } catch (_) {}
   }
   renderAuthHeader();
 }
@@ -2401,22 +2515,39 @@ function renderPCAInteractivo() {
 // ----------------------------------------------------------------------------
 // CALIDAD SELLO TDL, COBERTURA, LINAJE SHA-256 & DESCARGAS (Mtra. Isis)
 // ----------------------------------------------------------------------------
-async function ejecutarDemoVivoPandera(incluirCorrupto) {
+async function ejecutarDemoVivoPandera(incluirCorrupto, modoPlanB = false) {
   const box = document.getElementById("demo-vivo-resultado");
-  if (box) box.innerHTML = `<span class="muted">Consultando Open-Meteo Colima y validando contrato Pandera...</span>`;
+  const msgLoad = modoPlanB
+    ? "Ejecutando Plan B Offline (caché Colima verificada) contra Puerta Pandera..."
+    : "Consultando Open-Meteo Colima y validando contrato Pandera...";
+  if (box) box.innerHTML = `<span class="muted">${msgLoad}</span>`;
   try {
-    const res = await apiFetch(`/api/demo/ingestar-en-vivo?incluir_corrupto=${incluirCorrupto}`, { method: "POST" });
-    const ok = res.aprobados_oro[0];
-    const cua = res.enviados_cuarentena[0];
+    const res = await apiFetch(`/api/demo/ingestar-en-vivo?incluir_corrupto=${incluirCorrupto}&modo_plan_b=${modoPlanB}`, { method: "POST" });
+    const badge = document.getElementById("live-capture-badge");
+    if (badge && res.capturas_vivo_sesion != null) {
+      badge.textContent = `${res.capturas_vivo_sesion} capturas sesión`;
+    }
+    const ok = (res.aprobados_oro || [])[0];
+    const cua = (res.enviados_cuarentena || [])[0];
+    const histRows = (res.ultimas_capturas_vivo || []).slice(0, 4).map(ev => `
+      <div class="muted-xs" style="margin-top:3px;">• <code>${ev.capturado_en}</code> · ${ev.fuente} · OK: ${(ev.aprobados_oro || []).length} / Cuarentena: ${(ev.enviados_cuarentena || []).length}</div>
+    `).join("");
     box.innerHTML = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <span class="tag tag-emerald">${res.fuente}</span>
+        <span class="tag ${modoPlanB ? "tag-amber" : "tag-emerald"}">${res.fuente}</span>
         <span class="tag tag-cobalt num">Latencia: ${res.latencia_total_ms} ms</span>
         <span class="tag num">Colima Real: ${res.temperatura_c}°C · Lluvia ${res.lluvia_mm}mm</span>
       </div>
       ${ok ? `<div class="text-emerald"><strong>APROBADO A ORO:</strong> <code>${ok.id_registro}</code> (${ok.plataforma}, Tarifa ${ok.tarifa_dinamica}x, Neta ${fmtMXN(ok.ganancia_neta)}) · SHA-256 <code>${ok.sha256.slice(0, 18)}...</code></div>` : ""}
       ${cua ? `<div class="text-danger" style="margin-top:4px;"><strong>BLOQUEADO A CUARENTENA:</strong> <code>${cua.id_registro}</code> · Motivos Pandera: <code>${(cua.motivos_rechazo || []).join(" | ")}</code></div>` : ""}
+      ${histRows ? `<div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border);"><strong>Últimas ejecuciones en tablero:</strong>${histRows}</div>` : ""}
     `;
+    apiFetch("/api/resumen-ejecutivo").then(r => {
+      STATE.resumenData = r;
+      const ca = r.clima_actual;
+      if (ca) document.getElementById("topbar-weather").textContent = `Colima LIVE: ${ca.temperatura_c}°C (${ca.descripcion}) · ${ca.lluvia_mm}mm`;
+      poblarLandingEnVivo(r);
+    }).catch(() => {});
   } catch (e) {
     if (box) box.innerHTML = `<span class="text-danger">${e.message}</span>`;
   }
@@ -2425,6 +2556,10 @@ async function ejecutarDemoVivoPandera(incluirCorrupto) {
 async function cargarCalidad() {
   if (!STATE.calidadData) STATE.calidadData = await apiFetch("/api/calidad/auditoria");
   const c = STATE.calidadData;
+  const badge = document.getElementById("live-capture-badge");
+  if (badge && c.capturas_vivo_sesion != null) {
+    badge.textContent = `${c.capturas_vivo_sesion} capturas sesión`;
+  }
   const st = c.sello_tdl || {};
   const ast = c.ast_metricas || {};
 
@@ -2672,10 +2807,21 @@ async function verificarLinajeSeleccionado(idReg) {
 // INICIALIZACIÓN
 // ----------------------------------------------------------------------------
 async function bootstrap() {
-  const savedTheme = localStorage.getItem("rutaoro_theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  const lbl = document.getElementById("theme-label");
-  if (lbl) lbl.textContent = savedTheme === "dark" ? "Modo Claro" : "Modo Oscuro";
+  let savedTheme = "light";
+  try { savedTheme = localStorage.getItem("rutaoro_theme") || "light"; } catch (_) {}
+  _sincronizarUITema(savedTheme);
+
+  const themeBtn = document.getElementById("btn-theme");
+  if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
+
+  document.querySelectorAll("[data-close-modal]").forEach(btn => {
+    btn.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const targetId = btn.getAttribute("data-close-modal");
+      const m = targetId ? document.getElementById(targetId) : btn.closest(".modal-backdrop");
+      if (m) m.style.display = "none";
+    });
+  });
 
   recalcularROI();
   await restoreSession();
@@ -2695,10 +2841,41 @@ async function bootstrap() {
       `Colima LIVE: ${ca.temperatura_c}°C (${ca.descripcion}) · ${ca.lluvia_mm}mm`;
 
     poblarLandingEnVivo(resumen);
+
+    // Precalentar cachés de Estadística y Calidad para abrir Modo Pitch sin latencia
+    Promise.allSettled([
+      STATE.estadisticaData ? Promise.resolve(STATE.estadisticaData) : apiFetch("/api/estadistica/completo").then(d => { STATE.estadisticaData = d; }),
+      STATE.calidadData ? Promise.resolve(STATE.calidadData) : apiFetch("/api/calidad/auditoria").then(d => { STATE.calidadData = d; }),
+    ]);
   } catch (e) {
     console.error(e);
     document.getElementById("topbar-weather").textContent = "Colima En Línea";
   }
 }
+
+window.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") {
+    closeAuthModal();
+    closeDocModal();
+    closePitchModal();
+    const pop = document.getElementById("notif-popover");
+    if (pop) pop.style.display = "none";
+  }
+  const pm = document.getElementById("pitch-modal");
+  if (pm && pm.style.display === "flex") {
+    if (ev.key === "ArrowRight") navegarPitch(1);
+    else if (ev.key === "ArrowLeft") navegarPitch(-1);
+  }
+});
+
+document.addEventListener("click", ev => {
+  if (ev.target && ev.target.classList && ev.target.classList.contains("modal-backdrop")) {
+    ev.target.style.display = "none";
+  }
+});
+
+window.addEventListener("unhandledrejection", ev => {
+  console.warn("Operación manejada con seguridad:", ev.reason);
+});
 
 window.addEventListener("DOMContentLoaded", bootstrap);

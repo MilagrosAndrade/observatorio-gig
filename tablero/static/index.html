@@ -99,7 +99,7 @@
 
         <div class="topbar-right">
           <div class="notif-wrapper">
-            <button class="btn-outline btn-sm" id="btn-notifs" onclick="toggleNotifPopover()">
+            <button type="button" class="btn-outline btn-sm" id="btn-notifs" onclick="toggleNotifPopover()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
               <span>Alertas</span>
               <span class="notif-badge num" id="notif-badge">4</span>
@@ -113,7 +113,7 @@
             </div>
           </div>
 
-          <button class="btn-ghost btn-sm" onclick="toggleTheme()" id="btn-theme" title="Alternar tema claro/oscuro">
+          <button type="button" class="btn-ghost btn-sm" id="btn-theme" title="Alternar tema claro/oscuro" aria-pressed="false">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
             <span id="theme-label">Modo Oscuro</span>
           </button>
@@ -319,6 +319,7 @@
               <div class="btn-row">
                 <button type="button" class="btn-primary btn-xs" onclick="abrirPitchDemoModal()">Modo Pitch 7:00</button>
                 <a class="btn-outline btn-xs" href="/api/dataset/descargar/reporte_pdf">Reporte Final (PDF)</a>
+                <a class="btn-outline btn-xs" href="/api/dataset/descargar/reporte_inteligencia_pdf">Reporte Cliente 2p (PDF)</a>
                 <a class="btn-outline btn-xs" href="/api/dataset/descargar/presentacion_pptx">Presentación (PPTX)</a>
                 <button type="button" class="btn-outline btn-xs" onclick="verDocumentoModal('reporte_inteligencia')">Leer Reporte Cliente E4</button>
                 <button type="button" class="btn-outline btn-xs" onclick="verDocumentoModal('modelo_negocio')">Modelo de Negocio</button>
@@ -1189,7 +1190,7 @@
                 <div class="chart-box"><canvas id="chart-stat-interaccion"></canvas></div>
               </div>
               <div class="card">
-                <div class="card-head"><h3>Efectos Principales Factorial 2³ (A, B, C)</h3><span class="tag tag-emerald">Reducción -72.4%</span></div>
+                <div class="card-head"><h3>Efectos Principales Factorial 2³ (A, B, C)</h3><span class="tag tag-emerald">Reducción -72.85%</span></div>
                 <div class="chart-box"><canvas id="chart-stat-efectos"></canvas></div>
               </div>
             </div>
@@ -1204,7 +1205,7 @@
                   </table>
                 </div>
                 <div class="callout-box" id="e2-callout-dinamico">
-                  <div><strong>Factorial 2³ (16 corridas aleatorizadas + 2 bloques):</strong> Base <code>440.63 ms</code> &rarr; Óptimo (+1,+1,+1) <code>121.50 ms</code> (Confirmación <code>119.98 ms</code>, Shapiro-Wilk <i>p</i> = 0.2246).</div>
+                  <div><strong>Factorial 2³ (16 corridas aleatorizadas + 2 bloques):</strong> Base <code>413.84 ms</code> &rarr; Óptimo (+1,+1,+1) <code>112.38 ms</code> (Confirmación <code>123.92 ms</code>, Levene bloques <i>p</i> = 1.0000).</div>
                   <div><strong>Diseño 2⁴ vs Fraccionado 2⁴⁻¹ (I = ABCD):</strong> Ahorro del <strong>50% (8 de 16 corridas)</strong> con alias <code>AB=CD</code>, <code>AC=BD</code>, <code>AD=BC</code>.</div>
                 </div>
               </div>
@@ -1360,6 +1361,7 @@
               <span>Críticos Abiertos: <strong class="num">0</strong></span>
               <span>SRS E1–E4: <strong class="num">16 reqs</strong></span>
             </div>
+            <button type="button" class="btn-emerald btn-xs" onclick="abrirCertificadoTDLModal()">Ver Certificado Oficial</button>
           </div>
 
           <div class="subtabs">
@@ -1375,11 +1377,13 @@
               <div class="card-head" style="margin-bottom:8px;">
                 <div>
                   <strong>Demo en Vivo · Captura Real Open-Meteo + Puerta de Calidad Pandera</strong>
-                  <div class="muted-xs">Prueba la ingesta en tiempo real desde la API de Colima pasando contrato Pandera o simula un registro anómalo hacia Cuarentena sin alterar datos curados.</div>
+                  <span class="tag tag-cobalt num" id="live-capture-badge" style="margin-left:6px;">0 capturas sesión</span>
+                  <div class="muted-xs">Prueba la ingesta en tiempo real desde la API de Colima pasando contrato Pandera, el respaldo Plan B offline sin Internet o simula un lote anómalo hacia Cuarentena.</div>
                 </div>
                 <div class="btn-row">
-                  <button type="button" class="btn-emerald btn-sm" onclick="ejecutarDemoVivoPandera(false)">Capturar Dato Real &rarr; Oro</button>
-                  <button type="button" class="btn-outline btn-sm" onclick="ejecutarDemoVivoPandera(true)">Simular Lote con Anomalía &rarr; Cuarentena</button>
+                  <button type="button" class="btn-emerald btn-sm" onclick="ejecutarDemoVivoPandera(false, false)">Capturar Dato Real &rarr; Oro</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="ejecutarDemoVivoPandera(false, true)">Plan B Offline (Caché)</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="ejecutarDemoVivoPandera(true, false)">Simular Anomalía &rarr; Cuarentena</button>
                 </div>
               </div>
               <div id="demo-vivo-resultado" class="demo-gate-result muted-xs">Haz clic en un botón para ejecutar una ingesta real verificada por Pandera en vivo...</div>
@@ -1389,7 +1393,7 @@
               <div class="stat-mini"><span>Corridas Captura (21d)</span><strong class="num" id="cal-kpi-runs">84 (81 OK / 3 FAIL)</strong></div>
               <div class="stat-mini"><span>MTBF Medido</span><strong class="num text-emerald" id="cal-kpi-mtbf">165.59 h</strong></div>
               <div class="stat-mini"><span>MTTR Recuperación</span><strong class="num" id="cal-kpi-mttr">24.3 min</strong></div>
-              <div class="stat-mini"><span>Complejidad Ciclomática AST</span><strong class="num" id="cal-kpi-cc">CC 3.72 · 6,127 LOC</strong></div>
+              <div class="stat-mini"><span>Complejidad Ciclomática AST</span><strong class="num" id="cal-kpi-cc">CC 3.58 · 7,428 LOC</strong></div>
             </div>
 
             <div class="grid-2">
@@ -1412,10 +1416,10 @@
           <!-- SUBTAB 2: ISO 25010 / 25012, COBERTURA & HALLAZGOS AUD-01..06 -->
           <div id="cal-iso" class="cal-pane">
             <div class="stat-kpi-strip" id="cal-ast-strip">
-              <div class="stat-mini"><span>Módulos Python AST</span><strong class="num" id="ast-mods">24</strong></div>
-              <div class="stat-mini"><span>Líneas Físicas Totales</span><strong class="num" id="ast-loc">6,127 LOC</strong></div>
-              <div class="stat-mini"><span>Funciones / Clases</span><strong class="num" id="ast-funcs">128</strong></div>
-              <div class="stat-mini"><span>Docstrings Documentados</span><strong class="num text-emerald" id="ast-docs">44.5%</strong></div>
+              <div class="stat-mini"><span>Módulos Python AST</span><strong class="num" id="ast-mods">26</strong></div>
+              <div class="stat-mini"><span>Líneas Físicas Totales</span><strong class="num" id="ast-loc">7,428 LOC</strong></div>
+              <div class="stat-mini"><span>Funciones / Clases</span><strong class="num" id="ast-funcs">153</strong></div>
+              <div class="stat-mini"><span>Docstrings Documentados</span><strong class="num text-emerald" id="ast-docs">41.2%</strong></div>
             </div>
 
             <div class="grid-2">
@@ -1481,13 +1485,14 @@
             </div>
 
             <div class="card">
-              <div class="card-head"><h3>Tendencia Aplicada al Observatorio: DataOps, Observabilidad de Datos y DevSecOps</h3><span class="tag tag-emerald">5 Pilares Activos</span></div>
+              <div class="card-head"><h3>Tendencia Aplicada al Observatorio: DataOps, Observabilidad, DevSecOps e ISO/IEC 42001</h3><span class="tag tag-emerald">6 Pilares Activos</span></div>
               <div class="trend-pill-grid">
                 <div class="trend-box"><strong>1. SLA Ingesta 24/7</strong>Bitácora 21d / 84 corridas, latencia en ms, MTBF 165.6h y 99.91% disp. 14d.</div>
                 <div class="trend-box"><strong>2. Contratos de Datos</strong>Esquemas Pandera vectorizados *NaN-safe*; cuarentena auditada (0 silenciosos).</div>
                 <div class="trend-box"><strong>3. Linaje SHA-256</strong>Huella criptográfica por registro Oro→Bronce protegiendo precisión numérica.</div>
                 <div class="trend-box"><strong>4. DevSecOps CI Gates</strong>GitHub Actions: `pytest`, `ruff`, `pip-audit` y `gitleaks` automáticos en push.</div>
                 <div class="trend-box"><strong>5. Data-as-a-Product</strong>Paquete abierto Frictionless (`datapackage.json`), `SHA256SUMS` y Datasheet E3.</div>
+                <div class="trend-box"><strong>6. Gobierno de IA (ISO/IEC 42001)</strong>Declaración transparente de uso generativo, mitigación de sesgos y validación determinística local.</div>
               </div>
             </div>
           </div>
@@ -1510,8 +1515,10 @@
                 <p class="muted-sm">Descarga del paquete abierto (390 registros &times; 42 cols, CC BY-SA 4.0 / ODbL) o lectura inmediata en pantalla:</p>
                 <div class="downloads-grid">
                   <a class="dl-btn" href="/api/dataset/descargar/reporte_pdf">Descargar Reporte Final (PDF)</a>
+                  <a class="dl-btn" href="/api/dataset/descargar/reporte_inteligencia_pdf">Descargar Reporte Cliente 2p (PDF)</a>
                   <a class="dl-btn" href="/api/dataset/descargar/presentacion_pptx">Descargar Pitch Demo Day (PPTX)</a>
                   <button type="button" class="dl-btn" onclick="abrirPitchDemoModal()">Modo Pitch Interactivo (7:00)</button>
+                  <button type="button" class="dl-btn" onclick="abrirCertificadoTDLModal()">Certificado Oficial Sello TDL</button>
                   <a class="dl-btn" href="/api/dataset/descargar/parquet">Descargar Parquet (72 KB)</a>
                   <a class="dl-btn" href="/api/dataset/descargar/csv">Descargar CSV Curado</a>
                   <a class="dl-btn" href="/api/dataset/descargar/series_csv">Descargar Series Horarias</a>
@@ -1548,7 +1555,7 @@
   <!-- MODAL AUTENTICACIÓN -->
   <div id="auth-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-card">
-      <button class="modal-close" onclick="closeAuthModal()" aria-label="Cerrar">&times;</button>
+      <button type="button" class="modal-close" data-close-modal="auth-modal" aria-label="Cerrar">&times;</button>
       <div class="modal-tabs">
         <button id="tab-btn-login" class="modal-tab active" onclick="switchAuthTab('login')">Iniciar Sesión</button>
         <button id="tab-btn-register" class="modal-tab" onclick="switchAuthTab('register')">Crear Cuenta Nueva</button>
@@ -1614,7 +1621,7 @@
   <!-- MODAL VISOR DOCUMENTAL / LINAJE -->
   <div id="doc-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-card modal-wide">
-      <button class="modal-close" onclick="closeDocModal()" aria-label="Cerrar">&times;</button>
+      <button type="button" class="modal-close" data-close-modal="doc-modal" aria-label="Cerrar">&times;</button>
       <div class="card-head" style="margin-bottom:10px;">
         <div>
           <h3 id="doc-modal-title">Visor Técnico</h3>
@@ -1629,7 +1636,7 @@
   <!-- MODAL PITCH INTERACTIVO DEMO DAY (7:00 + CRONÓMETRO) -->
   <div id="pitch-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-card modal-wide modal-pitch">
-      <button class="modal-close" onclick="closePitchModal()" aria-label="Cerrar">&times;</button>
+      <button type="button" class="modal-close" data-close-modal="pitch-modal" aria-label="Cerrar">&times;</button>
       <div class="pitch-topbar">
         <div>
           <span class="tag tag-cobalt" id="pitch-slide-badge">Lámina 1 / 10</span>
@@ -1639,8 +1646,11 @@
           <span class="pitch-timer-clock" id="pitch-timer-display">07:00</span>
           <button type="button" class="btn-primary btn-xs" id="pitch-timer-btn" onclick="togglePitchTimer()">Iniciar</button>
           <button type="button" class="btn-outline btn-xs" onclick="resetPitchTimer()">Reiniciar</button>
+          <button type="button" class="btn-outline btn-xs" id="pitch-notes-btn" onclick="togglePitchNotes()">Notas</button>
+          <button type="button" class="btn-outline btn-xs" id="pitch-qa-btn" onclick="togglePitchQA()">Q&amp;A 5:00</button>
         </div>
       </div>
+      <div class="pitch-progress-track"><div class="pitch-progress-fill" id="pitch-progress-fill" style="width:10%"></div></div>
       <div id="pitch-slide-body" class="pitch-slide-body">Cargando métricas vivas del observatorio...</div>
       <div class="pitch-footer">
         <div class="btn-row">
@@ -1651,6 +1661,7 @@
           <button type="button" class="btn-emerald btn-xs" id="pitch-jump-btn" onclick="saltarVistaPitch()">Ir a Módulo en Vivo &rarr;</button>
           <a class="btn-outline btn-xs" href="/api/dataset/descargar/presentacion_pptx">Descargar PPTX</a>
           <a class="btn-outline btn-xs" href="/api/dataset/descargar/reporte_pdf">Descargar PDF</a>
+          <a class="btn-outline btn-xs" href="/api/dataset/descargar/reporte_inteligencia_pdf">Cliente 2p PDF</a>
         </div>
       </div>
     </div>
