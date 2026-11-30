@@ -167,8 +167,8 @@ function toggleTheme() {
 function renderMarkdownHTML(md) {
   const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const inlineFmt = txt => esc(txt)
-    .replace(/\\\$/g, "$")
-    .replace(/\$([^$\n]{1,90})\$/g, (_, math) => {
+    .replace(/\\\$/g, "\u0000DLR\u0000")
+    .replace(/\$(?!\d+(?:[.,]\d+)?(?:\s|$|[)/\-–,]))([^$\n]{1,90})\$/g, (_, math) => {
       const m = math
         .replace(/\\times/g, "×")
         .replace(/\\rightarrow/g, "→")
@@ -184,6 +184,7 @@ function renderMarkdownHTML(md) {
         .replace(/\\chi\^2/g, "χ²");
       return `<i>${m}</i>`;
     })
+    .replace(/\u0000DLR\u0000/g, "$")
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -270,7 +271,7 @@ const PITCH_SPEAKER_NOTES = [
   "P2 U5 Multivariado (3:45-4:15): explicar 3 PCs (84.32%) y Traza de Pillai sin inflar Error Tipo I.",
   "P3 Calidad Sello TDL (4:15-5:45): resaltar 99.91% disp. 14d, 100% completitud y 75%+ cobertura AST.",
   "Demo en Vivo (5:45-6:30): disparar 'Capturar Dato Real -> Oro' y Plan B Caché sin cortes.",
-  "Modelo de Negocio (6:30-7:00): SaaS $149 MXN/mes, break-even en 3 usuarios Pro y 97% margen bruto.",
+  "Modelo de Negocio (6:30-7:00): SaaS $49 MXN/mes para Colima (<2 viajes), break-even en 5 Pro y 97% margen.",
   "Cierre Defensa (5:00 min): ambos integrantes listos para preguntas de Ingeniería, Estadística y Calidad.",
 ];
 
@@ -316,7 +317,7 @@ function _construirLaminasPitch(res, est, cal) {
       kpis: [
         { l: "Pico Holt-Winters", v: "$241.89/h", s: "Ventana nocturna 20:00 h" },
         { l: "Corredor Líder", v: "$144.83", s: "Colima Centro / viaje neto" },
-        { l: "Meta $3,500 MXN", v: "$3,668.08", s: "Alcanzable en 11 h Vie–Dom" },
+        { l: "Meta $3,500 MXN", v: "$3,671.53", s: "Alcanzable en 11 h Vie–Dom" },
         { l: "Telemetría Hoy", v: `${ca.temperatura_c ?? 21.2}°C`, s: `${ca.descripcion || "Colima LIVE"} (${ca.lluvia_mm ?? 0} mm)` },
       ],
       bullets: [
@@ -401,16 +402,16 @@ function _construirLaminasPitch(res, est, cal) {
       ],
     },
     {
-      tiempo: "6:30 – 7:00", titulo: "Modelo de Negocio SaaS y Sostenibilidad Financiera", vista: "landing", vistaTxt: "Ver Planes Comerciales",
+      tiempo: "6:30 – 7:00", titulo: "Modelo de Negocio SaaS Realista para Colima", vista: "landing", vistaTxt: "Ver Planes Comerciales",
       kpis: [
-        { l: "Repartidor Pro", v: "$149 / mes", s: "ROI ~19x (Plan estrella)" },
-        { l: "Flotilla B2B", v: "$299 / mes", s: "Hasta 15 unidades + U3–U5" },
-        { l: "Costo Operación", v: "$350 / mes", s: "VPS ligero (-47.89% RAM)" },
-        { l: "Punto Equilibrio", v: "3 usuarios", s: "$447 MXN/mes (>120 meta $20.8k)" },
+        { l: "Repartidor Pro", v: "$49 / mes", s: "ROI ~43x (< 2 viajes Colima)" },
+        { l: "Flotilla B2B", v: "$149 / mes", s: "15 unidades ($9.93/u) + U3–U5" },
+        { l: "Costo Operación", v: "$220 / mes", s: "VPS ligero (-47.89% RAM)" },
+        { l: "Punto Equilibrio", v: "5 usuarios", s: "$245 MXN/mes (meta $7,370/mes)" },
       ],
       bullets: [
-        "<b>Fase MVP ($0 MXN):</b> Cero licencias privativas gracias a fuentes abiertas ODbL/CC y GitHub Actions.",
-        "<b>Escalabilidad:</b> Captar 3.4% del padrón local (120 Pro + 10 flotillas) supera $20,870 MXN mensuales (>97% margen bruto).",
+        "<b>Precio Realista Colima:</b> Con salario mínimo de $315.04/día y Magna a $23.80/L, Pro cuesta menos de 2 litros de gasolina al mes.",
+        "<b>Escalabilidad:</b> Captar 3.4% del padrón local (120 Pro + 10 flotillas) genera $7,370 MXN/mes recurrentes (97.0% margen bruto).",
       ],
     },
     {
@@ -781,11 +782,11 @@ function recalcularROI() {
   document.getElementById("roi-hrs-lbl").textContent = `${hrs} h`;
   const veh = document.getElementById("roi-veh").value;
   const factorGas = veh === "auto" ? 1.75 : (veh === "hibrido" ? 1.25 : 1.0);
-  const ahorroGas = Math.round(hrs * 18.5 * factorGas);
-  const extraPico = Math.round(hrs * 61.0);
+  const ahorroGas = Math.round(hrs * 17.5 * factorGas);
+  const extraPico = Math.round(hrs * 42.0);
   document.getElementById("roi-gas").textContent = `$${ahorroGas.toLocaleString("es-MX")} MXN`;
   document.getElementById("roi-extra").textContent = `+$${extraPico.toLocaleString("es-MX")} MXN`;
-  document.getElementById("roi-x").textContent = `${Math.max(1, Math.round((ahorroGas + extraPico) / 149))}x mensual`;
+  document.getElementById("roi-x").textContent = `${Math.max(1, Math.round((ahorroGas + extraPico) / 49))}x mensual`;
 }
 
 function recalcularMetaExpress() {
@@ -814,9 +815,9 @@ function cambiarCicloPrecio(ciclo, btnEl) {
   btnEl.parentElement.querySelectorAll(".bill-btn").forEach(b => b.classList.remove("active"));
   btnEl.classList.add("active");
   const conf = {
-    mensual: { pro: "$149", flo: "$299", unit: "MXN / mes" },
-    semestral: { pro: "$119", flo: "$239", unit: "MXN / mes (-20%)" },
-    semanal: { pro: "$49", flo: "$89", unit: "MXN / semana" },
+    mensual: { pro: "$49", flo: "$149", unit: "MXN / mes" },
+    semestral: { pro: "$39", flo: "$119", unit: "MXN / mes (-20%)" },
+    semanal: { pro: "$15", flo: "$45", unit: "MXN / semana" },
   }[ciclo];
   document.getElementById("price-pro").textContent = conf.pro;
   document.getElementById("price-flotilla").textContent = conf.flo;
@@ -1345,7 +1346,7 @@ async function calcularRutaMapaAB() {
   try {
     const r = await apiFetch("/api/mapa/ruta-optima", {
       method: "POST",
-      body: JSON.stringify({ lat_origen: lat1, lon_origen: lon1, lat_destino: lat2, lon_destino: lon2, rendimiento_km_l: rend, precio_gasolina_l: 24.5 }),
+      body: JSON.stringify({ lat_origen: lat1, lon_origen: lon1, lat_destino: lat2, lon_destino: lon2, rendimiento_km_l: rend, precio_gasolina_l: 23.8 }),
     });
     if (STATE.map && STATE.layers.rutaGroup && typeof L !== "undefined") {
       STATE.layers.rutaGroup.clearLayers();
@@ -1481,7 +1482,7 @@ async function ejecutarSimulador() {
       zona: document.getElementById("sim-zona").value,
       vehiculo: document.getElementById("sim-vehiculo").value,
       rendimiento_km_l: Number(document.getElementById("sim-rendimiento").value || 35),
-      precio_gasolina_l: Number(document.getElementById("sim-gasolina").value || 24.5),
+      precio_gasolina_l: Number(document.getElementById("sim-gasolina").value || 23.8),
       costo_mantenimiento_km: Number(document.getElementById("sim-mantenimiento").value || 0.45),
       regimen_fiscal: document.getElementById("sim-regimen").value,
       horas_seleccionadas: Array.from(STATE.selectedHours),
@@ -1600,7 +1601,7 @@ async function ejecutarOptimizadorMeta() {
         plataforma: document.getElementById("sim-plataforma").value,
         zona: document.getElementById("sim-zona").value,
         rendimiento_km_l: Number(document.getElementById("sim-rendimiento").value || 35),
-        precio_gasolina_l: Number(document.getElementById("sim-gasolina").value || 24.5),
+        precio_gasolina_l: Number(document.getElementById("sim-gasolina").value || 23.8),
         clima_simulado: document.getElementById("sim-clima").value,
         regimen_fiscal: document.getElementById("sim-regimen").value,
       }),

@@ -196,14 +196,14 @@
                 <div class="roi-summary">
                   <div class="roi-box">
                     <span class="muted-xs">Ahorro mensual combustible</span>
-                    <strong class="num" id="roi-gas">$648 MXN</strong>
+                    <strong class="num" id="roi-gas">$613 MXN</strong>
                   </div>
                   <div class="roi-box">
                     <span class="muted-xs">Extra neto por franja pico</span>
-                    <strong class="num text-emerald" id="roi-extra">+$2,135 MXN</strong>
+                    <strong class="num text-emerald" id="roi-extra">+$1,470 MXN</strong>
                   </div>
                 </div>
-                <div class="roi-caption">Retorno proyectado frente a Pro ($149/mes): <strong id="roi-x" class="num">19x mensual</strong></div>
+                <div class="roi-caption">Retorno proyectado frente a Pro ($49/mes): <strong id="roi-x" class="num">43x mensual</strong></div>
               </div>
 
               <div id="hero-calc-meta" style="display:none;">
@@ -349,7 +349,7 @@
           <div class="section-bar">
             <div>
               <h2>Planes de Suscripción y Licenciamiento Comercial</h2>
-              <span class="muted-sm">Facturación transparente para conductores, flotillas y análisis académico.</span>
+              <span class="muted-sm">Tarifas reales para Colima y Villa de Álvarez (Magna $23.80/L · menos de 2 viajes al mes).</span>
             </div>
             <div class="billing-switch">
               <button type="button" class="bill-btn active" onclick="cambiarCicloPrecio('mensual', this)">Mensual</button>
@@ -378,7 +378,7 @@
               <div class="plan-head">
                 <span class="tag tag-cobalt">RECOMENDADO · CONDUCTORES</span>
                 <h3>Repartidor Pro</h3>
-                <div class="price-row"><span class="price-num num" id="price-pro">$149</span><span class="price-unit" id="unit-pro">MXN / mes</span></div>
+                <div class="price-row"><span class="price-num num" id="price-pro">$49</span><span class="price-unit" id="unit-pro">MXN / mes</span></div>
               </div>
               <ul class="plan-list">
                 <li><strong>Radar UTM-13N &amp; Ruta A&rarr;B</strong> con los 516 comercios OSM y gasolinera cercana</li>
@@ -393,7 +393,7 @@
               <div class="plan-head">
                 <span class="tag">EMPRESAS &amp; COOPERATIVAS</span>
                 <h3>Flotilla &amp; Analítica</h3>
-                <div class="price-row"><span class="price-num num" id="price-flotilla">$299</span><span class="price-unit" id="unit-flotilla">MXN / mes</span></div>
+                <div class="price-row"><span class="price-num num" id="price-flotilla">$149</span><span class="price-unit" id="unit-flotilla">MXN / mes</span></div>
               </div>
               <ul class="plan-list">
                 <li>Gestión multi-conductor (hasta 15 unidades en Colima y VdA)</li>
@@ -708,8 +708,8 @@
               </div>
               <div class="grid-2-tight">
                 <div class="form-group">
-                  <label>Gasolina ($ MXN/L)</label>
-                  <input type="number" id="sim-gasolina" value="24.50" min="15" max="40" step="0.1" onchange="ejecutarSimulador()" />
+                  <label>Gasolina Magna Colima ($ MXN/L)</label>
+                  <input type="number" id="sim-gasolina" value="23.80" min="15" max="40" step="0.1" onchange="ejecutarSimulador()" />
                 </div>
                 <div class="form-group">
                   <label>Desgaste ($/km)</label>
@@ -938,8 +938,8 @@
                       <label>Plan Activo</label>
                       <select id="prof-plan">
                         <option value="gratis">Explorador ($0)</option>
-                        <option value="pro_repartidor">Repartidor Pro ($149)</option>
-                        <option value="flotilla_coop">Flotilla &amp; Analítica ($299)</option>
+                        <option value="pro_repartidor">Repartidor Pro ($49)</option>
+                        <option value="flotilla_coop">Flotilla &amp; Analítica ($149)</option>
                       </select>
                     </div>
                   </div>
@@ -1607,8 +1607,8 @@
             <label>Plan Elegido</label>
             <select id="reg-plan">
               <option value="gratis">Explorador ($0/mes)</option>
-              <option value="pro_repartidor" selected>Repartidor Pro ($149/mes)</option>
-              <option value="flotilla_coop">Flotilla ($299/mes)</option>
+              <option value="pro_repartidor" selected>Repartidor Pro ($49/mes)</option>
+              <option value="flotilla_coop">Flotilla ($149/mes)</option>
             </select>
           </div>
         </div>

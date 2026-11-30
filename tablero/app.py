@@ -168,7 +168,7 @@ class SimulacionRequest(BaseModel):
     zona: str = "Tercer Anillo Comercial"
     vehiculo: str = "motocicleta"
     rendimiento_km_l: float = Field(default=35.0, ge=5.0, le=120.0)
-    precio_gasolina_l: float = Field(default=24.50, ge=15.0, le=40.0)
+    precio_gasolina_l: float = Field(default=23.80, ge=15.0, le=40.0)
     costo_mantenimiento_km: float = Field(default=0.45, ge=0.0, le=10.0)
     regimen_fiscal: str = "con_rfc"
     horas_seleccionadas: list[int] = Field(default_factory=lambda: [13, 14, 19, 20, 21, 22])
@@ -185,7 +185,7 @@ class RutaPuntosRequest(BaseModel):
     lon_destino: float = Field(..., ge=-104.0, le=-103.5)
     vehiculo: str = "motocicleta"
     rendimiento_km_l: float = Field(default=35.0, ge=5.0, le=120.0)
-    precio_gasolina_l: float = Field(default=24.50, ge=15.0, le=40.0)
+    precio_gasolina_l: float = Field(default=23.80, ge=15.0, le=40.0)
 
 
 class MetaOptimizadorRequest(BaseModel):
@@ -194,7 +194,7 @@ class MetaOptimizadorRequest(BaseModel):
     plataforma: str = "Uber"
     zona: str = "Tercer Anillo Comercial"
     rendimiento_km_l: float = Field(default=35.0, ge=5.0, le=120.0)
-    precio_gasolina_l: float = Field(default=24.50, ge=15.0, le=40.0)
+    precio_gasolina_l: float = Field(default=23.80, ge=15.0, le=40.0)
     clima_simulado: str = "soleado"
     regimen_fiscal: str = "con_rfc"
 
