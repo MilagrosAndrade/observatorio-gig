@@ -119,8 +119,14 @@ def test_web_health_y_home(cliente_web_aislado):
 
 
 def test_web_registro_login_perfil_y_seguridad(cliente_web_aislado):
-    # Sin token debe dar 401
+    # Sin token debe dar 401 en /me, y 200 sin sesión en /session (cero errores 401 al arrancar UI)
     assert cliente_web_aislado.get("/api/auth/me").status_code == 401
+    r_sess_anon = cliente_web_aislado.get("/api/auth/session")
+    assert r_sess_anon.status_code == 200
+    assert r_sess_anon.json() == {"authenticated": False, "usuario": None}
+    r_sess_stale = cliente_web_aislado.get("/api/auth/session", headers={"Authorization": "Bearer token-viejo-invalido"})
+    assert r_sess_stale.status_code == 200
+    assert r_sess_stale.json()["authenticated"] is False
 
     # Registro de usuario nuevo
     reg_payload = {
@@ -149,6 +155,10 @@ def test_web_registro_login_perfil_y_seguridad(cliente_web_aislado):
     headers = {"Authorization": f"Bearer {token}"}
 
     # Consultar perfil y actualizar meta
+    r_sess_ok = cliente_web_aislado.get("/api/auth/session", headers=headers)
+    assert r_sess_ok.status_code == 200
+    assert r_sess_ok.json()["authenticated"] is True
+    assert r_sess_ok.json()["usuario"]["email"] == "andrea.prueba@colima.mx"
     r_me = cliente_web_aislado.get("/api/auth/me", headers=headers)
     assert r_me.status_code == 200
     r_upd = cliente_web_aislado.put("/api/auth/profile", json={"meta_semanal_mxn": 4800.0}, headers=headers)
@@ -307,6 +317,8 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert r_demo_ok.status_code == 200 and len(r_demo_ok.json()["aprobados_oro"]) == 1
     r_demo_bad = cliente_web_aislado.post("/api/demo/ingestar-en-vivo?incluir_corrupto=true")
     assert r_demo_bad.status_code == 200 and len(r_demo_bad.json()["enviados_cuarentena"]) == 1
+    r_plan_b = cliente_web_aislado.post("/api/demo/ingestar-en-vivo?incluir_corrupto=false&modo_plan_b=true")
+    assert r_plan_b.status_code == 200 and r_plan_b.json()["modo_plan_b"] is True and "Plan B" in r_plan_b.json()["fuente"]
     assert cliente_web_aislado.get("/api/telemetria/en-vivo").status_code == 200
 
     r_lin = cliente_web_aislado.get("/api/linaje/REG-GIG-0001")
@@ -314,13 +326,13 @@ def test_web_estadistica_calidad_linaje_y_descargas(cliente_web_aislado):
     assert r_lin.json()["integridad_valida"] is True
     assert cliente_web_aislado.get("/api/linaje/NO-EXISTE").status_code == 404
 
-    for fmt in ["parquet", "csv", "series_csv", "datapackage", "license", "sha256sums", "datasheet", "reporte_pdf", "presentacion_pptx"]:
+    for fmt in ["parquet", "csv", "series_csv", "datapackage", "license", "sha256sums", "datasheet", "reporte_pdf", "reporte_inteligencia_pdf", "presentacion_pptx"]:
         assert cliente_web_aislado.get(f"/api/dataset/descargar/{fmt}").status_code == 200
     assert cliente_web_aislado.get("/api/dataset/descargar/invalido").status_code == 404
 
     r_home = cliente_web_aislado.get("/")
     assert r_home.status_code == 200
-    assert "pitch-modal" in r_home.text and "reporte_pdf" in r_home.text and "presentacion_pptx" in r_home.text
+    assert all(tok in r_home.text for tok in ("pitch-modal", "reporte_pdf", "reporte_inteligencia_pdf", "presentacion_pptx", "abrirCertificadoTDLModal", "ISO/IEC 42001"))
 
 
 def test_extractores_eticos_y_pipelines_aislados(tmp_path, monkeypatch):
@@ -463,3 +475,38 @@ def test_entregables_finales_e4_y_formato_tecnm():
     assert len(prs.slides) == 10
     texto_slide1 = "\n".join(sh.text for sh in prs.slides[0].shapes if sh.has_text_frame)
     assert "RutaOro Colima PRO" in texto_slide1 and "Fernando Benavides Manzo" in texto_slide1
+
+    assert os.path.exists("docs/E4/reporte_inteligencia.pdf")
+    with pymupdf.open("docs/E4/reporte_inteligencia.pdf") as pdf_cl:
+        assert len(pdf_cl) == 2
+        txt_cl = "\n".join(p.get_text() for p in pdf_cl)
+        assert "Holt-Winters" in txt_cl and "Sello" in txt_cl
+
+
+def test_resiliencia_utm_puro_notebooks_y_validaciones(cliente_web_aislado):
+    """Garantiza respaldo UTM-13N sin DLLs, validación anti-fallos HTTP 422 y notebooks con salidas."""
+    import glob
+    import json
+    import numpy as np
+    from tablero.app import _wgs84_a_utm13n_puro, _transformar_utm13n
+
+    # Exactitud matemática de proyección WGS84 -> UTM 13N pura (Colima y Villa de Álvarez)
+    x_s, y_s = _wgs84_a_utm13n_puro(-103.7247, 19.2433)
+    x_a, y_a = _wgs84_a_utm13n_puro(np.array([-103.7247, -103.7380]), np.array([19.2433, 19.2680]))
+    assert 630_000 < x_s < 640_000 and 2_120_000 < y_s < 2_140_000
+    assert np.allclose(x_a[0], x_s) and np.allclose(y_a[0], y_s)
+    tx, ty = _transformar_utm13n(-103.7120, 19.2610)
+    assert 630_000 < tx < 640_000 and 2_120_000 < ty < 2_140_000
+
+    # Entradas extremas / corruptas rechazadas limpiamente con 422 (nunca 500 ni caída)
+    assert cliente_web_aislado.post("/api/simulador/calcular", json={"rendimiento_km_l": 0.0}).status_code == 422
+    assert cliente_web_aislado.post("/api/mapa/recomendar-ubicacion", json={"lat": 0.0, "lon": -103.7}).status_code == 422
+    assert cliente_web_aislado.post("/api/simulador/optimizar-meta", json={"meta_semanal_mxn": -50.0}).status_code == 422
+
+    # Todos los notebooks ejecutados con salidas incrustadas reales
+    nbs = sorted(glob.glob("laboratorio/*.ipynb") + glob.glob("docs/**/*.ipynb", recursive=True))
+    assert len(nbs) == 7
+    for p_nb in nbs:
+        nb = json.load(open(p_nb, encoding="utf-8"))
+        total_out = sum(len(c.get("outputs", [])) for c in nb["cells"])
+        assert total_out > 0, f"Notebook sin salidas ejecutadas: {p_nb}"
