@@ -189,7 +189,7 @@ def test_web_mapa_radar_simulador_y_bitacora(cliente_web_aislado):
         "zona": "Tercer Anillo Comercial",
         "vehiculo": "motocicleta",
         "rendimiento_km_l": 35.0,
-        "precio_gasolina_l": 24.5,
+        "precio_gasolina_l": 23.8,
         "horas_seleccionadas": [19, 20, 21, 22],
         "dias_semana": ["Vie", "Sab", "Dom"],
         "clima_simulado": "lluvia_ligera",
@@ -204,11 +204,11 @@ def test_web_mapa_radar_simulador_y_bitacora(cliente_web_aislado):
     assert "ganancia_neta_libre_mxn" in sim["resumen_turno"]
     assert "comparativa_optima" in sim
 
-    # Ruta A -> B en mapa + Optimizador inverso de meta semanal
+    # Ruta A -> B en mapa + Optimizador inverso de meta semanal (Magna Colima $23.80/L)
     r_ruta = cliente_web_aislado.post("/api/mapa/ruta-optima", json={
         "lat_origen": 19.2610, "lon_origen": -103.7120,
         "lat_destino": 19.2433, "lon_destino": -103.7247,
-        "rendimiento_km_l": 35.0, "precio_gasolina_l": 24.5,
+        "rendimiento_km_l": 35.0, "precio_gasolina_l": 23.8,
     })
     assert r_ruta.status_code == 200
     assert r_ruta.json()["distancia_vial_km"] > 0
@@ -218,6 +218,7 @@ def test_web_mapa_radar_simulador_y_bitacora(cliente_web_aislado):
     })
     assert r_opt.status_code == 200
     assert r_opt.json()["total_proyectado_mxn"] >= 3500.0
+    assert r_opt.json()["gasolina_estimada_mxn"] < 94.0
 
     # Login demo y guardado en SQLite + bitácora
     r_log = cliente_web_aislado.post("/api/auth/login", json={"email": "repartidor@colima.gig.mx", "password": "Colima2026!"})
@@ -229,7 +230,7 @@ def test_web_mapa_radar_simulador_y_bitacora(cliente_web_aislado):
         "plataforma": "Uber",
         "zona": "Tercer Anillo Comercial",
         "vehiculo": "motocicleta",
-        "precio_gasolina": 24.5,
+        "precio_gasolina": 23.8,
         "horas_seleccionadas": "19,20,21,22",
         "dias_semana": "Vie,Sab,Dom",
         "clima_simulado": "lluvia_ligera",

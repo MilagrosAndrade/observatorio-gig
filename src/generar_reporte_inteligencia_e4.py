@@ -65,10 +65,10 @@ def construir_reporte_inteligencia() -> tuple[str, str]:
     _h1(doc, "1. El Problema que Cuesta Dinero Todos los Días")
     _body(
         doc,
-        "Salir a repartir por intuición en horas valle o dar vueltas buscando pedidos ('kilómetros vacíos') erosiona la "
-        "ganancia real: tras comisiones (20%–26%), gasolina ($24.50 MXN/L) y desgaste mecánico ($0.45–$1.15/km), una mala "
-        "jornada deja menos de $80 MXN/h. RutaOro Colima integró 390 viajes auditados, 516 comercios reales de "
-        "OpenStreetMap y 504+ horas de clima Open-Meteo para responder cuándo, dónde y cómo operar con 95% de certeza."
+        "En Colima y Villa de Álvarez (ingreso medio $2,500–$3,200 MXN/sem; salario mínimo $315.04/día), salir en horas "
+        "valle o patrullar sin zona erosiona la utilidad neta: tras comisiones (20%–26%), gasolina Magna Colima ($23.80 MXN/L) "
+        "y desgaste ($0.45–$1.15/km), un mal turno deja <$80 MXN/h. RutaOro integró 390 viajes auditados, 516 POIs OSM y "
+        "504+ horas de clima Open-Meteo para entregar tres decisiones accionables con 95% de certeza."
     )
 
     _h1(doc, "2. Tres Hallazgos Demostrados (con Incertidumbre Real)")
@@ -113,7 +113,7 @@ def construir_reporte_inteligencia() -> tuple[str, str]:
         "Tabla 1. Plan de acción optimizado para alcanzar meta de $3,500+ MXN con mínimo desgaste.",
         ["Acción Práctica", "Ventana / Ubicación Óptima", "Impacto Cuantificado"],
         [
-            ["1. Turno Partido Oro", "Vie–Dom · 13:00–15:00 y 19:00–23:00 h", "$3,668.08 MXN proyectados en 11 h ($94.47 gas)"],
+            ["1. Turno Partido Oro", "Vie–Dom · 13:00–15:00 y 19:00–23:00 h", "$3,671.53 MXN proyectados en 11 h ($91.77 gas)"],
             ["2. Posición Punto Fijo", "Colima Centro o Zentralia (<500 m hub)", "-32% km vacíos y menor tiempo muerto (9.6 min)"],
             ["3. Control SAT & Bitácora", "Régimen Con RFC + registro SQLite diario", "Ahorro fiscal >25% y seguimiento real vs. meta"],
         ],

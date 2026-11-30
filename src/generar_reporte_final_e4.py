@@ -544,20 +544,20 @@ def construir_reporte_final() -> tuple[str, str]:
         "La plataforma web FastAPI + SQLite + Leaflet + Chart.js opera en vivo conectando la telemetría actual de "
         "Open-Meteo Colima, un radar geoespacial cKDTree de 516 comercios OSM con ruteo UTM A->B, puerta Pandera "
         "en tiempo real y el Simulador Fiscal 24/7 SAT/desgaste ($253.46 MXN/h operativa; meta semanal de $3,500 MXN "
-        "alcanzable en 11 horas pico de Vie–Dom generando $3,668.08 MXN proyectados con $94.47 MXN de gasolina)."
+        "alcanzable en 11 horas pico de Vie–Dom generando $3,671.53 MXN proyectados con $91.77 MXN de gasolina Magna a $23.80/L)."
     )
     neg_rows = [
         ["Explorador Urbano", "Repartidores nuevos / Estudiantes", "$0 MXN/mes", "Telemetría 48h, 5 corredores y SHA-256"],
-        ["Repartidor Pro", "Conductores activos Colima/VdA", "$149 MXN/mes", "Radar 516 POIs, Simulador SAT y Bitácora nube (~19x ROI)"],
-        ["Flotilla & Analítica", "Cooperativas / Dueños de flotilla", "$299 MXN/mes", "Hasta 15 unidades, laboratorio U3–U5 e ISO 25012"],
-        ["DaaS & Consultoría TDL", "Dark kitchens / Empresas locales", "Desde $1,800", "API JSON zona-hora y auditoría ISO 25012"],
+        ["Repartidor Pro", "Conductores activos Colima/VdA", "$49 MXN/mes", "Radar 516 POIs, Simulador SAT y Bitácora nube (~43x ROI)"],
+        ["Flotilla & Analítica", "Cooperativas locales Colima/VdA", "$149 MXN/mes", "Hasta 15 unidades ($9.93/u), laboratorio U3–U5 e ISO"],
+        ["DaaS & Consultoría TDL", "Restaurantes / Pymes locales Colima", "Desde $590", "API JSON zona-hora y auditoría ISO 25012"],
     ]
-    _tabla(doc, "Tabla 5. Esquema comercial y sostenibilidad de RutaOro Colima (break-even en 3 usuarios Pro).", ["Plan / Línea", "Cliente Objetivo", "Precio", "Propuesta de Valor y Retorno"], neg_rows, [1.5, 1.7, 1.2, 2.6])
+    _tabla(doc, "Tabla 5. Esquema comercial y sostenibilidad de RutaOro Colima (break-even en 5 usuarios Pro).", ["Plan / Línea", "Cliente Objetivo", "Precio", "Propuesta de Valor y Retorno"], neg_rows, [1.5, 1.7, 1.2, 2.6])
     _body(
         doc,
-        "Con costo $0 MXN en fase MVP (fuentes abiertas ODbL/CC y GitHub Actions) y un costo fijo estimado de "
-        "$350 MXN/mes al desplegar en VPS + dominio comercial, el punto de equilibrio se alcanza con apenas 3 usuarios Pro "
-        "($447 MXN/mes). Alcanzar 120 conductores Pro y 10 flotillas genera $20,870 MXN mensuales (>97% margen bruto)."
+        "Calibrado al ingreso medio del repartidor colimense ($2,500–$3,200 MXN/sem; Magna $23.80/L), Pro equivale a menos "
+        "de 2 viajes cortos al mes. Con costo $0 MXN en fase MVP y $220 MXN/mes al desplegar en VPS + dominio .mx, el "
+        "break-even se logra con 5 usuarios Pro ($245 MXN/mes); 120 Pro + 10 flotillas generan $7,370 MXN/mes (97.0% margen bruto)."
     )
 
     # ------------------------------------------------------------------

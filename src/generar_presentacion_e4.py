@@ -204,14 +204,14 @@ def construir_presentacion() -> str:
         "¿Cuánto dinero pierde hoy un conductor sin datos?",
         [
             ("Decisiones a ciegas", "Salir en horas valle o patrullar sin zona reduce ingresos libres a menos de $80 MXN/h."),
-            ("Kilómetros en vacío", "Circular sin hub comercial incrementa ~32% el consumo de gasolina ($24.50/L) y desgaste."),
+            ("Kilómetros en vacío", "Circular sin hub comercial incrementa ~32% el consumo de gasolina Magna ($23.80/L) y desgaste."),
             ("Fricción fiscal SAT", "Desconocer el impacto entre retención con RFC (10.1%) y sin RFC (36.0%) merma utilidades."),
             ("Sector atendido", "Uber Eats, DiDi Food y Mercado Libre Extra en Colima y Villa de Álvarez (+3,500 operadores)."),
         ],
     )
     _kpi_card(s2, 6.85, 1.25, 2.85, 1.7, "Pico Pronosticado", "$241.89/h", "Holt-Winters a las 20:00 h (95% IC)", AMBER)
     _kpi_card(s2, 9.9, 1.25, 2.85, 1.7, "Corredor Líder", "$144.83", "Colima Centro / viaje neto (1.47x)", EMERALD)
-    _kpi_card(s2, 6.85, 3.2, 5.9, 1.7, "Simulador Fiscal + Optimizador Inverso", "$3,668.08 MXN en 11h", "Meta semanal $3,500 MXN optimizada en Vie–Dom ($94.47 gasolina)", COBALT)
+    _kpi_card(s2, 6.85, 3.2, 5.9, 1.7, "Simulador Fiscal + Optimizador Inverso", "$3,671.53 MXN en 11h", "Meta semanal $3,500 MXN optimizada en Vie–Dom ($91.77 gasolina)", COBALT)
     _kpi_card(s2, 6.85, 5.15, 5.9, 1.65, "Las 3 Preguntas del Cliente Respondidas", "Obtener · Demostrar · Certificar", "Ingeniería (Román) · Estadística (Joel) · Calidad TDL (Isis)", SLATE_DARK)
     _footer(s2, "Bloque 1 · Gancho Comercial", 2)
 
@@ -335,17 +335,17 @@ def construir_presentacion() -> str:
     _bg(s9, SURFACE_ALT)
     _header_bar(s9, "Modelo de Negocio y Viabilidad Financiera (6:30 – 7:00)", "Sostenibilidad SaaS", EMERALD)
     _kpi_card(s9, 0.55, 1.2, 2.85, 1.6, "Explorador Base", "$0 / mes", "Adquisición freemium + dataset abierto", COBALT)
-    _kpi_card(s9, 3.65, 1.2, 2.85, 1.6, "Repartidor Pro", "$149 / mes", "Radar UTM, Simulador SAT y ~19x ROI", EMERALD)
-    _kpi_card(s9, 6.75, 1.2, 2.85, 1.6, "Flotilla (B2B)", "$299 / mes", "15 unidades + Analítica U3–U5 e ISO", AMBER)
-    _kpi_card(s9, 9.85, 1.2, 2.9, 1.6, "DaaS / API TDL", "Desde $1,800", "Consultoría ISO 25012 y API JSON", SLATE_DARK)
+    _kpi_card(s9, 3.65, 1.2, 2.85, 1.6, "Repartidor Pro", "$49 / mes", "Menos de 2 viajes/mes · ROI ~43x", EMERALD)
+    _kpi_card(s9, 6.75, 1.2, 2.85, 1.6, "Flotilla (B2B)", "$149 / mes", "15 unidades ($9.93/rep) + U3–U5 e ISO", AMBER)
+    _kpi_card(s9, 9.85, 1.2, 2.9, 1.6, "DaaS / API Local", "Desde $590", "Reportes comercios Colima y API JSON", SLATE_DARK)
     _bullets_box(
         s9, 0.55, 3.05, 12.2, 3.8,
-        "Estructura de Costos, Punto de Equilibrio y Escalado Metropolitano",
+        "Estructura de Costos Reales en Colima, Punto de Equilibrio y Escalado",
         [
-            ("Costo Fase MVP", "$0 MXN/mes usando fuentes abiertas (OpenStreetMap, Open-Meteo, DENUE) y GitHub Actions."),
-            ("Costo Operativo Comercial", "$350 MXN/mes estimados en producción (VPS 2 vCPU ligero con -47.89% RAM + dominio .mx)."),
-            ("Punto de Equilibrio (Break-Even)", "Con solo 3 suscriptores en Plan Repartidor Pro ($447 MXN/mes) se cubre el 100% de operación."),
-            ("Meta Trimestre 1", "120 conductores Pro (3.4% del padrón local) + 10 flotillas = $20,870 MXN/mes (>97% margen bruto)."),
+            ("Realidad Colima 2026", "Repartidores ganan $2,500–$3,200/sem con Magna en $23.80/L; Pro ($49/mes o $15/sem) equivale a <2L de gasolina."),
+            ("Costo Operativo Comercial", "$220 MXN/mes en producción (VPS ligero con -47.89% RAM + dominio .mx; $0 en fase MVP)."),
+            ("Punto de Equilibrio (Break-Even)", "Con solo 5 suscriptores en Plan Repartidor Pro ($245 MXN/mes) se cubre el 100% de operación."),
+            ("Meta Trimestre 1", "120 conductores Pro (3.4% del padrón local) + 10 flotillas = $7,370 MXN/mes (97.0% margen bruto)."),
         ],
     )
     _footer(s9, "Modelo Económico y Retorno", 9)

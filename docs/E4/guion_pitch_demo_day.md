@@ -30,8 +30,8 @@
 
 ### Minuto 5:45 – 7:00 · Demo Comercial en Vivo y Modelo de Negocio (Fernando & Milagros)
 - Abrir **Mapa OSM + Ruta A→B** + **Simulador Fiscal 24/7 + Optimizador de Meta Semanal**:
-  - Trazar un clic en Radar (`Tercer Anillo`, gasolinera `Pemex a 0.486 km`) y correr el Optimizador Inverso para **\$3,500 MXN** (`11 h` estratégicas en `Vie–Dom`, retorno proyectado `$3,668.08 MXN` con régimen `Con RFC`, operando a `$253.46/h`).
-- Cerrar con precios: **Repartidor Pro \$149/mes** (break-even en **3 usuarios**) y ROI estimado de ~19x.
+  - Trazar un clic en Radar (`Tercer Anillo`, gasolinera `Pemex a 0.486 km`) y correr el Optimizador Inverso para **\$3,500 MXN** (`11 h` estratégicas en `Vie–Dom`, retorno proyectado `$3,671.53 MXN` con `$91.77` de gasolina Magna a `$23.80/L` y régimen `Con RFC`, operando a `$253.46/h`).
+- Cerrar con precios reales para Colima: **Repartidor Pro \$49/mes** (`$15/semana`, menos de 2 litros de Magna; **Flotilla \$149/mes**; **DaaS local desde \$590**), **break-even en 5 usuarios Pro (`$245/mes`)** y ROI estimado de ~43x.
 
 ---
 

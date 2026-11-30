@@ -5,7 +5,7 @@
 ---
 
 ## 1. El Problema que Cuesta Dinero Todos los Días
-En Colima y Villa de Álvarez, la mayoría de los conductores deciden **dónde conectarse** y **a qué hora salir** guiándose por intuición o rumores. Salir en horas valle o dar vueltas vacías quemando gasolina destruye la ganancia real: tras descontar la comisión de la app (20%–26%), combustible (\$24.50 MXN/L) y desgaste mecánico (\$0.45/km en moto o \$1.15/km en auto), un turno mal elegido puede dejar menos de \$80 MXN libres por hora.
+En Colima y Villa de Álvarez, donde un repartidor promedio percibe entre **\$2,500 y \$3,200 MXN semanales** (salario mínimo diario 2026 de **\$315.04 MXN**), la mayoría decide **dónde conectarse** y **a qué hora salir** guiándose por intuición o rumores. Salir en horas valle o dar vueltas vacías quemando gasolina destruye la ganancia real: tras descontar la comisión de la app (20%–26%), combustible Magna promedio en Colima (**\$23.80 MXN/L**, CNE/CRE 2026) y desgaste mecánico (\$0.45/km en moto o \$1.15/km en auto), un turno mal elegido puede dejar menos de \$80 MXN libres por hora.
 
 **RutaOro Colima** analizó **390 viajes validados** (filtrados automáticamente desde 450 registros crudos mediante puerta de calidad), **516 comercios reales de OpenStreetMap** y **504 horas de telemetría climática Open-Meteo** para entregarte tres decisiones accionables respaldadas con 95% de confianza.
 
