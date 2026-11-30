@@ -28,10 +28,13 @@ def _obtener_jwt_secret(secret_env: str | None = None) -> str:
             val = f.read().strip()
             if val:
                 return val
-    token = secrets.token_hex(32)
-    with open(SECRET_FILE, "w", encoding="utf-8") as f:
-        f.write(token)
-    return token
+    try:
+        token = secrets.token_hex(32)
+        with open(SECRET_FILE, "w", encoding="utf-8") as f:
+            f.write(token)
+        return token
+    except OSError:  # pragma: no cover
+        return secrets.token_hex(32)
 
 
 def hash_password(password: str, salt: str | None = None) -> str:
@@ -82,8 +85,10 @@ class ObservatorioDB:
         self._seed_demo_users()
 
     def _conn(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        conn = sqlite3.connect(self.db_path, timeout=15.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
         return conn
 
     def _init_schema(self):

@@ -7,6 +7,7 @@ con Autenticación JWT, Usuarios SQLite, Mapa Detallado OSM UTM-13N y Simulador 
 """
 import os
 import json
+import math
 import time
 import hashlib
 import datetime
@@ -21,12 +22,15 @@ try:
 except ImportError:  # pragma: no cover
     import pandera as pa
 from scipy.spatial import cKDTree
-from pyproj import Transformer
-from fastapi import FastAPI, HTTPException, Depends, Header
+try:
+    from pyproj import Transformer
+except Exception:  # pragma: no cover
+    Transformer = None
+from fastapi import FastAPI, HTTPException, Depends, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from tablero.auth_db import ObservatorioDB, generar_jwt, decodificar_jwt
 
@@ -35,7 +39,7 @@ STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 app = FastAPI(
     title="RutaOro Colima · Observatorio Gig Economy (TRUSTED DATA LAB)",
-    version="3.5.0",
+    version="3.6.0",
     description="Plataforma de inteligencia geoespacial, simulación horaria y calidad certificada de datos.",
 )
 
@@ -48,13 +52,81 @@ app.add_middleware(
 )
 
 db = ObservatorioDB()
-_TRANSFORMER_UTM13N = Transformer.from_crs("EPSG:4326", "EPSG:32613", always_xy=True)
+try:
+    _TRANSFORMER_UTM13N = Transformer.from_crs("EPSG:4326", "EPSG:32613", always_xy=True) if Transformer else None
+except Exception:  # pragma: no cover
+    _TRANSFORMER_UTM13N = None
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Escudo global anti-caídas: devuelve JSON estructurado sin abortar el worker FastAPI."""
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Error interno controlado en {request.url.path}: {type(exc).__name__}"},
+    )
+
+
+def _wgs84_a_utm13n_puro(lons, lats):
+    """Proyección geodésica WGS84 -> UTM Zona 13N (EPSG:32613) en NumPy puro (respaldo sin DLLs)."""
+    a = 6378137.0
+    f = 1.0 / 298.257223563
+    e2 = f * (2.0 - f)
+    ep2 = e2 / (1.0 - e2)
+    k0 = 0.9996
+    lon0 = math.radians(-105.0)
+
+    is_scalar = np.ndim(lons) == 0 and np.ndim(lats) == 0
+    lon_arr = np.radians(np.asarray(lons, dtype=np.float64))
+    lat_arr = np.radians(np.asarray(lats, dtype=np.float64))
+
+    sin_lat = np.sin(lat_arr)
+    cos_lat = np.cos(lat_arr)
+    tan_lat = np.tan(lat_arr)
+
+    N = a / np.sqrt(1.0 - e2 * sin_lat ** 2)
+    T = tan_lat ** 2
+    C = ep2 * cos_lat ** 2
+    A = cos_lat * (lon_arr - lon0)
+
+    M = a * (
+        (1.0 - e2 / 4.0 - 3.0 * e2 ** 2 / 64.0 - 5.0 * e2 ** 3 / 256.0) * lat_arr
+        - (3.0 * e2 / 8.0 + 3.0 * e2 ** 2 / 32.0 + 45.0 * e2 ** 3 / 1024.0) * np.sin(2.0 * lat_arr)
+        + (15.0 * e2 ** 2 / 256.0 + 45.0 * e2 ** 3 / 1024.0) * np.sin(4.0 * lat_arr)
+        - (35.0 * e2 ** 3 / 3072.0) * np.sin(6.0 * lat_arr)
+    )
+
+    x = 500000.0 + k0 * N * (
+        A + (1.0 - T + C) * A ** 3 / 6.0
+        + (5.0 - 18.0 * T + T ** 2 + 72.0 * C - 58.0 * ep2) * A ** 5 / 120.0
+    )
+    y = k0 * (
+        M + N * tan_lat * (
+            A ** 2 / 2.0
+            + (5.0 - T + 9.0 * C + 4.0 * C ** 2) * A ** 4 / 24.0
+            + (61.0 - 58.0 * T + T ** 2 + 600.0 * C - 330.0 * ep2) * A ** 6 / 720.0
+        )
+    )
+    if is_scalar:
+        return float(x), float(y)
+    return x, y
+
+
+def _transformar_utm13n(lons, lats):
+    """Proyecta lon/lat WGS84 a metros UTM Zona 13N usando pyproj o respaldo puro inmune a DLLs."""
+    if _TRANSFORMER_UTM13N is not None:
+        try:
+            return _TRANSFORMER_UTM13N.transform(lons, lats)
+        except Exception:  # pragma: no cover
+            pass
+    return _wgs84_a_utm13n_puro(lons, lats)
 
 
 # ==============================================================================
 # MODELOS PYDANTIC DE ENTRADA
 # ==============================================================================
 class RegisterRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     nombre_completo: str = Field(..., min_length=3, max_length=100)
     email: str = Field(..., min_length=5, max_length=120)
     password: str = Field(..., min_length=6, max_length=100)
@@ -83,6 +155,7 @@ class ProfileUpdateRequest(BaseModel):
 
 
 class UbicacionRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     lat: float = Field(..., ge=19.0, le=19.5)
     lon: float = Field(..., ge=-104.0, le=-103.5)
     plataforma: str = "Uber"
@@ -90,6 +163,7 @@ class UbicacionRequest(BaseModel):
 
 
 class SimulacionRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     plataforma: str = "Uber"
     zona: str = "Tercer Anillo Comercial"
     vehiculo: str = "motocicleta"
@@ -104,6 +178,7 @@ class SimulacionRequest(BaseModel):
 
 
 class RutaPuntosRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     lat_origen: float = Field(..., ge=19.0, le=19.5)
     lon_origen: float = Field(..., ge=-104.0, le=-103.5)
     lat_destino: float = Field(..., ge=19.0, le=19.5)
@@ -114,6 +189,7 @@ class RutaPuntosRequest(BaseModel):
 
 
 class MetaOptimizadorRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     meta_semanal_mxn: float = Field(default=3500.0, ge=500.0, le=30000.0)
     plataforma: str = "Uber"
     zona: str = "Tercer Anillo Comercial"
@@ -225,7 +301,7 @@ def _cargar_pois_reales() -> dict:
     # Construir índices cKDTree UTM Zona 13N para consultas espaciales en vivo
     lons = np.array([p["lon"] for p in pois], dtype=np.float64)
     lats = np.array([p["lat"] for p in pois], dtype=np.float64)
-    xs, ys = _TRANSFORMER_UTM13N.transform(lons, lats)
+    xs, ys = _transformar_utm13n(lons, lats)
     coords_utm = np.column_stack([xs, ys])
     tree_all = cKDTree(coords_utm)
 
@@ -289,15 +365,42 @@ def _leer_csv_seguro(rel: str) -> list[dict]:
     p = _ruta(rel)
     if not os.path.exists(p):
         return []
-    return pd.read_csv(p).fillna("").to_dict(orient="records")
+    try:
+        return pd.read_csv(p).fillna("").to_dict(orient="records")
+    except Exception:  # pragma: no cover
+        return []
 
 
 def _leer_json_seguro(rel: str) -> dict:
     p = _ruta(rel)
     if not os.path.exists(p):
         return {}
-    with open(p, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:  # pragma: no cover
+        return {}
+
+
+def _leer_capturas_vivo_sesion(limite: int = 8) -> tuple[int, list[dict]]:
+    """Lee el registro acumulativo de capturas validadas en vivo o en Plan B."""
+    p = _ruta("calidad/capturas_en_vivo.jsonl")
+    if not os.path.exists(p):
+        return 0, []
+    eventos = []
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            for linea in f:
+                s = linea.strip()
+                if not s:
+                    continue
+                try:
+                    eventos.append(json.loads(s))
+                except json.JSONDecodeError:
+                    continue
+    except OSError:  # pragma: no cover
+        return 0, []
+    return len(eventos), list(reversed(eventos[-limite:]))
 
 
 # ==============================================================================
@@ -307,11 +410,14 @@ def _leer_json_seguro(rel: str) -> dict:
 def health():
     df_oro = _cargar_oro()
     pois_data = _cargar_pois_reales()
+    vivo_tot, _ = _leer_capturas_vivo_sesion()
     return {
         "status": "ok",
         "sistema": "RutaOro Colima · Observatorio Gig Economy",
-        "version": "3.5.0",
+        "version": "3.6.0",
         "registros_oro": int(len(df_oro)),
+        "capturas_vivo_sesion": vivo_tot,
+        "utm_motor": "pyproj" if _TRANSFORMER_UTM13N is not None else "puro_wgs84_fallback",
         "pois_mapa": int(len(pois_data["pois"])),
         "usuarios_registrados": db.contar_usuarios(),
     }
@@ -352,6 +458,24 @@ def login(req: LoginRequest):
 @app.get("/api/auth/me")
 def me(user: dict = Depends(get_current_user)):
     return {"usuario": user}
+
+
+@app.get("/api/auth/session")
+def session_status(authorization: Optional[str] = Header(default=None)):
+    """Sondea la sesión Bearer activa sin devolver HTTP 401 al arrancar el cliente SPA."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return {"authenticated": False, "usuario": None}
+    token = authorization.split(" ", 1)[1].strip()
+    payload = decodificar_jwt(token)
+    if not payload:
+        return {"authenticated": False, "usuario": None}
+    try:
+        user = db.obtener_usuario_por_id(int(payload["sub"]))
+    except (TypeError, ValueError):
+        return {"authenticated": False, "usuario": None}
+    if not user:
+        return {"authenticated": False, "usuario": None}
+    return {"authenticated": True, "usuario": user}
 
 
 @app.put("/api/auth/profile")
@@ -490,10 +614,12 @@ def resumen_ejecutivo():
     pico_24h = df_pron.loc[df_pron["pronostico_ganancia_neta"].idxmax()]
     sello = _leer_json_seguro("calidad/sello_tdl_resumen.json")
     disp_tdl = float(sello.get("disponibilidad_14d_pct", 99.91))
+    vivo_tot, vivo_ult = _leer_capturas_vivo_sesion()
 
     return {
         "kpis": {
             "total_viajes_curados": int(len(df)),
+            "capturas_vivo_sesion": vivo_tot,
             "ganancia_neta_promedio": round(float(df["ganancia_neta"].mean()), 2),
             "tarifa_dinamica_promedio": round(float(df["tarifa_dinamica"].mean()), 2),
             "mejor_zona_nombre": zonas_records[0]["zona"],
@@ -503,6 +629,7 @@ def resumen_ejecutivo():
             "completitud_iso_pct": float(sello.get("completitud_oro_pct", 100.0)),
             "disponibilidad_captura_pct": disp_tdl,
         },
+        "ultimas_capturas_vivo": vivo_ult,
         "clima_actual": clima_actual,
         "pronostico_clima_48h": pron_clima_24h,
         "pronostico_ganancia_24h": [
@@ -528,10 +655,11 @@ def sincronizar_telemetria_vivo():
 
 
 @app.post("/api/demo/ingestar-en-vivo")
-def demo_ingestar_en_vivo(incluir_corrupto: bool = False):
-    """Demo Day: captura telemetría real de Colima, valida contrato Pandera y documenta cuarentena."""
+def demo_ingestar_en_vivo(incluir_corrupto: bool = False, modo_plan_b: bool = False):
+    """Demo Day: captura telemetría real (o Plan B cacheado offline), valida Pandera y documenta cuarentena."""
     t0 = time.perf_counter()
-    clima_raw = _cargar_clima_live(forzar_red=not bool(os.environ.get("PYTEST_CURRENT_TEST")))
+    usar_red = (not modo_plan_b) and (not bool(os.environ.get("PYTEST_CURRENT_TEST")))
+    clima_raw = _cargar_clima_live(forzar_red=usar_red)
     c = clima_raw.get("current", {})
     temp = round(float(c.get("temperature_2m", 24.5)), 2)
     lluvia = round(float(c.get("rain", c.get("precipitation", 0.0)) or 0.0), 2)
@@ -540,8 +668,9 @@ def demo_ingestar_en_vivo(incluir_corrupto: bool = False):
     mult_clima = round(1.38 + (0.28 if lluvia > 0.1 else 0.0), 2)
     neta_est = round(135.0 * mult_clima, 2)
 
+    prefijo = "PLANB-COL" if modo_plan_b else "LIVE-COL"
     registros = [{
-        "id_registro": f"LIVE-COL-{datetime.datetime.now().strftime('%H%M%S')}",
+        "id_registro": f"{prefijo}-{datetime.datetime.now().strftime('%H%M%S')}",
         "fecha_hora": str(c.get("time", ahora_iso)),
         "plataforma": "Uber",
         "zona": "Colima Centro",
@@ -596,9 +725,15 @@ def demo_ingestar_en_vivo(incluir_corrupto: bool = False):
         ok_row["sha256"] = hashlib.sha256(huella.encode("utf-8")).hexdigest()
 
     lat_tot_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    fuente_txt = (
+        "Plan B Offline · Caché Local Verificada Colima (Open-Meteo)"
+        if modo_plan_b
+        else clima_raw.get("_meta_live", {}).get("fuente", "Open-Meteo Colima (Caché Verificada)")
+    )
     evento = {
         "capturado_en": ahora_iso,
-        "fuente": clima_raw.get("_meta_live", {}).get("fuente", "Open-Meteo Colima Live"),
+        "modo_plan_b": modo_plan_b,
+        "fuente": fuente_txt,
         "temperatura_c": temp,
         "lluvia_mm": lluvia,
         "viento_kmh": viento,
@@ -613,6 +748,9 @@ def demo_ingestar_en_vivo(incluir_corrupto: bool = False):
             fl.write(json.dumps(evento, ensure_ascii=False) + "\n")
     except Exception:
         pass
+    vivo_tot, vivo_ult = _leer_capturas_vivo_sesion()
+    evento["capturas_vivo_sesion"] = vivo_tot
+    evento["ultimas_capturas_vivo"] = vivo_ult
     return evento
 
 
@@ -701,7 +839,7 @@ def recomendar_ubicacion(req: UbicacionRequest):
     pois_info = _cargar_pois_reales()
     df = _cargar_oro()
 
-    ux, uy = _TRANSFORMER_UTM13N.transform(req.lon, req.lat)
+    ux, uy = _transformar_utm13n(req.lon, req.lat)
     pt = np.array([[ux, uy]])
 
     k_n = min(5, len(pois_info["pois"]))
@@ -829,8 +967,8 @@ def explorar_dashboard(
 def calcular_ruta_ab(req: RutaPuntosRequest):
     """Calcula distancia métrica UTM-13N real A -> B, factor vial urbano, gasolina y ganancia sugerida."""
     pois_info = _cargar_pois_reales()
-    x1, y1 = _TRANSFORMER_UTM13N.transform(req.lon_origen, req.lat_origen)
-    x2, y2 = _TRANSFORMER_UTM13N.transform(req.lon_destino, req.lat_destino)
+    x1, y1 = _transformar_utm13n(req.lon_origen, req.lat_origen)
+    x2, y2 = _transformar_utm13n(req.lon_destino, req.lat_destino)
     dist_lineal_km = float(np.hypot(x2 - x1, y2 - y1)) / 1000.0
     dist_vial_km = max(0.3, round(dist_lineal_km * 1.28, 2))
     tiempo_min = max(3, round((dist_vial_km / 26.0) * 60.0 + 4.0))
@@ -1443,6 +1581,8 @@ def calidad_auditoria():
         "cobertura_pruebas": _leer_csv_seguro("calidad/cobertura_pruebas.csv"),
         "bitacora_captura": _leer_csv_seguro("calidad/bitacora_captura.csv"),
         "requerimientos_total": 16,
+        "capturas_vivo_sesion": _leer_capturas_vivo_sesion()[0],
+        "ultimas_capturas_vivo": _leer_capturas_vivo_sesion()[1],
         "auditoria_hallazgos": [
             {"id": "AUD-01", "norma": "CI/CD · Seguridad", "hallazgo": ".gitignore, requirements.txt, ruff, pip-audit y gitleaks", "estado": "Cerrado", "evidencia": ".github/workflows/ci.yml"},
             {"id": "AUD-02", "norma": "ISO 25010 · Fiabilidad", "hallazgo": "Bitácora de captura 21d (84 corridas, 99.91% disp. 14d)", "estado": "Cerrado", "evidencia": "calidad/bitacora_captura.csv"},
@@ -1496,6 +1636,7 @@ def descargar_dataset(formato: str):
         "sha256sums": ("data/publicado/SHA256SUMS.txt", "SHA256SUMS.txt", "text/plain"),
         "datasheet": ("docs/E3/datasheet.md", "datasheet.md", "text/markdown"),
         "reporte_pdf": ("docs/reporte-final.pdf", "RutaOro_Reporte_Tecnico_Final_E4.pdf", "application/pdf"),
+        "reporte_inteligencia_pdf": ("docs/E4/reporte_inteligencia.pdf", "RutaOro_Reporte_Inteligencia_Cliente_E4.pdf", "application/pdf"),
         "presentacion_pptx": ("docs/E4/presentacion_demo_day.pptx", "RutaOro_Presentacion_Demo_Day_E4.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
     }
     if formato not in mapa:
