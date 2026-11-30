@@ -26,7 +26,7 @@
 - Mostrar en la vista **Calidad TDL · Isis**:
   1. **Demo en Vivo Pandera:** Pulsar *"Capturar Dato Real → Oro"* (ingesta en vivo Open-Meteo Colima validada con SHA-256) y *"Simular Lote con Anomalía → Cuarentena"*.
   2. Evaluación formal **ISO/IEC 25010 (`98.8/100`, Radar 8 ejes)** e **ISO/IEC 25012 (`99.8/100` en 15 dimensiones)** y auditoría AST automática.
-  3. **6/6 criterios del Sello TDL cumplidos**: **`99.91%`** disponibilidad últimos 14 días (`84` corridas / 21 días), **`100%`** completitud Oro, **`75.29%`** cobertura de pruebas reales, **`0`** secretos y **`0`** hallazgos críticos abiertos (`AUD-01..06`), más descenso PSP de `0.71` a `0.28 def/h` y aumento de *Yield* de revisión al `100%`.
+  3. **6/6 criterios del Sello TDL cumplidos**: **`99.91%`** disponibilidad últimos 14 días (`84` corridas / 21 días), **`100%`** completitud Oro, **`75.12%`** cobertura de pruebas reales, **`0`** secretos y **`0`** hallazgos críticos abiertos (`AUD-01..06`), más descenso PSP de `0.71` a `0.28 def/h` y aumento de *Yield* de revisión al `100%`.
 
 ### Minuto 5:45 – 7:00 · Demo Comercial en Vivo y Modelo de Negocio (Fernando & Milagros)
 - Abrir **Mapa OSM + Ruta A→B** + **Simulador Fiscal 24/7 + Optimizador de Meta Semanal**:

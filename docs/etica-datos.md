@@ -26,7 +26,7 @@ El observatorio consume y procesa tres fuentes heterogéneas de datos, cada una 
 ### Fuente 2: Telemetría de Movilidad y Tarifas (Gig Platforms / Tráfico)
 - **Base Legal de Uso:** Principio de transparencia de precios públicos y tarifas al consumidor. El observatorio recopila multiplicadores de tarifa dinámica y tiempos de viaje visibles al usuario público.
 - **Términos de Servicio y Análisis de `robots.txt`:**
-  - Se implementa el módulo formal [`extractores/base.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/extractores/base.py) que lee e interpreta dinámicamente el archivo `robots.txt` del dominio destino con `urllib.robotparser`.
+  - Se implementa el módulo formal [`extractores/base.py`](../extractores/base.py) que lee e interpreta dinámicamente el archivo `robots.txt` del dominio destino con `urllib.robotparser`.
   - **Identificación Honesta:** Se declara obligatoriamente la cabecera HTTP:  
     `User-Agent: TDL-Observatorio/1.0 (proyecto academico; contacto: 23460507@colima.tecnm.mx)`.
   - **Cortesía y Prevención de Denegación de Servicio (DoS):** Se respeta un intervalo de espera (*crawl delay*) mínimo de 1.5 a 2.0 segundos entre solicitudes sucesivas hacia el mismo host.

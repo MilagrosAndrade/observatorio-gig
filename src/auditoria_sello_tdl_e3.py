@@ -220,18 +220,20 @@ Calculada programáticamente mediante [`src/auditoria_sello_tdl_e3.py`](../../sr
 | **SPICE (ISO/IEC 33000 / 15504)** | Capacidad por proceso individual | Procesos `ENG` (ETL Medallion) y `SUP.1` (Aseguramiento SQA) | **Nivel 2–3** |
 | **CMMI-DEV** | Madurez organizacional y áreas de práctica | `REQM`, `PP`, `MA`, `PPQA`, `CM`, `VER` y `VAL` automatizados | **Nivel 2** |
 | **PSP / TSP** | Disciplina personal y revisión entre pares | Logs `tiempo-*.csv` y `defectos-*.csv` + roles Data Eng / Stat / QL | **Activo E0–E4** |
+| **ISO/IEC 42001** | Gobierno y transparencia de Sistemas de IA | Declaración generativa en relatorías, 0 alucinaciones y validación local | **Aplicado E4** |
 
 ---
 
-## 4. Tendencia Actual Aplicada: DataOps, Observabilidad de Datos y DevSecOps en RutaOro Colima
+## 4. Tendencia Actual Aplicada: DataOps, Observabilidad de Datos, DevSecOps y Gobierno de IA (ISO/IEC 42001) en RutaOro Colima
 
-La operación moderna de productos analíticos exige ir más allá de "correr scripts locales"; exige tratar **datos + código + esquemas** como un producto vivo observable de extremo a extremo. En el Observatorio Gig Economy Colima materializamos **DataOps y Observabilidad de Datos** sobre cinco pilares medibles en producción:
+La operación moderna de productos analíticos exige ir más allá de "correr scripts locales"; exige tratar **datos + código + esquemas + asistencia IA** como un producto vivo observable de extremo a extremo. En el Observatorio Gig Economy Colima materializamos **DataOps, Observabilidad de Datos y Gobierno de IA (ISO/IEC 42001)** sobre seis pilares medibles en producción:
 
 1. **Monitoreo Continuo de Frescura y Confiabilidad (SLA de Ingesta):** Toda ejecución automática del extractor cada 6 horas (`0 */6 * * *`) registra latencia en milisegundos, código HTTP y conteo de registros en [`calidad/bitacora_captura.csv`](../../calidad/bitacora_captura.csv). Durante el monitoreo de **21 días (84 corridas)** obtuvimos un MTBF de **{fiab['mtbf_horas']} horas**, MTTR de **{fiab['mttr_minutos']} minutos** y disponibilidad en los últimos 14 días de **{fiab['disponibilidad_14d_pct']}%** ($\\ge 95\\%$ exigido por SLA).
 2. **Contratos de Datos y Aislamiento Determinístico (Data Contracts):** Antes de promover cualquier lote a Capa Plata, Pandera aplica reglas vectorizadas *NaN-safe* (tarifa en $[1.0, 5.0]$, coordenadas válidas de Colima/VdA, no duplicidad y ganancia positiva). El sistema **nunca borra anomalías en silencio**: los 60 registros rechazados pasan a Cuarentena (`rechazos_calidad.parquet`) con columna infractora y causa exacta.
 3. **Linaje Criptográfico y Detección de Deriva (End-to-End Lineage):** Cada fila publicada en Capa Oro lleva URI de origen Bronce, timestamp de ingesta y firma **SHA-256** verificable en CLI (`verificar_linaje.py`) y en vivo desde la plataforma web (`GET /api/linaje/{{id}}`), evitando silenciosamente regresiones numéricas (como la deriva `float32` descubierta en el Defecto #9).
 4. **DevSecOps y Calidad Continua de Código y Datos (CI/CD Gates):** Cada `push` dispara en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): escaneo de secretos, linter estático `ruff`, reconstrucción determinística del paquete abierto, verificación SHA-256 y la suite completa `pytest` (**{cov_pct}% de cobertura AST medida**).
 5. **Distribución Abierta Auditada (Data-as-a-Product):** Publicación bajo estándar Frictionless (`datapackage.json`), manifiesto criptográfico `SHA256SUMS.txt` y *Datasheet for Datasets*, habilitando auditoría y reutilización reproducible por cualquier tercero sin intervención humana.
+6. **Gobierno de IA y Mitigación de Sesgos (ISO/IEC 42001):** Todo uso de herramientas generativas se documenta transparentemente por etapa (relatorías E1–E4), los cálculos numéricos provienen exclusivamente de scripts determinísticos auditables y las variables espaciales/demográficas mitigan sesgos territoriales conforme a [`docs/etica-datos.md`](../etica-datos.md).
 
 ---
 

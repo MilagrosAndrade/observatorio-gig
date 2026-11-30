@@ -1,7 +1,7 @@
 {
-  "modulos": 26,
-  "loc": 7428,
-  "funciones": 153,
-  "pct_docstrings": 41.2,
-  "complejidad_ciclomatica_prom": 3.58
+  "modulos": 28,
+  "loc": 7835,
+  "funciones": 164,
+  "pct_docstrings": 43.3,
+  "complejidad_ciclomatica_prom": 3.68
 }

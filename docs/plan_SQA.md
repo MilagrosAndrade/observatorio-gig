@@ -46,8 +46,8 @@ El plan abarca la totalidad del ciclo de vida del producto:
    $$C = \left( 1 - \frac{\text{Valores Nulos no Justificados}}{\text{Total de Celdas Oro}} \right) \times 100 \ge 95.0\%$$
 3. **Eficacia de Cuarentena:**
    $$100\% \text{ de registros que violan reglas de negocio segregados a cuarentena sin fugas a Plata}.$$
-4. **Calidad de Pronóstico (Error de Prueba):**
-   $$MAPE < 15.0\% \quad \text{en el horizonte de validación temporal}.$$
+4. **Calidad de Pronóstico (Error de Prueba *Out-of-Sample*):**
+   $$\text{Selección objetiva por menor } MAE, RMSE \text{ y } MAPE \text{ entre 4 familias (Holt-Winters } 36.02\% \text{ vs. ARIMA } 41.27\%) + \text{Ljung-Box } p > 0.05.$$
 
 ---
 

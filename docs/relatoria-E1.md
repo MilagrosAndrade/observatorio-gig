@@ -86,19 +86,19 @@ Aprendimos a aplicar el principio del Personal Software Process (PSP): registrar
 ---
 
 ## 6. Evidencias
-- **Pipeline ETL maestro:** [`src/pipeline_e1.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/src/pipeline_e1.py)
-- **Modelos de pronóstico:** [`src/modelos_pronostico_e1.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/src/modelos_pronostico_e1.py)
+- **Pipeline ETL maestro:** [`src/pipeline_e1.py`](../src/pipeline_e1.py)
+- **Modelos de pronóstico:** [`src/modelos_pronostico_e1.py`](../src/modelos_pronostico_e1.py)
 - **Notebooks interactivos:**
-  - Limpieza y Puerta de Calidad: [`docs/E1/limpieza.ipynb`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/E1/limpieza.ipynb)
-  - Pronóstico y Series de Tiempo: [`laboratorio/pronostico_e1.ipynb`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/laboratorio/pronostico_e1.ipynb) y [`docs/E1/pronostico.ipynb`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/E1/pronostico.ipynb)
-- **Métricas de error de modelos:** [`calidad/metricas_modelos_e1.csv`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/calidad/metricas_modelos_e1.csv)
-- **Pronóstico futuro a 24 horas:** [`data/oro/pronostico_e1.parquet`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/data/oro/pronostico_e1.parquet)
-- **Plan SQA (IEEE 730):** [`docs/plan_SQA.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/plan_SQA.md)
-- **Requerimientos verificables (SRS):** [`docs/requerimientos.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/requerimientos.md)
-- **Auditoría de seguridad:** [`docs/E1/seguridad.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/E1/seguridad.md)
-- **Suite de pruebas Pytest (7 aprobadas):** [`tests/test_calidad_datos.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/tests/test_calidad_datos.py)
-- **Flujo de Integración Continua (CI):** [`.github/workflows/ci.yml`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/.github/workflows/ci.yml)
-- **Bitácoras PSP de defectos y tiempo:** Carpeta [`calidad/`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/calidad/)
+  - Limpieza y Puerta de Calidad: [`docs/E1/limpieza.ipynb`](E1/limpieza.ipynb)
+  - Pronóstico y Series de Tiempo: [`laboratorio/pronostico_e1.ipynb`](../laboratorio/pronostico_e1.ipynb) y [`docs/E1/pronostico.ipynb`](E1/pronostico.ipynb)
+- **Métricas de error de modelos:** [`calidad/metricas_modelos_e1.csv`](../calidad/metricas_modelos_e1.csv)
+- **Pronóstico futuro a 24 horas:** [`data/oro/pronostico_e1.parquet`](../data/oro/pronostico_e1.parquet)
+- **Plan SQA (IEEE 730):** [`docs/plan_SQA.md`](plan_SQA.md)
+- **Requerimientos verificables (SRS):** [`docs/requerimientos.md`](requerimientos.md)
+- **Auditoría de seguridad:** [`docs/E1/seguridad.md`](E1/seguridad.md)
+- **Suite de pruebas Pytest (7 aprobadas):** [`tests/test_calidad_datos.py`](../tests/test_calidad_datos.py)
+- **Flujo de Integración Continua (CI):** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+- **Bitácoras PSP de defectos y tiempo:** Carpeta [`calidad/`](../calidad/)
 
 ---
 

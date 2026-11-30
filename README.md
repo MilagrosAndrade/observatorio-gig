@@ -9,9 +9,9 @@ El **Observatorio de Rentabilidad Gig Economy (*RutaOro Colima*)** es una plataf
 
 Integra:
 - **Ingeniería de Datos (Mtro. Román):** Arquitectura Medallion optimizada (*Single-Pass* vectorizado, `cKDTree` UTM Zona 13N, compresión ZSTD, Puerta de Calidad Pandera con Cuarentena, Linaje criptográfico SHA-256, Benchmark 2.48x–5.29x, Dataset abierto CC BY-SA 4.0 / ODbL y Datasheet).
-- **Análisis Estadístico (Mtro. Joel):** Pronósticos de series de tiempo (`Holt-Winters` vs ARIMA, Dickey-Fuller, Ljung-Box), Experimento Factorial completo $2^3$ + ANOVA de 2 vías con interacción + Matriz Fraccionada $2^{4-1}$, y Análisis Multivariado (Henze-Zirkler, Mahalanobis, PCA 84.32% y MANOVA Wilks/Pillai).
-- **Calidad en SI (Mtra. Isis):** Plan SQA IEEE 730, evaluación programática ISO/IEC 25010 (`98.8/100`) e ISO/IEC 25012 (`99.6/100`), bitácoras y retrospectiva PSP E0–E4 (`0.71 -> 0.28` def/h), **60.91%** de cobertura verificada de pruebas automatizadas (`30/30` Pytest), `0` secretos y evidencias del **Sello TDL**.
-- **Plataforma Web Comercial (`tablero/`):** Aplicación SaaS con **FastAPI + SQLite + Auth PBKDF2/JWT**, creación de cuentas de usuarios nuevos, mapa ultra detallado con **516 lugares reales de OpenStreetMap + radar UTM-13N**, simulador de horarios 24/7 con costos de combustible, bitácora personal y descarga de datos abiertos.
+- **Análisis Estadístico (Mtro. Joel):** Pronósticos de series de tiempo (`Holt-Winters` vs ARIMA, Dickey-Fuller, Ljung-Box y estabilidad Levene), Experimento Factorial completo $2^3$ + ANOVA de 2 vías con interacción + Puerta Estadística 3 (`HC3`, `log(y)`, `Kruskal-Wallis`) + Matriz Fraccionada $2^{4-1}$, y Análisis Multivariado (`Mardia`, `Henze-Zirkler`, `Mahalanobis`, `PCA 84.32%` y `MANOVA` Wilks/Pillai/HL/Roy).
+- **Calidad en SI (Mtra. Isis):** Plan SQA IEEE 730, SRS IEEE 830 (16 requisitos), evaluación programática ISO/IEC 25010 (`98.8/100`) e ISO/IEC 25012 (`99.8/100` en 15 dimensiones), bitácoras y retrospectiva PSP E0–E4 (`34` sesiones / `54.42 h`, `0.71 -> 0.28` def/h en E3, `Yield 0 -> 100%`), **75.12%** de cobertura AST verificada de pruebas automatizadas (`33/33` Pytest), `0` secretos (`gitleaks`/`pip-audit`) y **Sello TDL 6/6 certificado**.
+- **Plataforma Web Comercial (`tablero/`) y Entregables E4:** Aplicación SaaS **RutaOro Colima PRO** con **FastAPI + SQLite + Auth PBKDF2/JWT**, creación de cuentas de usuarios nuevos, mapa OSM con **516 lugares reales + radar y ruta A→B UTM-13N**, simulador fiscal SAT 24/7 + optimizador de meta, **Modo Pitch Interactivo (7:00 + Q&A 5:00)**, **Plan B Offline**, certificado Sello TDL, [Reporte Técnico Final (PDF)](docs/reporte-final.pdf), [Reporte al Cliente 2p (PDF)](docs/E4/reporte_inteligencia.pdf) y [Presentación Demo Day (PPTX)](docs/E4/presentacion_demo_day.pptx).
 
 ---
 
@@ -48,13 +48,13 @@ observatorio-gig/
 │   ├── oro/                 # Certificados, series horarias, pronósticos y PCA
 │   ├── publicado/           # Paquete público CC BY-SA 4.0 / ODbL + datapackage.json + SHA256SUMS
 │   └── cuarentena/          # 60 registros rechazados por Pandera con motivo documentado
-├── docs/                    # E0, E1, E2 (Experimento Factorial + ISO 25010/25012), E3 (Datasheet, Multivariado, Sello TDL)
+├── docs/                    # E0–E4 (fichas, reporte-final.pdf, reporte_inteligencia.pdf, PPTX, relatorías)
 ├── extractores/             # Extractores éticos con robots.txt, OpenStreetMap Overpass y Open-Meteo
-├── laboratorio/             # Notebooks reproducibles (E1 Pronóstico, E2 Experimento 2^k, E3 PCA/MANOVA)
-├── tests/                   # 30 pruebas automatizadas (Pytest - Cobertura medida 60.91%)
+├── laboratorio/             # Notebooks ejecutados con tablas/gráficas (E1 Pronóstico, E2 2^k, E3 PCA/MANOVA)
+├── tests/                   # Suite integral automatizada (33 pruebas Pytest · Cobertura AST 75.12%)
 ├── calidad/                 # Bitácoras PSP, captura activa, métricas ISO/Benchmark/Multivariado/Cobertura
-├── src/                     # Pipelines ETL, benchmark, evaluadores estadísticos/ISO y auditoría
-└── .github/workflows/       # Captura programada (cron 6h) e Integración Continua (CI/CD)
+├── src/                     # Pipelines ETL, benchmark, evaluadores estadísticos/ISO, generadores PDF/PPTX y TDL
+└── .github/workflows/       # Captura programada (cron 6h) e Integración Continua (CI/CD DevSecOps)
 ```
 
 ---
@@ -80,6 +80,6 @@ python -m src.verificar_linaje --audit
 python -m src.auditoria_sello_tdl_e3
 python -m src.medir_cobertura_stdlib
 
-# 5. Ejecutar todas las pruebas automatizadas (30/30)
+# 5. Ejecutar todas las pruebas automatizadas
 python -m pytest tests/ -v
 ```

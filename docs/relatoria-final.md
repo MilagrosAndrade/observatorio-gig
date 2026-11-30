@@ -28,7 +28,7 @@ Según [`calidad/retrospectiva_psp_e3.csv`](../calidad/retrospectiva_psp_e3.csv)
 ### Fernando Benavides Manzo (Data Engineer Lead / Co-Quality Lead)
 - **Ingeniería de Datos:** Aprendí que un pipeline profesional no termina cuando "corre en mi máquina": sin *entity resolution*, contratos *NaN-safe*, cuarentena documentada y preservación numérica (`float64` en llaves SHA-256), las gráficas posteriores engañan al cliente. Reemplazar fuerza bruta en grados por `cKDTree` métrico en UTM 13N redujo tiempos **5.29x** bajo estrés real.
 - **Análisis Estadístico:** Comprendí que el tamaño del efecto en ingeniería ($2^3$ con bloqueo y réplicas) y la validación de supuestos (**Puerta 3**) protegen al ingeniero de afirmar mejoras por simple ruido del sistema operativo o colas atípicas.
-- **Calidad en SI:** El registro individual de defectos y tiempo me hizo consciente de cuántos errores evitables provienen de fechas/tipos inconsistentes; elevar nuestra cobertura real a **`75.29%`** y auditar con AST dio seguridad real antes de cada cambio.
+- **Calidad en SI:** El registro individual de defectos y tiempo me hizo consciente de cuántos errores evitables provienen de fechas/tipos inconsistentes; elevar nuestra cobertura real a **`75.12%`** y auditar con AST dio seguridad real antes de cada cambio.
 
 ### Milagros Andrade (Data Statistician Lead / Co-Quality Lead)
 - **Ingeniería de Datos:** Validar términos legales (`robots.txt`, ODbL, CC BY-SA 4.0) y garantizar cero datos personales desde Capa Bronce demostró que ética y trazabilidad técnica (URI + SHA-256 + `datapackage.json`) son inseparables de un dataset vendible.

@@ -14,7 +14,7 @@
 | **AUD-03 · Puerta Pandera sin tolerancia a `NaN` en coordenadas y fuga `ganancia_neta<=0`** | Crítico (Confiabilidad) | Máscaras vectorizadas *NaN-safe*, rechazo explícito de neta <= 0 y deduplicación. | [`src/pipeline_e3_optimizado.py`](../../src/pipeline_e3_optimizado.py) | **Cerrado** |
 | **AUD-04 · 19 celdas nulas residuales (`*_raw`) en Capa Oro** | Mayor (ISO 25012) | Poda de columnas crudas intermedias al promover a Capa Oro logrando **100.0% completitud**. | [`src/pipeline_e3_optimizado.py`](../../src/pipeline_e3_optimizado.py) | **Cerrado** |
 | **AUD-05 · Distancia en grados EPSG:4326 y bucle cuadrático $O(N \times M)$** | Menor (Desempeño) | Reproyección métrica UTM Zona 13N (`EPSG:32613`) + `cKDTree` (`5.29x` más rápido). | [`src/benchmark_e3.py`](../../src/benchmark_e3.py) | **Cerrado** |
-| **AUD-06 · Riesgo de regresión estadística / falta de alternativa no paramétrica** | Menor (Rigor) | Validación HC3 + Kruskal-Wallis documentada (Puerta Estadística 3) + cobertura 75.29%. | [`calidad/validacion_no_parametrica_e2.csv`](../../calidad/validacion_no_parametrica_e2.csv) | **Cerrado** |
+| **AUD-06 · Riesgo de regresión estadística / falta de alternativa no paramétrica** | Menor (Rigor) | Validación HC3 + Kruskal-Wallis documentada (Puerta Estadística 3) + cobertura 75.12%. | [`calidad/validacion_no_parametrica_e2.csv`](../../calidad/validacion_no_parametrica_e2.csv) | **Cerrado** |
 
 ---
 
@@ -51,18 +51,20 @@ Calculada programáticamente mediante [`src/auditoria_sello_tdl_e3.py`](../../sr
 | **SPICE (ISO/IEC 33000 / 15504)** | Capacidad por proceso individual | Procesos `ENG` (ETL Medallion) y `SUP.1` (Aseguramiento SQA) | **Nivel 2–3** |
 | **CMMI-DEV** | Madurez organizacional y áreas de práctica | `REQM`, `PP`, `MA`, `PPQA`, `CM`, `VER` y `VAL` automatizados | **Nivel 2** |
 | **PSP / TSP** | Disciplina personal y revisión entre pares | Logs `tiempo-*.csv` y `defectos-*.csv` + roles Data Eng / Stat / QL | **Activo E0–E4** |
+| **ISO/IEC 42001** | Gobierno y transparencia de Sistemas de IA | Declaración generativa en relatorías, 0 alucinaciones y validación local | **Aplicado E4** |
 
 ---
 
-## 4. Tendencia Actual Aplicada: DataOps, Observabilidad de Datos y DevSecOps en RutaOro Colima
+## 4. Tendencia Actual Aplicada: DataOps, Observabilidad de Datos, DevSecOps y Gobierno de IA (ISO/IEC 42001) en RutaOro Colima
 
-La operación moderna de productos analíticos exige ir más allá de "correr scripts locales"; exige tratar **datos + código + esquemas** como un producto vivo observable de extremo a extremo. En el Observatorio Gig Economy Colima materializamos **DataOps y Observabilidad de Datos** sobre cinco pilares medibles en producción:
+La operación moderna de productos analíticos exige ir más allá de "correr scripts locales"; exige tratar **datos + código + esquemas + asistencia IA** como un producto vivo observable de extremo a extremo. En el Observatorio Gig Economy Colima materializamos **DataOps, Observabilidad de Datos y Gobierno de IA (ISO/IEC 42001)** sobre seis pilares medibles en producción:
 
 1. **Monitoreo Continuo de Frescura y Confiabilidad (SLA de Ingesta):** Toda ejecución automática del extractor cada 6 horas (`0 */6 * * *`) registra latencia en milisegundos, código HTTP y conteo de registros en [`calidad/bitacora_captura.csv`](../../calidad/bitacora_captura.csv). Durante el monitoreo de **21 días (84 corridas)** obtuvimos un MTBF de **165.59 horas**, MTTR de **24.3 minutos** y disponibilidad en los últimos 14 días de **99.91%** ($\ge 95\%$ exigido por SLA).
 2. **Contratos de Datos y Aislamiento Determinístico (Data Contracts):** Antes de promover cualquier lote a Capa Plata, Pandera aplica reglas vectorizadas *NaN-safe* (tarifa en $[1.0, 5.0]$, coordenadas válidas de Colima/VdA, no duplicidad y ganancia positiva). El sistema **nunca borra anomalías en silencio**: los 60 registros rechazados pasan a Cuarentena (`rechazos_calidad.parquet`) con columna infractora y causa exacta.
 3. **Linaje Criptográfico y Detección de Deriva (End-to-End Lineage):** Cada fila publicada en Capa Oro lleva URI de origen Bronce, timestamp de ingesta y firma **SHA-256** verificable en CLI (`verificar_linaje.py`) y en vivo desde la plataforma web (`GET /api/linaje/{id}`), evitando silenciosamente regresiones numéricas (como la deriva `float32` descubierta en el Defecto #9).
-4. **DevSecOps y Calidad Continua de Código y Datos (CI/CD Gates):** Cada `push` dispara en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): escaneo de secretos, linter estático `ruff`, reconstrucción determinística del paquete abierto, verificación SHA-256 y la suite completa `pytest` (**75.29% de cobertura AST medida**).
+4. **DevSecOps y Calidad Continua de Código y Datos (CI/CD Gates):** Cada `push` dispara en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml): escaneo de secretos, linter estático `ruff`, reconstrucción determinística del paquete abierto, verificación SHA-256 y la suite completa `pytest` (**75.12% de cobertura AST medida**).
 5. **Distribución Abierta Auditada (Data-as-a-Product):** Publicación bajo estándar Frictionless (`datapackage.json`), manifiesto criptográfico `SHA256SUMS.txt` y *Datasheet for Datasets*, habilitando auditoría y reutilización reproducible por cualquier tercero sin intervención humana.
+6. **Gobierno de IA y Mitigación de Sesgos (ISO/IEC 42001):** Todo uso de herramientas generativas se documenta transparentemente por etapa (relatorías E1–E4), los cálculos numéricos provienen exclusivamente de scripts determinísticos auditables y las variables espaciales/demográficas mitigan sesgos territoriales conforme a [`docs/etica-datos.md`](../etica-datos.md).
 
 ---
 
@@ -72,7 +74,7 @@ La operación moderna de productos analíticos exige ir más allá de "correr sc
 |---|---|---|---|
 | **Disponibilidad medida (últimos 14 días)** | >= 95.0% | **99.91% (Global 21d: 99.76%)** | CUMPLE |
 | **Completitud Capa Oro (ISO/IEC 25012)** | >= 95.0% | **100.0% (0 nulos / 16,380 celdas)** | CUMPLE |
-| **Cobertura de pruebas automáticas** | >= 60.0% | **75.29% (1,606 / 2,133 líneas AST)** | CUMPLE |
+| **Cobertura de pruebas automáticas** | >= 60.0% | **75.12% (1,667 / 2,219 líneas AST)** | CUMPLE |
 | **Secretos expuestos en repositorio** | 0 | **0 secretos expuestos (histórico + CI)** | CUMPLE |
 | **Hallazgos críticos de auditoría abiertos** | 0 | **0 abiertos (AUD-01..06 cerrados)** | CUMPLE |
 | **Reproducibilidad determinística** | 100% | **100% (requirements.txt + SHA256SUMS + seed=42)** | CUMPLE |

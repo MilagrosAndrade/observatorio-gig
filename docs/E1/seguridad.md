@@ -53,5 +53,5 @@ pip-audit
 
 Dado que la Capa Bronce representa la verdad inmutable del observatorio:
 1. **Versionado Git LFS / Commits Atómicos:** Cada extracción exitosa de Open-Meteo y telemetría de movilidad se versiona cronológicamente en el repositorio.
-2. **Respaldo Local Redundante:** Copias espejo de `data/bronze/` se sincronizan en almacenamiento seguro de Google Drive universitario (`G:\Mi unidad\Ferssssni\...`).
+2. **Respaldo Local Redundante:** Copias espejo de `data/bronze/` se sincronizan en almacenamiento redundante universitario de Google Drive (`Proyecto Integrador/observatorio-gig`).
 3. **Prueba de Recuperación:** Se realizó una prueba de restauración eliminando temporalmente un archivo de bronce y restaurándolo mediante `git checkout` y respaldo local sin pérdida de registros.

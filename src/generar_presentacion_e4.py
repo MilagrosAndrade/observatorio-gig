@@ -296,7 +296,7 @@ def construir_presentacion() -> str:
     _header_bar(s7, "P3: ¿Por qué debería confiar en tu sistema? — Sello TDL", "Calidad SQA · Mtra. Isis", EMERALD)
     _kpi_card(s7, 0.55, 1.2, 2.85, 1.5, "Disponibilidad 14d", f"{sello['disponibilidad_14d_pct']}%", "Global 21d: 99.76% (MTBF 165.6h)", EMERALD)
     _kpi_card(s7, 3.65, 1.2, 2.85, 1.5, "Completitud Oro", f"{sello['completitud_oro_pct']}%", "0 nulos / 16,380 celdas", EMERALD)
-    _kpi_card(s7, 6.75, 1.2, 2.85, 1.5, "Cobertura AST", f"{sello['cobertura_tests_pct']}%", "32/32 pruebas pytest (>=60%)", COBALT)
+    _kpi_card(s7, 6.75, 1.2, 2.85, 1.5, "Cobertura AST", f"{sello['cobertura_tests_pct']}%", "33/33 pruebas pytest (>=60%)", COBALT)
     _kpi_card(s7, 9.85, 1.2, 2.9, 1.5, "Seguridad & Audit", "0 / 0", "0 secretos · 0 críticos abiertos", EMERALD)
     _bullets_box(
         s7, 0.55, 2.95, 12.2, 3.9,
@@ -362,7 +362,7 @@ def construir_presentacion() -> str:
             ("¿Cómo mitigaron la heterocedasticidad en ANOVA?", "Puerta Estadística 3: verificamos significancia de turno con HC3 (p=3.64e-07), log(y) y Kruskal-Wallis (p=4.01e-04)."),
             ("¿Por qué MANOVA y Traza de Pillai sobre ANOVAs separados?", "Controla inflación de Error Tipo I familiar (26.49%), modela covarianzas y resiste colas pesadas detectadas por Mardia/HZ."),
             ("¿Cómo preservan SHA-256 al optimizar a float32?", "Downcasting selectivo: compactamos columnas auxiliares (-47.89% RAM) conservando float64 exacto en ganancia_neta."),
-            ("¿Cómo reproduce cualquier tercero el proyecto?", f"git clone -> pip install -r requirements.txt -> pytest (32/32, {sello['cobertura_tests_pct']}% cob.) -> uvicorn tablero.app:app."),
+            ("¿Cómo reproduce cualquier tercero el proyecto?", f"git clone -> pip install -r requirements.txt -> pytest (33/33, {sello['cobertura_tests_pct']}% cob.) -> uvicorn tablero.app:app."),
         ],
         dark=True,
     )

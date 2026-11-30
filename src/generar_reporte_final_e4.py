@@ -383,7 +383,7 @@ def construir_reporte_final() -> tuple[str, str]:
         f"Auditado bajo Plan SQA IEEE 730 y 16 requisitos IEEE 830, logrando {prom_25010}/100 en ISO/IEC 25010 y "
         f"{prom_25012}/100 en las 15 dimensiones ISO/IEC 25012, con 6/6 criterios del Sello TDL aprobados "
         f"({sello['disponibilidad_14d_pct']}% disponibilidad 14d, {sello['completitud_oro_pct']}% completitud Oro, "
-        f"{sello['cobertura_tests_pct']}% cobertura real en 32 pruebas pytest y 0 hallazgos críticos abiertos).",
+        f"{sello['cobertura_tests_pct']}% cobertura real en 33 pruebas pytest y 0 hallazgos críticos abiertos).",
     )
 
     # ------------------------------------------------------------------
@@ -577,7 +577,7 @@ def construir_reporte_final() -> tuple[str, str]:
         "Reflexión Fernando Benavides Manzo (Ing. Datos / Co-Quality Lead): ",
         "La integración demostró que la calidad nace desde el contrato de entrada (máscaras NaN-safe, SHA-256 en float64 "
         "y cuarentena auditada) y que el diseño factorial 2³ valida con rigor estadístico las aceleraciones de cKDTree (5.29x). "
-        "Llevar la cobertura AST a 75.29% dio confianza total en cada liberación.",
+        "Llevar la cobertura AST a 75.12% dio confianza total en cada liberación.",
     )
     _bullet(
         doc,

@@ -57,23 +57,24 @@ A partir de las bitácoras individuales de tiempo del Personal Software Process 
 Comprendimos la enorme potencia de la analítica espacial al integrar capas vectoriales geográficas en un pipeline de datos moderno. La geolocalización no es un simple par de números `(lat, lon)`, sino un atributo contextual que, transformado con proyecciones cartográficas formales (UTM), permite derivar variables explicativas de negocio de alto impacto como la proximidad métrica a polos de demanda. Asimismo, consolidamos la disciplina de linaje de datos (Data Lineage) como un requisito innegociable para la gobernanza corporativa.
 
 ### Análisis Estadístico para Ciencia de Datos
-Aprendimos a formular hipótesis sobre factores espaciales y de negocio. La cercanía a clústeres comerciales (`distancia_hub_cercano_km`) demostró una fuerte correlación negativa con el tiempo de espera del repartidor ($r = -0.58$): a menor distancia a los restaurantes, menor tiempo muerto entre pedidos. Esto sienta las bases científicas para el diseño de experimentos factorial $2^3$ donde evaluaremos la estrategia de espera en punto fijo comercial frente a patrullaje activo.
+Ejecutamos e interpretamos el diseño factorial completo $2^3$ en 2 bloques aleatorizados (`413.84 ms -> 112.38 ms`, confirmación `123.92 ms`, Levene bloques $p=1.0$), el ANOVA de dos vías (`Plataforma × Turno Horario`, $F_{\text{turno}}=11.08, p=5.47\times 10^{-7}$) reforzado con **Puerta 3 (`HC3`, $\log(y)$ y Kruskal-Wallis $p=4.01\times 10^{-4}$)** ante heterocedasticidad, y el contraste completo $2^4$ vs. fraccionado $2^{4-1}$ (`I = ABCD`, 50% de ahorro en corridas). Además, la cercanía a clústeres comerciales confirmó la base causal para operar con estrategia Punto Fijo en Hub.
 
 ### Calidad en los Sistemas de Información
-Aprendimos a aplicar el principio de privacidad por diseño (*Privacy by Design*) y el cumplimiento de la LFPDPPP. Un sistema de datos confiable debe demostrar ante cualquier auditoría (normas ISO/IEC 25010 e ISO/IEC 25012) que los datos son exactos, completos y que no ponen en riesgo a los usuarios. La trazabilidad completa lograda mediante hashes SHA-256 garantiza la inmutabilidad y auditoría de extremo a extremo requerida para aspirar al Sello TDL.
+Aplicamos el principio *Privacy by Design* y LFPDPPP (0 PII), medimos cuantitativamente las 8 características de **ISO/IEC 25010** y las **15 dimensiones de ISO/IEC 25012**, documentamos los antecedentes **ISO/IEC 9126 $\rightarrow$ SQuaRE (25000) $\rightarrow$ ISO 9001:2015** y ejecutamos auditoría cruzada entre pares (`AUD-01..06`).
 
 ---
 
 ## 6. Evidencias
-- **Extractor Geoespacial:** [`extractores/geo_extractor.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/extractores/geo_extractor.py)
-- **Pipeline E2 (Geoespacial + Linaje):** [`src/pipeline_e2_geo.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/src/pipeline_e2_geo.py)
-- **Herramienta de Auditoría de Linaje:** [`src/verificar_linaje.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/src/verificar_linaje.py)
-- **Declaración de Ética y Legalidad:** [`docs/etica-datos.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/etica-datos.md)
-- **Arquitectura de Linaje:** [`docs/linaje_datos.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/linaje_datos.md)
-- **Mapa Interactivo Folium:** [`docs/E2/mapa_geoespacial_colima.html`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/E2/mapa_geoespacial_colima.html)
-- **Suites de Pruebas Pytest (17 aprobadas):** [`tests/test_e2_geo_linaje.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/tests/test_e2_geo_linaje.py)
-- **Ficha Técnica de Entrega:** [`docs/E2/ENTREGA.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/E2/ENTREGA.md)
-- **Bitácoras PSP Actualizadas:** Carpeta [`calidad/`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/calidad/)
+- **Extractor y Pipeline Espacial:** [`extractores/geo_extractor.py`](../extractores/geo_extractor.py) / [`src/pipeline_e2_geo.py`](../src/pipeline_e2_geo.py)
+- **Experimento Factorial y Notebook E2:** [`src/experimento_factorial_e2.py`](../src/experimento_factorial_e2.py) / [`laboratorio/experimento_e2.ipynb`](../laboratorio/experimento_e2.ipynb) / [`docs/E2/experimento_factorial.md`](E2/experimento_factorial.md)
+- **ISO/IEC 25010/25012 y Auditoría Cruzada:** [`src/evaluacion_iso_e2.py`](../src/evaluacion_iso_e2.py) / [`docs/E2/evaluacion_iso_25010_25012.md`](E2/evaluacion_iso_25010_25012.md) / [`docs/E2/auditoria_cruzada.md`](E2/auditoria_cruzada.md)
+- **Herramienta de Auditoría de Linaje:** [`src/verificar_linaje.py`](../src/verificar_linaje.py)
+- **Declaración de Ética y Legalidad:** [`docs/etica-datos.md`](etica-datos.md)
+- **Arquitectura de Linaje:** [`docs/linaje_datos.md`](linaje_datos.md)
+- **Mapa Interactivo Folium:** [`docs/E2/mapa_geoespacial_colima.html`](E2/mapa_geoespacial_colima.html)
+- **Suites de Pruebas Pytest E2:** [`tests/test_e2_geo_linaje.py`](../tests/test_e2_geo_linaje.py)
+- **Ficha Técnica de Entrega:** [`docs/E2/ENTREGA.md`](E2/ENTREGA.md)
+- **Bitácoras PSP Actualizadas:** Carpeta [`calidad/`](../calidad/)
 
 ---
 

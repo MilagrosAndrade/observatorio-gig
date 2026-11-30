@@ -9,9 +9,9 @@ Se garantizó el 100% de trazabilidad y linaje de datos hacia la Capa Bronce med
 ## Ingeniería de Datos (Mtro. Román · 20% Unidad 4)
 | Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
 |---|---|---|
-| **Fuente especializada integrada (45 pts)** | [`extractores/geo_extractor.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/extractores/geo_extractor.py) / [`docs/E2/mapa_geoespacial_colima.html`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/E2/mapa_geoespacial_colima.html) | Extracción e integración de 120 puntos de interés comerciales (restaurantes, farmacias, tiendas) con GeoPandas (CRS EPSG:4326 a UTM Zona 13N métrico EPSG:32613), unión espacial y cálculo de distancias a hubs sin capturar datos personales. |
-| **Declaración de ética y legalidad (30 pts)** | [`docs/etica-datos.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/etica-datos.md) | Análisis de licencias (ODbL, CC BY 4.0, Libre Uso INEGI), políticas de `robots.txt` con pausas éticas (1.5s), estricto cumplimiento de la Ley Federal de Protección de Datos Personales (cero datos personales) y mitigación de sesgos espaciales, temporales y de plataforma. |
-| **Linaje y trazabilidad de datos (15 pts)** | [`docs/linaje_datos.md`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/linaje_datos.md) / [`src/verificar_linaje.py`](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/src/verificar_linaje.py) | Cada registro en Capa Oro cuenta con `linaje_fuente_bronce`, `linaje_fecha_ingesta`, versión del pipeline y huella digital SHA-256 (`linaje_checksum_sha256`), verificable con auditoría inversa mediante script CLI. |
+| **Fuente especializada integrada (45 pts)** | [`extractores/geo_extractor.py`](../../extractores/geo_extractor.py) / [`docs/E2/mapa_geoespacial_colima.html`](mapa_geoespacial_colima.html) | Extracción e integración de 120 puntos de interés comerciales (restaurantes, farmacias, tiendas) con GeoPandas (CRS EPSG:4326 a UTM Zona 13N métrico EPSG:32613), unión espacial y cálculo de distancias a hubs sin capturar datos personales. |
+| **Declaración de ética y legalidad (30 pts)** | [`docs/etica-datos.md`](../etica-datos.md) | Análisis de licencias (ODbL, CC BY 4.0, Libre Uso INEGI), políticas de `robots.txt` con pausas éticas (1.5s), estricto cumplimiento de la Ley Federal de Protección de Datos Personales (cero datos personales) y mitigación de sesgos espaciales, temporales y de plataforma. |
+| **Linaje y trazabilidad de datos (15 pts)** | [`docs/linaje_datos.md`](../linaje_datos.md) / [`src/verificar_linaje.py`](../../src/verificar_linaje.py) | Cada registro en Capa Oro cuenta con `linaje_fuente_bronce`, `linaje_fecha_ingesta`, versión del pipeline y huella digital SHA-256 (`linaje_checksum_sha256`), verificable con auditoría inversa mediante script CLI. |
 
 ## Análisis Estadístico (Mtro. Joel · 50% Unidad 4)
 | Criterio de la rúbrica | Evidencia (enlace) | Nota del equipo |
@@ -26,7 +26,7 @@ Se garantizó el 100% de trazabilidad y linaje de datos hacia la Capa Bronce med
 | **Antecedentes normativos y auditoría (35 pts)** | [`docs/E2/evaluacion_iso_25010_25012.md`](evaluacion_iso_25010_25012.md) / [`docs/E2/auditoria_cruzada.md`](auditoria_cruzada.md) | Cuadro de transición ISO/IEC 9126 $\rightarrow$ SQuaRE (25000) e ISO 9001:2015, lista de comprobación de auditoría cruzada entre pares y bitácora cerrada de hallazgos Críticos/Mayores/Menores (`0` abiertos). |
 
 ## Relatoría de etapa
-Enlace a [docs/relatoria-E2.md](file:///G:/Mi%20unidad/Ferssssni/IINF/Semestre/2026/2026-2/INGENIERIA%20DE%20DATOS/observatorio-gig/docs/relatoria-E2.md)
+Enlace a [docs/relatoria-E2.md](../relatoria-E2.md)
 
 ## Issues de la entrega anterior atendidos
 - **Issue #1 (Seguridad - .gitignore):** Implementación integral de `.gitignore` cubriendo entornos virtuales, cachés y secretos.

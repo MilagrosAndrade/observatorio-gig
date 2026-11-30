@@ -39,13 +39,13 @@ El observatorio opera bajo una arquitectura reproducible en capas con tres puert
 
 ## 3. Sistema de Calidad, Auditoría y Sello TDL (Mtra. Isis · IFC-1008)
 - **Plan SQA IEEE 730 y SRS IEEE 830 (`docs/plan_SQA.md`, `docs/requerimientos.md`):** 16 requerimientos verificables rastreados contra pruebas automáticas y contratos Pandera.
-- **Evaluación Normativa (`src/evaluacion_iso_e2.py`):** **ISO/IEC 25010 = `98.8 / 100`** (8 características incluyendo métricas AST reales: `26` módulos, `7,428` líneas, complejidad ciclomática promedio `3.58 <= 10.0`) e **ISO/IEC 25012 = `99.8 / 100`** sobre las **15 dimensiones completas** medidas directamente sobre Capa Oro.
+- **Evaluación Normativa (`src/evaluacion_iso_e2.py`):** **ISO/IEC 25010 = `98.8 / 100`** (8 características incluyendo métricas AST reales: `28` módulos, `7,817` líneas, complejidad ciclomática promedio `3.67 <= 10.0`) e **ISO/IEC 25012 = `99.8 / 100`** sobre las **15 dimensiones completas** medidas directamente sobre Capa Oro.
 - **Auditoría Cruzada y Cierre (`docs/E2/auditoria_cruzada.md`):** Hallazgos `AUD-01` a `AUD-06` cerrados con evidencia en código y tests (**0 críticos abiertos**).
 - **Retrospectiva PSP E0–E4 (`src/auditoria_sello_tdl_e3.py`):** Acumulado real en bitácoras individuales (`34` sesiones / `54.42 h`): error de estimación de tiempo descendió de **+21.4% (E0) a +1.1% (E4)**, el rendimiento de revisiones (*Yield*) subió de **0.0% a 100.0%**, y la densidad de defectos bajó de **0.71 (E0) a 0.28 def/h (E3)**.
 - **Cumplimiento Verificado del Sello TDL:**
   - Disponibilidad últimos 14 días: **`99.91%`** (Global 21d: `99.76%`, `MTBF = 165.59 h`, `MTTR = 24.3 min`)
   - Completitud Capa Oro: **`100.00%`** (`0` nulos / `16,380` celdas)
-  - Cobertura de pruebas automáticas (`python -m src.medir_cobertura_stdlib`): **`75.29%`** (`1,606 / 2,133` líneas en `32/32` pruebas aprobadas)
+  - Cobertura de pruebas automáticas (`python -m src.medir_cobertura_stdlib`): **`75.12%`** (`1,667 / 2,219` líneas en `33/33` pruebas aprobadas)
   - Secretos expuestos: **`0`** | Hallazgos críticos abiertos: **`0`** | Reproducibilidad offline y CI con `ruff`, `pip-audit` y `gitleaks`: **100%**.
 
 ---
