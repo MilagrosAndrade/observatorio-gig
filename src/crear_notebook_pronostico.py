@@ -236,8 +236,11 @@ print(f"FRASE PARA EL CLIENTE: 'Se pronostica un pico de ganancia neta de ${pico
     for dir_path in ["laboratorio", "docs/E1"]:
         os.makedirs(dir_path, exist_ok=True)
         out_file = os.path.join(dir_path, "pronostico_e1.ipynb" if "laboratorio" in dir_path else "pronostico.ipynb")
+        txt_nb = json.dumps(nb, indent=2, ensure_ascii=False)
+        if "docs" in dir_path:
+            txt_nb = txt_nb.replace("../data/", "../../data/").replace("../calidad/", "../../calidad/")
         with open(out_file, "w", encoding="utf-8") as f:
-            json.dump(nb, f, indent=2, ensure_ascii=False)
+            f.write(txt_nb)
         print(f"[OK] Notebook generado en {out_file}")
 
 if __name__ == "__main__":

@@ -71,8 +71,11 @@ df_24[df_24['En_Fraccion_2_4_1']]""")
 
     for ruta in ["laboratorio/experimento_e2.ipynb", "docs/E2/experimento.ipynb"]:
         os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        txt_nb = json.dumps(nb, indent=2, ensure_ascii=False)
+        if ruta.startswith("docs/"):
+            txt_nb = txt_nb.replace("../data/", "../../data/").replace("../calidad/", "../../calidad/")
         with open(ruta, "w", encoding="utf-8") as f:
-            json.dump(nb, f, indent=2, ensure_ascii=False)
+            f.write(txt_nb)
         print(f"[OK] Notebook generado: {ruta}")
 
 

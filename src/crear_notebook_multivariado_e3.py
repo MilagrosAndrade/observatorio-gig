@@ -124,8 +124,11 @@ Correr 6 pruebas ANOVA separadas inflaría el error Tipo I familiar ($1 - (1 - 0
 
     for ruta in ["laboratorio/multivariado_e3.ipynb", "docs/E3/multivariado.ipynb"]:
         os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        txt_nb = json.dumps(nb, indent=2, ensure_ascii=False)
+        if ruta.startswith("docs/"):
+            txt_nb = txt_nb.replace("../data/", "../../data/").replace("../calidad/", "../../calidad/")
         with open(ruta, "w", encoding="utf-8") as f:
-            json.dump(nb, f, indent=2, ensure_ascii=False)
+            f.write(txt_nb)
         print(f"[OK] Notebook generado: {ruta}")
 
 
