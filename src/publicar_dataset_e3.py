@@ -106,7 +106,7 @@ def publicar_paquete_datos(dir_pub: str = "data/publicado") -> dict:
             "validado con puerta de calidad Pandera y dotado de trazabilidad criptográfica SHA-256 "
             "para analizar la rentabilidad neta de conductores y repartidores en Colima y Villa de Álvarez."
         ),
-        "homepage": "https://github.com/23460503-sudo/observatorio-gig",
+        "homepage": "https://github.com/MilagrosAndrade/observatorio-gig",
         "keywords": [
             "gig-economy", "colima", "delivery", "mobility",
             "geospatial", "medallion-architecture", "trusted-data-lab", "open-data"

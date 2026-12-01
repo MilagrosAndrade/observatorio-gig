@@ -45,15 +45,33 @@ Sí:
 
 ## 3. Proceso de Recolección (Collection Process)
 
-### 3.1 Fuentes y mecanismos de obtención
-Los datos se obtienen mediante pipelines programados cada 6 horas y extractores éticos ([`extractores/base.py`](../../extractores/base.py), [`extractores/geo_extractor.py`](../../extractores/geo_extractor.py)) combinando tres orígenes públicos:
-1. **Open-Meteo REST API (`clima_colima_raw.json`):** Serie meteorológica horaria para coordenadas $(19.2433, -103.7247)$ bajo licencia CC BY 4.0 / ODbL 1.0 (408 periodos horarios).
-2. **Telemetría de Movilidad Gig (`gig_viajes_raw.csv`):** 450 viajes estructurados y validados de operación urbana en Colima y Villa de Álvarez calibrados tras entrevista de campo al sector productivo ([`docs/E0/propuesta.md`](../E0/propuesta.md)).
-3. **OpenStreetMap & DENUE-INEGI (`geo_establecimientos_colima_raw.json`):** 120 puntos de interés comerciales (restaurantes, farmacias, plazas, supermercados) con proyección cartográfica UTM Zona 13N (`EPSG:32613`).
+### 3.1 Fuentes, justificación técnica y mecanismos de obtención
+Los datos se obtienen mediante pipelines programados cada 6 horas y extractores éticos ([`extractores/base.py`](../../extractores/base.py), [`extractores/geo_extractor.py`](../../extractores/geo_extractor.py), [`extractores/osm_colima_live.py`](../../extractores/osm_colima_live.py)) combinando tres orígenes públicos abiertos y telemetría operativa local:
 
-### 3.2 Cumplimiento ético y ventana temporal
-- Ventana cubierta: **26 de octubre de 2026 al 12 de noviembre de 2026**.
-- Respeto estricto a `robots.txt`, cabecera identificadora `User-Agent: TDL-Observatorio/1.0`, pausa mínima de 1.5s entre solicitudes y reintento exponencial ante códigos 429/5xx.
+1. **Open-Meteo REST API (`clima_colima_raw.json` / `open_meteo_forecast_7d.json`):**
+   - *¿Por qué esta fuente y no otra?* Ofrece acceso programático gratuito sin llave comercial, baja latencia (<1 ms de generación en servidor) y licencia abierta **CC BY 4.0 / ODbL 1.0**, evitando restricciones comerciales de APIs privadas de clima.
+   - *Estructura entregada:* JSON horario (`America/Mexico_City`, GMT-6) con arreglos paralelos `time`, `temperature_2m`, `apparent_temperature`, `precipitation_probability`, `rain`, `windspeed_10m` y `weathercode` (**408** periodos históricos base + **504** periodos horarios en corte extendido a 7 días).
+   - *Transformación mínima:* Desanidado de arreglos paralelos JSON a tabla columnar UTC/local, deduplicación por timestamp horario (eliminando 10 colisiones cartesianas) e imputación controlada / segregación de `NaN`.
+
+2. **OpenStreetMap Overpass API & DENUE-INEGI (`osm_colima_real.json` / `geo_establecimientos_colima_raw.json`):**
+   - *¿Por qué esta fuente y no otra?* Combina la cobertura actualizada colaborativa de calles/comercios de OpenStreetMap (**ODbL 1.0**) con el catálogo oficial DENUE-INEGI (Libre Uso No Exclusivo LSNIEG) sin costo de licenciamiento propietario (ej. Google Places API).
+   - *Estructura entregada:* JSON con `metadata` y **516 puntos de interés (POIs) reales** en Colima y Villa de Álvarez (bbox `19.21, -103.77, 19.29, -103.68`: restaurantes, farmacias, gasolineras, hospitales, universidades y supermercados) con coordenadas `lat`/`lon`, `categoria`, `calle`, `zona` y `municipio`, más **120** hubs comerciales base en UTM Zona 13N (`EPSG:32613`).
+   - *Transformación mínima:* Extracción de centroides `center` para polígonos OSM (`way`/`relation`), asignación de subzona urbana y reproyección desde `EPSG:4326` hacia proyección métrica UTM Zona 13N (`EPSG:32613`) indexada con `scipy.spatial.cKDTree` (`5.29x` más rápido que fuerza bruta).
+
+3. **Telemetría de Movilidad Gig (`gig_viajes_raw.csv`):**
+   - *¿Por qué esta fuente y no otra?* Los portales internos de Uber Eats, DiDi Food y Mercado Libre Extra carecen de API pública y prohíben el scraping autenticado en sus Términos de Servicio; se optó por una muestra estructurada y auditada calibrada tras entrevista presencial de campo ([`docs/E0/propuesta.md`](../E0/propuesta.md)) con precios vigentes en Colima 2026 (Magna `$23.80/L`).
+   - *Estructura entregada:* CSV tabular de **450 registros** con 14 campos (`id_registro`, `fecha_hora_captura`, `plataforma`, `zona`, `latitud`, `longitud`, `municipio`, `distancia_raw`, `duracion_min_raw`, `tarifa_dinamica`, `ganancia_raw`, `gasto_gasolina_estimado`, `tiempo_espera_min`, `pedidos_entregados`).
+   - *Transformación mínima:* Parsing numérico/temporal, cálculo de `ganancia_neta`, validación con esquema **Pandera** y envío a cuarentena de registros con `NaN`, duplicados o `ganancia_neta <= 0` (**390 registros limpios** en Capa Oro con **0** nulos y **60** rechazos trazables).
+
+### 3.2 Cumplimiento ético, limitaciones reales y ventana temporal
+- **Ventana histórica y frecuencia:** Cobertura de telemetría del **26 de octubre de 2026 al 12 de noviembre de 2026** y pronóstico/historial Open-Meteo del **12 de noviembre al 2 de diciembre de 2026** (`504`h); recolección climática automatizada cada **6 horas** vía `cron` en GitHub Actions (`extractor_clima.yml`, **84 corridas** acumuladas con `99.91%` de disponibilidad últimos 14 días) y corte geoespacial semanal/bajo demanda.
+- **Límites de tasa (*Rate Limits*) y backoff:** Open-Meteo impone cuota gratuita de ~**10,000 solicitudes/día**; Overpass API limita concurrencia por IP (`2` slots y timeout de consulta de **35s**). El módulo [`extractores/base.py`](../../extractores/base.py) fuerza `User-Agent: TDL-Observatorio/1.0`, consulta previa a `robots.txt` (`urllib.robotparser`), pausa mínima de **1.5 s** (o `crawl_delay` superior) y espera exponencial `pausa * (2 ** i)` ante códigos `HTTP 429` o `5xx` (con respaldo de **3 mirrors** Overpass en `extractores/osm_colima_live.py`).
+- **Términos de Servicio (ToS) y cobertura geográfica:** Cumplimiento estricto de atribuciones **CC BY 4.0 / ODbL 1.0 / LSNIEG**. Se declara explícitamente que la actualización de DENUE-INEGI es periódica (no diaria) y los POIs de OSM pueden omitir comercios informales recién inaugurados fuera de la mancha urbana delimitada en Colima–Villa de Álvarez.
+
+### 3.3 Privacidad (Cero PII), seguridad y Plan B técnico (Demo Day)
+- **Declaración Cero PII y LFPDPPP (Sesiones #51–53):** Los datasets de las capas Bronce, Plata, Oro y Publicado contienen **cero datos personales identificables (0 PII)**: no se almacenan nombres reales, CURP, RFC, teléfonos, correos ni placas vehiculares; las rutas se pseudoanonimizan mediante `id_registro` y coordenadas referenciadas a subzonas urbanas. En la plataforma web (`tablero/auth_db.py`), los usuarios locales se almacenan separados del dataset abierto en SQLite con contraseñas protegidas por **PBKDF2-HMAC-SHA256** (`150,000` iteraciones + sal aleatoria de `16` bytes) y sesiones **JWT HS256** con secreto aislado por variable de entorno (`RUTAORO_JWT_SECRET`).
+- **Auditoría DevSecOps continua:** Validación automática en CI (`.github/workflows/ci.yml`) con `Ruff`, `pip-audit`, `Gitleaks` sobre historial completo (`0` secretos expuestos) y verificación criptográfica `SHA256SUMS.txt`.
+- **Plan B técnico documentado (Demo Day Offline-First):** En caso de pérdida de conectividad en el aula o limitación `HTTP 429` de APIs externas en vivo, el observatorio y la plataforma SaaS operan de forma íntegra y determinista sobre el caché local verificado (`data/bronze/osm_colima_real.json`, `data/bronze/open_meteo_forecast_7d.json`, `data/publicado/gig_economy_colima_curado_v3.parquet` y SQLite local mediante `INICIAR_PLATAFORMA.bat`), manteniendo 100% funcionales los mapas, simuladores fiscales, Trazador de Linaje y vistas SQA sin dependencias externas obligatorias.
 
 ---
 
@@ -111,4 +129,4 @@ python -m src.verificar_linaje --audit
   ```bash
   python -m src.pipeline_e3_optimizado && python -m src.publicar_dataset_e3
   ```
-- **Reporte de incidencias:** Mediante *Issues* en el repositorio oficial `https://github.com/23460503-sudo/observatorio-gig`.
+- **Reporte de incidencias:** Mediante *Issues* en el repositorio oficial `https://github.com/MilagrosAndrade/observatorio-gig` y paquete publicado bajo licencia abierta dual **CC BY-SA 4.0 / ODbL 1.0** (`data/publicado/LICENSE`).

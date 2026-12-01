@@ -1,5 +1,5 @@
 # Entrega E3 · Observatorio de Rentabilidad para Repartidores (Gig Economy Colima)
-Equipo: Fernando Benavides Manzo, Milagros Andrade · Etiqueta: `e3` · Repositorio: https://github.com/23460503-sudo/observatorio-gig
+Equipo: Fernando Benavides Manzo, Milagros Andrade · Etiqueta: `e3` · Repositorio: https://github.com/MilagrosAndrade/observatorio-gig
 
 ## Resumen en tres líneas
 Se optimizó formalmente el pipeline ETL unificando las capas en un flujo *single-pass* vectorizado con indexación espacial `scipy.spatial.cKDTree` en UTM Zona 13N (`EPSG:32613`), compresión columnar ZSTD y tipado eficiente (`float32`/`category`), logrando una aceleración medida de **2.48x** en escala productiva (`1.53s -> 0.62s`), **5.29x** bajo carga de estrés 50x (`59.03s -> 11.17s`), **-47.89%** de consumo RAM y **100% de reducción de errores/nulidad** en 6 clases de fallos borde (`41 -> 0` incidencias; `0` celdas nulas en Capa Oro).

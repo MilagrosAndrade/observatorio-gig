@@ -3,9 +3,9 @@
   "name": "observatorio-gig-economy-colima-curado",
   "title": "Dataset Curado de Rentabilidad y Movilidad Gig Economy — Colima y Villa de Álvarez",
   "version": "3.0.0",
-  "created": "2026-11-24",
+  "created": "2026-12-01",
   "description": "Dataset curado, enriquecido geoespacialmente (UTM Zona 13N EPSG:32613), validado con puerta de calidad Pandera y dotado de trazabilidad criptográfica SHA-256 para analizar la rentabilidad neta de conductores y repartidores en Colima y Villa de Álvarez.",
-  "homepage": "https://github.com/23460503-sudo/observatorio-gig",
+  "homepage": "https://github.com/MilagrosAndrade/observatorio-gig",
   "keywords": [
     "gig-economy",
     "colima",
